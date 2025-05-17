@@ -1,0 +1,110 @@
+<template>
+  <div class="teacher-control">
+    <div class="current-info">
+      <h1 class="title"></h1>
+      <el-tag type="info" size="large">当前阶段: {{ store.currentStage }}</el-tag>
+    </div>
+    <div class="btn-group">
+      <el-button type="primary" :disabled="store.currentStage === 1 || store.loading" @click="handleSetStage(1)">
+        进入阶段一
+      </el-button>
+      <el-button type="danger" :disabled="store.buzzerState.active || store.loading" @click="handleActivateBuzzer">
+        抢答1
+      </el-button>
+
+      <el-button type="primary" :disabled="store.currentStage === 2 || store.loading" @click="handleSetStage(2)">
+        进入阶段二
+      </el-button>
+
+      <el-button type="primary" :disabled="store.currentStage === 3 || store.loading" @click="handleSetStage(3)">
+        进入阶段三
+      </el-button>
+
+      <el-button type="primary" :disabled="store.currentStage === 4 || store.loading" @click="handleSetStage(4)">
+        进入阶段四
+      </el-button>
+
+      <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
+        进入阶段五
+      </el-button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, watch } from 'vue'
+import { useTeacherStore } from '@/stores/useTeacherStore'
+import { ElNotification } from 'element-plus'
+
+const store = useTeacherStore()
+
+// 监听 currentStage 的变化
+watch(() => store.currentStage, (newStage, oldStage) => {
+  console.log('TeacherControl.vue - currentStage 发生变化:', oldStage, '->', newStage)
+}, { immediate: true })
+
+onMounted(() => {
+  console.log('TeacherControl.vue - 组件挂载时的 currentStage:', store.currentStage)
+  store.fetchCurrentStage().then(() => {
+    console.log('TeacherControl.vue - fetchCurrentStage 完成后的 currentStage:', store.currentStage)
+  })
+})
+
+// 激活抢答
+const handleActivateBuzzer = () => {
+  store.activateBuzzer()
+  ElNotification({
+    title: '抢答已激活',
+    message: '等待学生抢答...',
+    type: 'success'
+  })
+}
+
+// 设置阶段
+const handleSetStage = async (stage) => {
+  try {
+    console.log('TeacherControl.vue - handleSetStage 调用, 参数:', stage, '当前阶段:', store.currentStage)
+    await store.setStage(stage)
+    console.log('TeacherControl.vue - setStage 完成后的 currentStage:', store.currentStage)
+    
+    
+    // 刷新当前阶段
+    // console.log('TeacherControl.vue - 开始调用 fetchCurrentStage')
+    // await store.fetchCurrentStage()
+    // console.log('TeacherControl.vue - fetchCurrentStage 完成后的 currentStage:', store.currentStage)
+  } catch (error) {
+    console.error('TeacherControl.vue - 更新阶段失败:', error)
+    ElNotification({
+      title: '更新阶段失败',
+      message: error.message || '请稍后重试',
+      type: 'error'
+    })
+  }
+}
+</script>
+
+<style scoped>
+.teacher-control {
+  display: flex;
+  /* flex-direction: column; */
+  flex-direction: row;
+  gap: 8px;
+  padding: 0;
+  padding-left: 10px;
+  margin-top: 10px;
+}
+
+.title {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.current-info {
+  margin-bottom: 12px;
+}
+.current-info h1 {
+  display: inline-block;
+  padding:0;
+  margin: 0;
+} 
+</style> 

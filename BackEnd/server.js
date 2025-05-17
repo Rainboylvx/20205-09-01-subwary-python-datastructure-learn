@@ -1,0 +1,52 @@
+const express = require('express');
+const http = require('http');
+const socketIo = require('socket.io');
+const cors = require('cors');
+const morgan = require('morgan');
+const { connectDB } = require('./config/db');
+const dotenv = require('dotenv');
+
+// 加载环境变量
+dotenv.config();
+
+// 初始化Express应用
+const app = express();
+const server = http.createServer(app);
+const io = socketIo(server, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST']
+  }
+});
+
+// 连接数据库
+connectDB();
+
+// 中间件
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cors());
+app.use(morgan('dev'));
+
+// 路由
+app.use('/api/auth', require('./routes/api/auth'));
+app.use('/api/users', require('./routes/api/users'));
+app.use('/api/questions', require('./routes/api/questions'));
+app.use('/api/scores', require('./routes/api/scores'));
+app.use('/api/stages', require('./routes/api/stages'));
+
+// Socket.io 配置
+require('./sockets/index')(io);
+
+// 处理根路径请求
+app.get('/', (req, res) => {
+  res.json({ msg: '信息编码教学系统API' });
+});
+
+// 端口配置
+const PORT = process.env.PORT || 5000;
+
+// 启动服务器
+server.listen(PORT, () => {
+  console.log(`服务器运行在端口 ${PORT}`);
+}); 

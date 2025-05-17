@@ -1,0 +1,128 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+}
+
+.container {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-container {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f5f7fa;
+}
+
+.login-box {
+  width: 400px;
+  padding: 30px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.fullpage-section {
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 阶段标题样式 */
+.stage-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #409eff;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.stage-content {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* Vue Fullpage 样式 */
+.fp-section {
+  text-align: center;
+}
+
+.fp-tableCell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
+/* 引入抢答按钮样式 */
+@import 'buzzer-button.scss';
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .login-box {
+    width: 90%;
+    max-width: 400px;
+  }
+  
+  .stage-title {
+    font-size: 24px;
+  }
+  
+  .fullpage-section {
+    padding: 15px;
+  }
+}
+
+/* 问题卡片样式 */
+.question-card {
+  width: 100%;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.question-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.question-desc {
+  color: #606266;
+  margin-bottom: 20px;
+}
+
+.answer-section {
+  margin-top: 20px;
+} 
