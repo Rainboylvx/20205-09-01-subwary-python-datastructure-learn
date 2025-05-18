@@ -25,10 +25,14 @@
         进入阶段四
       </el-button>
 
-      <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
+      <!-- <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
         进入阶段五
-      </el-button>
-      <a href="/score-info/index.html" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #409EFF;border-radius: 4px;margin-left: 10px;">
+      </el-button> -->
+      <a href="/stage5/index.html" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
+        打开阶段五
+      </a>
+
+      <a href="/score-info/index.html" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
         得分信息统计
       </a>
     </div>

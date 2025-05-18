@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-plus/2.9.4/theme-chalk/index.min.css" integrity="sha512-R4krOQtppbqwexrgP/i1iHHObdhUKX46uTqUelMT01X+E0moRCjAscLEbE4G13B59pzAfAfVwFuptaH41u4ogw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <title>阶段五 - 探究结果汇总</title>
+  <style>
+    :root {
+      --primary-color: #1890ff;
+      --secondary-color: #52c41a;
+      --danger-color: #f5222d;
+      --warning-color: #faad14;
+      --text-color: #333;
+      --text-light: #666;
+      --border-color: #ebeef5;
+      --bg-color: #f0f2f5;
+      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    header h1 {
+      font-size: 32px;
+      color: var(--primary-color);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    
+    header p {
+      color: var(--text-light);
+      font-size: 16px;
+    }
+    
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 200px;
+      font-size: 18px;
+      color: var(--text-light);
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .error {
+      text-align: center;
+      background-color: #fff2f0;
+      border: 1px solid #ffccc7;
+      padding: 20px;
+      border-radius: 8px;
+      color: var(--danger-color);
+      margin-bottom: 20px;
+    }
+    
+    .groups-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+      gap: 30px;
+    }
+    
+    .group-card {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    
+    .group-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    
+    .group-header {
+      padding: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .group-header h2 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    
+    .group-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 5px 15px;
+      font-size: 14px;
+    }
+    
+    .questions-container {
+      padding: 20px;
+    }
+    
+    .question-card {
+      background-color: #fafafa;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      transition: var(--transition);
+      border-left: 4px solid var(--primary-color);
+    }
+    
+    .question-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .question-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+    
+    .question-meta {
+      display: flex;
+      color: var(--text-light);
+      font-size: 14px;
+      gap: 10px;
+    }
+    
+    .question-stage,
+    .question-score {
+      display: inline-flex;
+      align-items: center;
+      background-color: #f0f7ff;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    
+    .question-user {
+      display: flex;
+      align-items: center;
+      background-color: white;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background-color: #e8f4ff;
+      border-radius: 50%;
+      margin-right: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+    }
+    
+    .user-name {
+      font-weight: 600;
+    }
+    
+    .question-content {
+      background-color: white;
+      border-radius: 6px;
+      padding: 15px;
+    }
+    
+    .question-content img {
+      max-width: 100%;
+      border-radius: 4px;
+    }
+    
+    .empty-group {
+      padding: 50px 20px;
+      text-align: center;
+      color: var(--text-light);
+    }
+    
+    .empty-icon {
+      font-size: 60px;
+      margin-bottom: 10px;
+      color: #ccc;
+    }
+    
+    .refresh-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: var(--primary-color);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+    
+    .refresh-btn:hover {
+      transform: rotate(180deg);
+      background-color: #40a9ff;
+    }
+    
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 4px;
+      z-index: 1000;
+      animation: fadeInOut 3s forwards;
+    }
+    
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-20px); }
+      10% { opacity: 1; transform: translateY(0); }
+      90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+
+    /* 根据组类型设置不同的颜色 */
+    .group-audio .group-header {
+      background-color: #722ed1;
+    }
+    .group-audio .question-card {
+      border-left-color: #722ed1;
+    }
+    
+    .group-video .group-header {
+      background-color: #1890ff;
+    }
+    .group-video .question-card {
+      border-left-color: #1890ff;
+    }
+    
+    .group-image .group-header {
+      background-color: #13c2c2;
+    }
+    .group-image .question-card {
+      border-left-color: #13c2c2;
+    }
+    
+    .group-text .group-header {
+      background-color: #52c41a;
+    }
+    .group-text .question-card {
+      border-left-color: #52c41a;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+      .groups-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>阶段五 - 小组答题汇总</h1>
+      <p>查看各小组的探究内容和表现</p>
+    </header>
+    
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>正在加载数据...</span>
+    </div>
+    
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <div id="groups-container" class="groups-container" style="display: none;"></div>
+  </div>
+  
+  <button id="refresh-btn" class="refresh-btn" title="刷新数据">⟳</button>
+  
+  <script>
+    // 全局状态
+    const state = {
+      questions: [],
+      groupedQuestions: {},
+      loading: true,
+      error: null
+    };
+    
+    // DOM 元素
+    const elements = {
+      loading: document.getElementById('loading'),
+      error: document.getElementById('error'),
+      groupsContainer: document.getElementById('groups-container'),
+      refreshBtn: document.getElementById('refresh-btn')
+    };
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchData();
+      elements.refreshBtn.addEventListener('click', fetchData);
+    });
+    
+    // 获取数据
+    async function fetchData() {
+      state.loading = true;
+      state.error = null;
+      updateUI();
+      
+      try {
+        const response = await fetch('/api/questions');
+        if (!response.ok) {
+          throw new Error('获取数据失败，请稍后再试');
+        }
+        
+        const data = await response.json();
+        state.questions = data;
+        processData();
+        showToast('数据加载成功');
+      } catch (error) {
+        console.error('数据获取错误:', error);
+        state.error = error.message || '获取数据时发生错误';
+      } finally {
+        state.loading = false;
+        updateUI();
+      }
+    }
+    
+    // 处理数据
+    function processData() {
+      // 按组分类探究
+      const groupedByTitle = {};
+      
+      // 先按标题分组，并找出每个探究的最新completed版本
+      state.questions.forEach(question => {
+        if (!question.answeredBy) return; // 跳过未探究的探究
+        
+        const key = question.title;
+        if (!groupedByTitle[key]) {
+          groupedByTitle[key] = [];
+        }
+        groupedByTitle[key].push(question);
+      });
+      
+      // 对于每个探究标题，选择最后的status为completed的探究
+      const latestCompletedQuestions = [];
+      Object.values(groupedByTitle).forEach(questions => {
+        // 筛选completed状态的探究
+        const completedQuestions = questions.filter(q => q.status === 'completed');
+        if (completedQuestions.length > 0) {
+          // 按创建时间排序，选择最新的
+          const latestQuestion = completedQuestions.sort((a, b) => 
+            new Date(b.createdAt) - new Date(a.createdAt)
+          )[0];
+          latestCompletedQuestions.push(latestQuestion);
+        }
+      });
+      
+      // 按组分类最终的探究
+      state.groupedQuestions = {};
+      latestCompletedQuestions.forEach(question => {
+        const group = question.group;
+        if (!state.groupedQuestions[group]) {
+          state.groupedQuestions[group] = [];
+        }
+        state.groupedQuestions[group].push(question);
+      });
+    }
+    
+    // 更新UI
+    function updateUI() {
+      if (state.loading) {
+        elements.loading.style.display = 'flex';
+        elements.error.style.display = 'none';
+        elements.groupsContainer.style.display = 'none';
+        return;
+      }
+      
+      elements.loading.style.display = 'none';
+      
+      if (state.error) {
+        elements.error.textContent = state.error;
+        elements.error.style.display = 'block';
+        elements.groupsContainer.style.display = 'none';
+        return;
+      }
+      
+      elements.error.style.display = 'none';
+      elements.groupsContainer.style.display = 'grid';
+      
+      renderGroups();
+    }
+    
+    // 渲染小组
+    function renderGroups() {
+      elements.groupsContainer.innerHTML = '';
+      
+      const groupNames = ['audio', 'video', 'image', 'text'];
+      
+      groupNames.forEach(groupName => {
+        const groupQuestions = state.groupedQuestions[groupName] || [];
+        const groupCard = document.createElement('div');
+        groupCard.className = `group-card group-${groupName}`;
+        
+        const groupHeader = document.createElement('div');
+        groupHeader.className = 'group-header';
+        groupHeader.innerHTML = `
+          <h2>${getGroupDisplayName(groupName)}小组</h2>
+          <span class="group-badge">${groupQuestions.length} 个探究</span>
+        `;
+        
+        const questionsContainer = document.createElement('div');
+        questionsContainer.className = 'questions-container';
+        
+        if (groupQuestions.length === 0) {
+          questionsContainer.innerHTML = `
+            <div class="empty-group">
+              <div class="empty-icon">📝</div>
+              <p>该小组暂无已完成的探究</p>
+            </div>
+          `;
+        } else {
+          groupQuestions.forEach(question => {
+            const questionCard = createQuestionCard(question);
+            questionsContainer.appendChild(questionCard);
+          });
+        }
+        
+        groupCard.appendChild(groupHeader);
+        groupCard.appendChild(questionsContainer);
+        elements.groupsContainer.appendChild(groupCard);
+      });
+    }
+    
+    // 创建探究卡片
+    function createQuestionCard(question) {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      
+      const header = document.createElement('div');
+      header.className = 'question-header';
+      header.innerHTML = `
+        <div class="question-title">${question.title}</div>
+        <div class="question-meta">
+          <span class="question-stage">阶段 ${question.stage}</span>
+          <span class="question-score">得分 ${question.baseScore}</span>
+        </div>
+      `;
+      
+      const user = document.createElement('div');
+      user.className = 'question-user';
+      
+      // 用户信息
+      if (question.answeredBy) {
+        const userName = question.answeredBy.name || '未知用户';
+        const userAvatar = question.answeredBy.avatar || '';
+        
+        user.innerHTML = `
+          <div class="user-avatar">${userAvatar}</div>
+          <div class="user-name">${userName}</div>
+        `;
+      }
+      
+      const content = document.createElement('div');
+      content.className = 'question-content';
+      content.innerHTML = question.answer || '<p>没有探究内容</p>';
+      
+      card.appendChild(header);
+      card.appendChild(user);
+      card.appendChild(content);
+      
+      return card;
+    }
+    
+    // 获取组的显示名称
+    function getGroupDisplayName(group) {
+      const displayNames = {
+        'audio': '音频',
+        'video': '视频',
+        'image': '图像',
+        'text': '文本'
+      };
+      return displayNames[group] || group;
+    }
+    
+    // 显示提示消息
+    function showToast(message) {
+      // 移除现有的提示
+      const existingToast = document.querySelector('.toast');
+      if (existingToast) {
+        document.body.removeChild(existingToast);
+      }
+      
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      // 3秒后自动移除
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          document.body.removeChild(toast);
+        }
+      }, 3000);
+    }
+  </script>
+</body>
+</html> 
