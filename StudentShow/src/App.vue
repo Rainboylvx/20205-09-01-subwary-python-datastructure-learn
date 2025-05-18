@@ -41,6 +41,18 @@ const navigateBasedOnStageAndGroup = (stage, group) => {
     // 声音组
     console.log('StudentShow App.vue: 导航到声音组阶段页面:', `/audio/stage${stage}`)
     router.push({ path: `/audio/stage${stage}` })
+  } else if (group === 'video') {
+    // 视频组
+    console.log('StudentShow App.vue: 导航到视频组阶段页面:', `/video/stage${stage}`)
+    router.push({ path: `/video/stage${stage}` })
+  } else if (group === 'image') {
+    // 图像组
+    console.log('StudentShow App.vue: 导航到图像组阶段页面:', `/image/stage${stage}`)
+    router.push({ path: `/image/stage${stage}` })
+  } else if (group === 'text') {
+    // 文本组
+    console.log('StudentShow App.vue: 导航到文本组阶段页面:', `/text/stage${stage}`)
+    router.push({ path: `/text/stage${stage}` })
   } else {
     // 默认回到登录页
     console.log('StudentShow App.vue: 无匹配路由，返回登录页')

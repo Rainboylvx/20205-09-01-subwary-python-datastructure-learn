@@ -13,6 +13,21 @@ const AudioStage2 = () => import('@/views/audio/Stage2.vue')
 const AudioStage3 = () => import('@/views/audio/Stage3.vue')
 const AudioStage4 = () => import('@/views/audio/Stage4.vue')
 
+// 视频组的阶段页面
+const VideoStage2 = () => import('@/views/video/Stage2.vue')
+const VideoStage3 = () => import('@/views/video/Stage3.vue')
+const VideoStage4 = () => import('@/views/video/Stage4.vue')
+
+// 图像组的阶段页面
+const ImageStage2 = () => import('@/views/image/Stage2.vue')
+const ImageStage3 = () => import('@/views/image/Stage3.vue')
+const ImageStage4 = () => import('@/views/image/Stage4.vue')
+
+// 文本组的阶段页面
+const TextStage2 = () => import('@/views/text/Stage2.vue')
+const TextStage3 = () => import('@/views/text/Stage3.vue')
+const TextStage4 = () => import('@/views/text/Stage4.vue')
+
 // 路由配置
 const routes = [
   // 登录页路由
@@ -56,6 +71,69 @@ const routes = [
     name: 'AudioStage4',
     component: AudioStage4,
     meta: { requiresAuth: true, stage: 4, group: 'audio' } // 需要登录，是阶段4，仅声音组可访问
+  },
+  // 视频组的阶段2（视频编码基础）
+  {
+    path: '/video/stage2',
+    name: 'VideoStage2',
+    component: VideoStage2,
+    meta: { requiresAuth: true, stage: 2, group: 'video' } // 需要登录，是阶段2，仅视频组可访问
+  },
+  // 视频组的阶段3（视频编码探究实验）
+  {
+    path: '/video/stage3',
+    name: 'VideoStage3',
+    component: VideoStage3,
+    meta: { requiresAuth: true, stage: 3, group: 'video' } // 需要登录，是阶段3，仅视频组可访问
+  },
+  // 视频组的阶段4（视频编码应用案例）
+  {
+    path: '/video/stage4',
+    name: 'VideoStage4',
+    component: VideoStage4,
+    meta: { requiresAuth: true, stage: 4, group: 'video' } // 需要登录，是阶段4，仅视频组可访问
+  },
+  // 图像组的阶段2（图像编码基础）
+  {
+    path: '/image/stage2',
+    name: 'ImageStage2',
+    component: ImageStage2,
+    meta: { requiresAuth: true, stage: 2, group: 'image' } // 需要登录，是阶段2，仅图像组可访问
+  },
+  // 图像组的阶段3（图像编码格式对比）
+  {
+    path: '/image/stage3',
+    name: 'ImageStage3',
+    component: ImageStage3,
+    meta: { requiresAuth: true, stage: 3, group: 'image' } // 需要登录，是阶段3，仅图像组可访问
+  },
+  // 图像组的阶段4（图像转换工具）
+  {
+    path: '/image/stage4',
+    name: 'ImageStage4',
+    component: ImageStage4,
+    meta: { requiresAuth: true, stage: 4, group: 'image' } // 需要登录，是阶段4，仅图像组可访问
+  },
+  // 文本组的阶段2（文字编码基础）
+  {
+    path: '/text/stage2',
+    name: 'TextStage2',
+    component: TextStage2,
+    meta: { requiresAuth: true, stage: 2, group: 'text' } // 需要登录，是阶段2，仅文本组可访问
+  },
+  // 文本组的阶段3（文字编码探究实验）
+  {
+    path: '/text/stage3',
+    name: 'TextStage3',
+    component: TextStage3,
+    meta: { requiresAuth: true, stage: 3, group: 'text' } // 需要登录，是阶段3，仅文本组可访问
+  },
+  // 文本组的阶段4（文字编码应用案例）
+  {
+    path: '/text/stage4',
+    name: 'TextStage4',
+    component: TextStage4,
+    meta: { requiresAuth: true, stage: 4, group: 'text' } // 需要登录，是阶段4，仅文本组可访问
   },
   // 未匹配路径重定向到登录页
   {
