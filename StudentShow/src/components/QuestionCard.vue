@@ -104,6 +104,59 @@ const feedbackType = computed(() => {
 const getFormattedHTML = () => {
   if (!contentRef.value) return ''
   
+  // 在克隆前先获取原始DOM中的select选中值
+  const originalSelects = contentRef.value.querySelectorAll('select')
+  const selectValues = Array.from(originalSelects).map(select => {
+    // 增强获取select值的逻辑
+    let hasValue = false
+    let selectedIndex = select.selectedIndex
+    let selectedText = ''
+    let selectedValue = ''
+
+    // 检查是否通过v-model设置了值
+    if (select._vModels && select._vModels.size > 0) {
+      const vModelValue = Array.from(select._vModels)[0].value
+      if (vModelValue) {
+        // 查找匹配v-model值的选项
+        for (let i = 0; i < select.options.length; i++) {
+          if (select.options[i].value === vModelValue) {
+            selectedIndex = i
+            selectedText = select.options[i].textContent
+            selectedValue = vModelValue
+            hasValue = true
+            break
+          }
+        }
+      }
+    }
+
+    // 如果没有通过v-model设置值，检查选中状态
+    if (!hasValue) {
+      selectedIndex = select.selectedIndex
+      
+      // 检查是否有有效选择
+      // 1. 选中了非第一个选项
+      // 2. 或者选中了第一个选项且该选项有值
+      // 3. 或者只有唯一选项且该选项有值
+      hasValue = 
+        (selectedIndex > 0) || 
+        (selectedIndex === 0 && select.options[selectedIndex]?.value !== "") ||
+        (select.options.length === 1 && select.options[0]?.value !== "");
+      
+      if (hasValue && selectedIndex >= 0 && selectedIndex < select.options.length) {
+        selectedText = select.options[selectedIndex].textContent
+        selectedValue = select.options[selectedIndex].value
+      }
+    }
+
+    return {
+      selectedIndex,
+      selectedText,
+      selectedValue,
+      hasValue
+    }
+  })
+  
   // 克隆DOM以避免修改原始DOM
   const clonedContent = contentRef.value.cloneNode(true)
   
@@ -196,18 +249,25 @@ const getFormattedHTML = () => {
     }
   })
   
-  // 处理下拉选择框
+  // 处理下拉选择框 - 使用之前保存的选中值
   const selects = clonedContent.querySelectorAll('select')
-  selects.forEach(select => {
-    if (select.value) {
-      const option = select.options[select.selectedIndex]
-      const span = document.createElement('span')
-      span.innerHTML = `<strong><u>${option.textContent}</u></strong>`
-      select.parentNode.replaceChild(span, select)
-    } else {
-      const span = document.createElement('span')
-      span.innerHTML = `<u>___</u>`
-      select.parentNode.replaceChild(span, select)
+  selects.forEach((select, index) => {
+    // 使用保存的状态
+    if (index < selectValues.length) {
+      const selectData = selectValues[index]
+      
+      if (selectData.hasValue) {
+        const span = document.createElement('span')
+        span.innerHTML = `<strong><u>${selectData.selectedText}</u></strong>`
+        select.parentNode.replaceChild(span, select)
+        
+        console.log(`下拉框已选择: "${selectData.selectedText}" (值: "${selectData.selectedValue}")`)
+      } else {
+        console.log('下拉框未选择有效值')
+        const span = document.createElement('span')
+        span.innerHTML = `<u>___</u>`
+        select.parentNode.replaceChild(span, select)
+      }
     }
   })
   
@@ -233,6 +293,25 @@ const submitAnswer = async () => {
   loading.value = true
   
   try {
+    // 确保所有表单元素都更新了其DOM值
+    // 特别处理select元素
+    const selects = contentRef.value.querySelectorAll('select')
+    selects.forEach(select => {
+      if (select._vModels && select._vModels.size > 0) {
+        // 对于v-model绑定的select，确保DOM元素值与v-model一致
+        const vModel = Array.from(select._vModels)[0]
+        if (vModel.value) {
+          // 找到与v-model值匹配的选项并选中它
+          for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === vModel.value) {
+              select.selectedIndex = i
+              break
+            }
+          }
+        }
+      }
+    })
+    
     // 获取处理后的HTML
     const htmlContent = getFormattedHTML()
     

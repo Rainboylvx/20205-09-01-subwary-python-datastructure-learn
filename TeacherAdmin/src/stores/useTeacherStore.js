@@ -112,6 +112,7 @@ export const useTeacherStore = defineStore('teacher', () => {
     groups.value.forEach(group => {
       result[group.name] = questions.value
         .filter(q => q.group === group.name)
+        .filter(q => q.stage == currentStage.value)
         .filter(q => q.status !== 'rejected') // 过滤掉打回的问题
     })
     return result

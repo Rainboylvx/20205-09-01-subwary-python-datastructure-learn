@@ -97,6 +97,10 @@ const options = {
 
 const stageStore = useStageStore()
 
+// 声音质量和空间占用的下拉选项值
+const soundQualitySelect = ref('')
+const spaceConsumptionSelect = ref('')
+
 // 抢答是否激活
 const buzzerActive = computed(() => stageStore.buzzerActive)
 
