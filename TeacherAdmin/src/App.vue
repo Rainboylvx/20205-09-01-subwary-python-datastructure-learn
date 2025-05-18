@@ -5,6 +5,8 @@
       <group-panel v-for="group in groups" :key="group.name" :group="group" />
     </div>
     <buzzer-winner-modal v-if="showWinnerModal" :winner="buzzerState.winner" @close="handleWinnerAction" />
+    <!-- 答案显示Modal -->
+    <answer-modal />
   </div>
 </template>
 
@@ -15,6 +17,7 @@ import { connectSocket, setAuthToken, socket } from '@/plugins/socket'
 import TeacherControl from '@/components/TeacherControl.vue'
 import GroupPanel from '@/components/GroupPanel.vue'
 import BuzzerWinnerModal from '@/components/BuzzerWinnerModal.vue'
+import AnswerModal from '@/components/AnswerModal.vue'
 
 // 假设教师默认登录，这里设置一个固定的认证令牌
 // 实际应用中应该有登录流程

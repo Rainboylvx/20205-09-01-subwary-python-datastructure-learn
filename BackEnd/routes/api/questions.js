@@ -3,6 +3,11 @@ const router = express.Router();
 const questionController = require('../../controllers/questionController');
 const auth = require('../../middlewares/auth');
 
+// @route   POST /api/questions
+// @desc    创建问题
+// @access  Private
+router.post('/', auth, questionController.createQuestion);
+
 // @route   GET /api/questions
 // @desc    获取问题列表
 // @access  Public
@@ -22,5 +27,10 @@ router.post('/:id/answer', auth, questionController.answerQuestion);
 // @desc    教师评判问题
 // @access  Private (仅教师)
 router.put('/:id/judge', auth, questionController.judgeQuestion);
+
+// @route   GET /api/questions/:id/answer
+// @desc    获取问题答案（教师端使用）
+// @access  Private (仅教师)
+router.get('/:id/answer', auth, questionController.getQuestionAnswer);
 
 module.exports = router; 

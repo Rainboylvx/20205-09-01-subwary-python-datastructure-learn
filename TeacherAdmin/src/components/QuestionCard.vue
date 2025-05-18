@@ -2,66 +2,51 @@
   <div class="question-card">
     <div class="question-header">
       <div class="question-title">{{ question.title }}</div>
-      <div>
-        <el-button type="primary" size="small" @click="handleBroadcast">显示答案</el-button>
-      </div>
-      <div 
-        class="question-status" 
-        :class="{
-          'status-pending': question.status === 'pending',
-          'status-completed': question.status === 'completed',
-          'status-rejected': question.status === 'rejected'
-        }"
-      >
-        {{ statusText }}
-      </div>
+
     </div>
-    
+
     <div class="question-content">
       <p class="question-desc">{{ question.description }}</p>
-      
+
       <div v-if="question.answeredBy" class="answer-info">
         <div class="user-avatar">
-          <el-avatar :size="32">{{ question.answeredBy.avatar || question.answeredBy.name.substring(0,1) }}</el-avatar>
+          <el-avatar :size="32">{{ question.answeredBy.avatar || question.answeredBy.name.substring(0, 1) }}</el-avatar>
         </div>
         <div class="user-info">
           <span class="user-name">{{ question.answeredBy.name }}</span>
           <span class="user-group">{{ groupDisplayName }}</span>
         </div>
+        <div class="question-header-right">
+        <div>
+          <el-button type="primary" size="small" @click="handleBroadcast">探究结果</el-button>
+        </div>
+        <div class="question-status" :class="{
+          'status-pending': question.status === 'pending',
+          'status-completed': question.status === 'completed',
+          'status-rejected': question.status === 'rejected'
+        }">
+          {{ statusText }}
+        </div>
+      </div>
       </div>
     </div>
-    
+
     <div class="question-actions" v-if="question.status === 'pending'">
       <div class="score-info">
         <span class="base-score">基础:{{ question.baseScore || 10 }}</span>
         <div class="score-adjustment">
           <span>调整:</span>
-          <el-input-number 
-            v-model="scoreAdjustment" 
-            :min="-5" 
-            :max="5" 
-            size="small"
-            :step="1"
-            :controls-position="'right'"
-            style="width: 80px"
-          />
+          <el-input-number v-model="scoreAdjustment" :min="-5" :max="5" size="small" :step="1"
+            :controls-position="'right'" style="width: 80px" />
         </div>
         <span class="total-score">总分:{{ (question.baseScore || 10) + scoreAdjustment }}</span>
       </div>
-      
+
       <div class="action-buttons">
-        <el-button 
-          type="success" 
-          size="small" 
-          @click="handleJudge('completed')"
-        >
+        <el-button type="success" size="small" @click="handleJudge('completed')">
           接受
         </el-button>
-        <el-button 
-          type="danger" 
-          size="small" 
-          @click="handleJudge('rejected')"
-        >
+        <el-button type="danger" size="small" @click="handleJudge('rejected')">
           打回
         </el-button>
       </div>
@@ -110,14 +95,16 @@ const groupDisplayName = computed(() => {
 })
 
 // 处理评判问题
-const handleJudge = (status) => {
-  emit('judge', props.question._id, status, scoreAdjustment.value)
+const handleJudge = async (status) => {
+
+  await questionApi.judgeQuestion(props.question._id, { status, scoreAdjustment: scoreAdjustment.value })
+  // emit('judge', props.question._id, status, scoreAdjustment.value)
 }
 
 // 处理广播显示答案
 const handleBroadcast = () => {
   if (socket.value) {
-    socket.value.emit('question:show-answer', { 
+    socket.value.emit('question:show-answer', {
       questionId: props.question._id,
       group: props.question.group
     })
@@ -154,9 +141,17 @@ const handleBroadcast = () => {
 
 .question-header {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  /* justify-content: space-between; */
   align-items: center;
   margin-bottom: 6px;
+}
+
+.question-header-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 .question-title {
@@ -254,7 +249,8 @@ const handleBroadcast = () => {
   font-size: 12px;
 }
 
-.base-score, .total-score {
+.base-score,
+.total-score {
   color: #409eff;
   font-weight: bold;
 }
@@ -273,4 +269,4 @@ const handleBroadcast = () => {
   display: flex;
   justify-content: space-between;
 }
-</style> 
+</style>

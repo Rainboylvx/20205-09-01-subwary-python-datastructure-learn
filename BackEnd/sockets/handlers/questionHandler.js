@@ -21,22 +21,35 @@ module.exports = function(io, socket) {
       
       console.log(`教师请求显示问题 ${questionId} 的答案`);
       
-      // 广播,发送答案到教师端
+      // 广播到教师端，通知前端调用API获取答案
       io.emit('question:show-answer-response', { 
         questionId,
         group: question.group
       });
       
-      // 如果指定了组，可以向该组广播
-    //   if (group) {
-    //     io.to(group).emit('question:answer-broadcast', { 
-    //       questionId,
-    //       title: question.title
-    //     });
-    //   }
+      // 向学生端广播显示答案信息
+      if (group) {
+        io.to(group).emit('question:answer-broadcast', { 
+          questionId,
+          title: question.title
+        });
+      }
     } catch (err) {
       console.error('显示问题答案出错:', err);
       socket.emit('question:error', { message: '显示问题答案失败' });
+    }
+  });
+
+  // 关闭答案显示
+  socket.on('question:show-answer-close', async () => {
+    try {
+      console.log('教师请求关闭答案显示');
+      
+      // 广播关闭答案显示，但只发送给非发送者的客户端
+      socket.broadcast.emit('question:close-answer-response');
+    } catch (err) {
+      console.error('关闭答案显示出错:', err);
+      socket.emit('question:error', { message: '关闭答案显示失败' });
     }
   });
 }; 

@@ -1,0 +1,28 @@
+<div class="fullpage-section">
+  <h1 class="stage-title">声音编码的三个步骤:</h1>
+  <div class="stage-content">
+    <p class="intro-text">
+      声音是一种机械波，通过空气或其他介质传播。在数字世界中，我们需要将这种模拟信号转换为计算机可以处理的数字信号，这个过程就是声音编码。
+    </p>
+    
+    <el-divider content-position="center">声音编码过程</el-divider>
+    
+    <div class="process-cards">
+      <div class="process-card">
+        <div class="process-title">声音编码的三个步骤:</div>
+        <ul>
+          <li><p><strong>采样:</strong> 就像拍照一样，把连续的声音信号，在时间上，每隔一段固定时间“拍”一张照片，记录下那一瞬间声音的“强度”。 简单来说就是，声音是连续的，采样就是把连续的声音变成一段一段的。</p>
+          </li>
+          <li><p><strong>量化:</strong> 拍照后，每个照片都有颜色，颜色有很多种。 但是计算机没法记录无数种颜色，所以把颜色分成有限的几种，比如 256 种颜色。 然后，每个“照片”的颜色，就用这 256 种颜色中最接近的一种来表示。声音也是类似，采样之后有了很多个强度。量化就是把每一个强度用接近的数字值代替。</p>
+          </li>
+          <li><p><strong>编码:</strong> 现在每张“照片”（每个采样的强度）都有了数字表示（量化后的值）。编码就是把这些数字，用计算机能理解的二进制（0和1）来表示和记录下来。 比如把256表示为 100000000。</p>
+          </li>
+          </ul>
+          <p>总的来说：</p>
+          <p>声音 -&gt; <strong>采样</strong> (变成一段一段) -&gt; <strong>量化</strong> (每一段用数字表示) -&gt; <strong>编码</strong> (把数字变成0和1)  -&gt; 存储在电脑上。</p>
+          
+        </div>
+      
+    </div>
+  </div>
+</div>

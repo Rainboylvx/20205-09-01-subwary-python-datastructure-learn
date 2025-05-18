@@ -4,7 +4,9 @@ const Score = require('../models/Score');
 const Group = require('../models/Group');
 const config = require('../config/default');
 
-exports.createQuestionApi = async ({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy,answer }) => {
+
+
+const  createQuestionApi = async ({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy,answer }) => {
   const question = new Question({
     title,
     description,
@@ -19,12 +21,28 @@ exports.createQuestionApi = async ({ title, description, group, stage, needTeach
   return question;
 }
 
+exports.createQuestionApi = createQuestionApi
+// @route   POST /api/questions
+// @desc    创建问题
+// @access  Private
 //创建问题 ,问题卡片
 exports.createQuestion = async (req, res) => {
   try {
     let answeredBy = req.user.id;
-    const { title, description, group, stage, needTeacherCheck, baseScore } = req.body;
-    const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy });
+    const { title, description, group, stage, needTeacherCheck, baseScore,answer } = req.body;
+    const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer});
+
+    const io = req.app.get('io');
+    // 广播到教师端，通知前端调用API获取答案
+    // 这个是通知教师端显示答案用的,所以不能在这里使用
+    // io.emit('question:show-answer-response', { 
+    //   questionId: question._id,
+    //   group: question.group
+    // });
+
+    // 广播到教师端，通知前端刷新问题列表
+    io.emit('question:update');
+    
     res.status(200).json(question);
   } catch (err) {
     console.error(err.message);
@@ -44,12 +62,13 @@ exports.getQuestions = async (req, res) => {
     if (group) query.group = group;
     if (stage) query.stage = stage;
     if (status) query.status = status;
+    console.log(`getQuestions: ${JSON.stringify(query)}`)
     
     const questions = await Question.find(query)
-      .populate('answeredBy', 'name avatar group')
+      .populate('answeredBy')
       .sort({ createdAt: -1 });
-    
-    res.json(questions);
+    console.log(`getQuestions: ${JSON.stringify(query)}`)
+    return res.json(questions);
   } catch (err) {
     console.error(err.message);
     res.status(500).send('服务器错误');
@@ -156,6 +175,7 @@ exports.answerQuestion = async (req, res) => {
 // @route   PUT /api/questions/:id/judge
 // @access  Private (仅教师)
 exports.judgeQuestion = async (req, res) => {
+  const io = req.app.get('io');
   try {
     const { id } = req.params;
     const { status, scoreAdjustment = 0 } = req.body;
@@ -211,7 +231,9 @@ exports.judgeQuestion = async (req, res) => {
           undefined
       });
     }
-    
+    // 广播到教师端，通知前端刷新问题列表
+    io.emit('question:update');
+
     res.json({ 
       success: true, 
       msg: status === 'completed' ? '问题已接受并加分' : '问题已拒绝',
@@ -219,6 +241,35 @@ exports.judgeQuestion = async (req, res) => {
     });
   } catch (err) {
     console.error(err.message);
+    res.status(500).send('服务器错误');
+  }
+};
+
+// @desc    获取问题答案
+// @route   GET /api/questions/:id/answer
+// @access  Private (仅教师)
+exports.getQuestionAnswer = async (req, res) => {
+  try {
+    const question = await Question.findById(req.params.id)
+      .populate('answeredBy', 'name avatar group');
+    
+    if (!question) {
+      return res.status(404).json({ msg: '问题不存在' });
+    }
+    
+    // 返回答案和问题信息
+    res.json({
+      questionId: question._id,
+      title: question.title,
+      answer: question.answer,
+      group: question.group,
+      answeredBy: question.answeredBy
+    });
+  } catch (err) {
+    console.error('获取问题答案出错:', err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: '问题不存在' });
+    }
     res.status(500).send('服务器错误');
   }
 }; 

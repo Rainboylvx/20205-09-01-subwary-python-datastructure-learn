@@ -9,6 +9,14 @@ export const useTeacherStore = defineStore('teacher', () => {
   const loading = ref(false)
   const error = ref(null)
   
+  //--------------------------------  答案弹窗状态  --------------------------------
+  // 是否显示答案弹窗
+  const showAnswerModal = ref(false)
+  // 答案内容
+  const answerContent = ref('')
+  // 问题标题
+  const answerTitle = ref('')
+  
   //--------------------------------  阶段管理  --------------------------------
   const currentStage = ref(1)
   
@@ -192,10 +200,11 @@ export const useTeacherStore = defineStore('teacher', () => {
   const showQuestionAnswer = async (questionId) => {
     try {
       loading.value = true
-      const question = await questionApi.getQuestion(questionId)
+      // 使用新增的API端点获取问题答案
+      const response = await questionApi.getQuestionAnswer(questionId)
       loading.value = false
       
-      if (!question || !question.answer) {
+      if (!response || !response.answer) {
         ElNotification({
           title: '无法显示答案',
           message: '该问题暂无答案内容',
@@ -204,18 +213,10 @@ export const useTeacherStore = defineStore('teacher', () => {
         return
       }
       
-      // 使用Element Plus的MessageBox显示答案
-      ElMessageBox.alert(
-        `<div>${question.answer}</div>`, 
-        '问题答案', 
-        {
-          dangerouslyUseHTMLString: true,
-          confirmButtonText: '关闭',
-          callback: () => {
-            // 关闭后的回调
-          }
-        }
-      )
+      // 设置答案内容和标题，显示全局Modal
+      answerContent.value = response.answer
+      answerTitle.value = response.title
+      showAnswerModal.value = true
     } catch (err) {
       loading.value = false
       error.value = '获取答案失败'
@@ -226,6 +227,18 @@ export const useTeacherStore = defineStore('teacher', () => {
         message: err.message || '服务器错误',
         type: 'error'
       })
+    }
+  }
+
+  // 关闭答案弹窗
+  const closeQuestionAnswer = () => {
+    // 只有当弹窗正在显示时才发送关闭事件
+    if (showAnswerModal.value) {
+      showAnswerModal.value = false
+      answerContent.value = ''
+      answerTitle.value = ''
+      // 通过socket通知后端关闭答案显示
+      socket.value.emit('question:show-answer-close')
     }
   }
 
@@ -258,6 +271,9 @@ export const useTeacherStore = defineStore('teacher', () => {
       try {
         // 从后台获取最新问题数据
         await fetchQuestions()
+
+        //更新用户的信息
+        await fetchUsers()
         console.log('问题数据已更新:', questions.value)
       } catch (error) {
         console.error('获取问题数据失败:', error)
@@ -300,6 +316,15 @@ export const useTeacherStore = defineStore('teacher', () => {
       // 显示答案
       await showQuestionAnswer(questionId)
     })
+
+    // 监听关闭答案显示请求 
+    socket.value.on('question:close-answer-response', async () => {
+      console.log('收到 question:close-answer-response 事件')
+      // 直接设置状态变量，不再调用closeQuestionAnswer方法
+      showAnswerModal.value = false
+      answerContent.value = ''
+      answerTitle.value = ''
+    })
   }
 
   //--------------------------------  初始化  --------------------------------
@@ -324,6 +349,11 @@ export const useTeacherStore = defineStore('teacher', () => {
     loading,
     error,
     
+    // 答案弹窗状态
+    showAnswerModal,
+    answerContent,
+    answerTitle,
+    
     // Getters
     usersByGroup,
     questionsByGroup,
@@ -340,6 +370,7 @@ export const useTeacherStore = defineStore('teacher', () => {
     fetchQuestions,
     judgeQuestion,
     showQuestionAnswer,
+    closeQuestionAnswer,
     
     // 抢答管理
     toggleBuzzerActive,

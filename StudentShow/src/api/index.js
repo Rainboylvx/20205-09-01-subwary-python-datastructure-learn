@@ -119,9 +119,19 @@ export const questionApi = {
    * @param {string} id - 问题ID
    * @param {Object} answer - 答案内容
    * @returns {Promise} - 包含提交结果的响应
+   * TODO 没有这个 api 吧
    */
   submitAnswer(id, answer) {
-    return api.post(`/questions/${id}/answer`, { answer })
+    return api.post(`/questions/${id}/answer`, answer)
+  },
+  
+  /**
+   * 创建新问题
+   * @param {Object} questionData - 问题数据
+   * @returns {Promise} - 包含创建结果的响应
+   */
+  createQuestion(questionData) {
+    return api.post('/questions', questionData)
   }
 }
 

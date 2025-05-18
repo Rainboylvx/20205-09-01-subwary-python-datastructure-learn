@@ -154,7 +154,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 
 .users-list, .questions-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
   overflow-x: auto;
   padding: 4px 0;
@@ -206,6 +206,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   flex: 0 0 200px;
   max-width: 300px;
   min-width: 240px;
+  max-height: 230px;
   min-height: 180px;
 }
 

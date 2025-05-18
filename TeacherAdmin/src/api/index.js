@@ -63,6 +63,14 @@ export const questionApi = {
   },
   judgeQuestion(id, data) {
     return api.put(`/questions/${id}/judge`, data)
+  },
+  /**
+   * 获取问题答案（教师端专用）
+   * @param {string} id - 问题ID
+   * @returns {Promise} - 包含问题答案的响应
+   */
+  getQuestionAnswer(id) {
+    return api.get(`/questions/${id}/answer`)
   }
 }
 
