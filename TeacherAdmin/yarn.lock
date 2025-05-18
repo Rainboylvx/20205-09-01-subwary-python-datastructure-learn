@@ -623,6 +623,11 @@ fsevents@~2.3.2:
   resolved "https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
+fullpage.js@^4.0.32:
+  version "4.0.35"
+  resolved "https://registry.npmmirror.com/fullpage.js/-/fullpage.js-4.0.35.tgz#00c6e2a9050451c36edc1c74a94a610aa0fcb451"
+  integrity sha512-kER2zF32Ah402tgLVNa9Er+3l615a5jV6sZK2D7R8g1rivsiUejKZsIpyTdBi7h3YAx/FX1oFDUKGlM9sqrCbw==
+
 function-bind@^1.1.2:
   version "1.1.2"
   resolved "https://registry.npmmirror.com/function-bind/-/function-bind-1.1.2.tgz#2c02d864d97f3ea6c8830c464cbd11ab6eab7a1c"
@@ -870,6 +875,13 @@ vue-demi@*, vue-demi@^0.14.10:
   version "0.14.10"
   resolved "https://registry.npmmirror.com/vue-demi/-/vue-demi-0.14.10.tgz#afc78de3d6f9e11bf78c55e8510ee12814522f04"
   integrity sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg==
+
+vue-fullpage.js@^0.2.21:
+  version "0.2.21"
+  resolved "https://registry.npmmirror.com/vue-fullpage.js/-/vue-fullpage.js-0.2.21.tgz#8b5adfd60bfaa130a48ff3c32c4fc5bded5d9ee8"
+  integrity sha512-UY62R/RO3xK/dHQdlDAmkdZHDhhkucQ6YM0N9DYCmE3//Tups52X/oeD2UJStiOeXGkHbP5LFd1DFofj/BjhPw==
+  dependencies:
+    fullpage.js "^4.0.32"
 
 vue-router@^4.2.0:
   version "4.5.1"

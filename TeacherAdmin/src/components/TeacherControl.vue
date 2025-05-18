@@ -82,12 +82,14 @@ const handleSetStage = async (stage) => {
 <style scoped>
 .teacher-control {
   display: flex;
+  position: fixed;
+  z-index:999;
   /* flex-direction: column; */
   flex-direction: row;
   gap: 8px;
   padding: 0;
-  padding-left: 10px;
-  margin-top: 10px;
+  /* padding-left: 10px; */
+  /* margin-top: 10px; */
 }
 
 .title {

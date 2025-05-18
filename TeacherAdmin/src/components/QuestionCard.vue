@@ -6,7 +6,7 @@
     </div>
 
     <div class="question-content">
-      <p class="question-desc">{{ question.description }}</p>
+      
 
       <div v-if="question.answeredBy" class="answer-info">
         <div class="user-avatar">
@@ -28,6 +28,8 @@
           {{ statusText }}
         </div>
       </div>
+      </div>
+      <div v-html="question.answer" class="question-answer">
       </div>
     </div>
 
@@ -162,6 +164,15 @@ const handleBroadcast = () => {
   white-space: nowrap;
   max-width: 200px;
 }
+.question-card-item {
+  /* flex: 0 0 200px; */
+  width: 300px;
+  min-width: 240px;
+  max-height: 530px;
+  min-height: 180px;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 3px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
 
 .question-status {
   padding: 1px 6px;
@@ -205,6 +216,14 @@ const handleBroadcast = () => {
   align-items: center;
   padding-top: 6px;
   border-top: 1px dashed #ebeef5;
+}
+
+.question-answer {
+  overflow: auto;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  padding: 10px;
+  margin-top: 10px;
 }
 
 .user-avatar {

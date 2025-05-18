@@ -7,6 +7,7 @@ const userHandler = require('./handlers/userHandler');
 const buzzerHandler = require('./handlers/buzzerHandler');
 const stageHandler = require('./handlers/stageHandler');
 const questionHandler = require('./handlers/questionHandler');
+const navigationHandler = require('./handlers/navigationHandler');
 
 module.exports = function(io) {
   // 中间件：验证用户
@@ -51,9 +52,11 @@ module.exports = function(io) {
     // 将用户加入其组的房间
     socket.join(socket.user.group);
     
-    // 如果不是教师，则广播用户上线消息
-    if (socket.user.id !== 'teacher') {
-      // 将用户状态设为在线
+    // 如果是教师，加入教师房间
+    if (socket.user.id === 'teacher') {
+      socket.join('teachers');
+    } else {
+      // 如果不是教师，则广播用户上线消息
       socket.broadcast.emit('user:online', {
         userId: socket.user.id,
         group: socket.user.group
@@ -71,6 +74,9 @@ module.exports = function(io) {
     
     // 注册问题相关事件处理
     questionHandler(io, socket);
+    
+    // 注册导航同步相关事件处理
+    navigationHandler(io, socket);
     
     // 断开连接
     socket.on('disconnect', () => {

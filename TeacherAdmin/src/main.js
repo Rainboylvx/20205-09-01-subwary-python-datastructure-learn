@@ -6,6 +6,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import App from './App.vue'
 import './styles/index.scss'
 import { socketPlugin } from './plugins/socket'
+import VueFullPage from './plugins/fullpage'
 
 const app = createApp(App)
 
@@ -19,5 +20,6 @@ app.use(socketPlugin, {
     autoConnect: false
   }
 })
+app.use(VueFullPage)
 
 app.mount('#app') 

@@ -80,6 +80,11 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 </script>
 
 <style scoped>
+.group-panel {
+  box-shadow: rgba(172, 56, 56, 0.24) 0px 3px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  height: 80vh !important;
+}
 .section-wrapper {
   display: flex;
   margin-bottom: 16px;
@@ -202,13 +207,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   font-size: 12px;
 }
 
-.question-card-item {
-  flex: 0 0 200px;
-  max-width: 300px;
-  min-width: 240px;
-  max-height: 230px;
-  min-height: 180px;
-}
+
 
 /* 滚动条美化 */
 .users-list::-webkit-scrollbar-track,
