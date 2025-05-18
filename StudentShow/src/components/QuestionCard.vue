@@ -202,7 +202,30 @@ const getFormattedHTML = () => {
             item.style.backgroundColor = 'rgba(64, 158, 255, 0.2)'
             item.style.fontWeight = 'bold'
             item.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
-            item.innerHTML = `<span><strong><u>${label.textContent}</u></strong></span>`
+            
+            // 检查是否有data-src属性来确定是否添加媒体标签
+            const mediaSrc = radio.getAttribute('data-src')
+            if (mediaSrc) {
+              // 根据data-src属性值的类型决定生成什么媒体标签
+              let mediaTag = ''
+              if (mediaSrc.match(/\.(mp3|wav|ogg|m4a)$/i)) {
+                // 音频文件
+                mediaTag = `<audio src="${mediaSrc}" controls>${label.textContent}</audio>`
+              } else if (mediaSrc.match(/\.(mp4|webm|ogg|mov)$/i)) {
+                // 视频文件
+                mediaTag = `<video src="${mediaSrc}" controls>${label.textContent}</video>`
+              } else if (mediaSrc.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+                // 图片文件
+                mediaTag = `<img src="${mediaSrc}" alt="${label.textContent}" />`
+              } else {
+                // 默认为链接
+                mediaTag = `<a href="${mediaSrc}">${label.textContent}</a>`
+              }
+              
+              item.innerHTML = `<span><strong><u>${label.textContent}</u></strong> ${mediaTag}</span>`
+            } else {
+              item.innerHTML = `<span><strong><u>${label.textContent}</u></strong></span>`
+            }
           } else if (!selectedRadio) {
             // 如果没有选择任何单选框，添加一个占位符
             radioGroup.innerHTML = `<div class="no-selection"><u>未选择</u></div>`

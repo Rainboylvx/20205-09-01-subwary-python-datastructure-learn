@@ -6,344 +6,30 @@
     :on-section-change="handleSectionChange"
   >
     <div class="section">
-      <div class="fullpage-section">
-        <h1 class="stage-title">声音编码探究实验</h1>
-        <div class="stage-content">
-          <p class="intro-text">
-            在本阶段，我们将通过实际操作来探究不同声音编码参数对音质和文件大小的影响。
-            通过对比不同采样率、量化位数和编码格式，深入理解声音编码的原理和应用。
-          </p>
-          
-          <el-divider content-position="center">实验目标</el-divider>
-          
-          <div class="experiment-goals">
-            <el-card>
-              <template #header>
-                <div class="card-header">
-                  <h3>实验目标</h3>
-                </div>
-              </template>
-              <ul>
-                <li>理解采样率对声音频率范围的影响</li>
-                <li>体验量化位数对声音动态范围的影响</li>
-                <li>比较不同编码格式对音质和文件大小的平衡</li>
-                <li>掌握声音编码的基本参数选择原则</li>
-              </ul>
-            </el-card>
-          </div>
-          
-          <div class="experiment-tools">
-            <h3>实验工具</h3>
-            <div class="tools-grid">
-              <div class="tool-item">
-                <div class="tool-icon">🎚️</div>
-                <div class="tool-name">音频编辑软件</div>
-              </div>
-              <div class="tool-item">
-                <div class="tool-icon">🔊</div>
-                <div class="tool-name">耳机或音箱</div>
-              </div>
-              <div class="tool-item">
-                <div class="tool-icon">🎵</div>
-                <div class="tool-name">音频样本文件</div>
-              </div>
-              <div class="tool-item">
-                <div class="tool-icon">📊</div>
-                <div class="tool-name">频谱分析工具</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Stage3AudioChange />
     </div>
-    
+
     <div class="section">
-      <div class="fullpage-section">
-        <h2 class="stage-title">实验一：采样率的影响</h2>
-        <div class="stage-content">
-          <div class="experiment-description">
-            <p>采样率决定了数字音频能够表示的最高频率。根据奈奎斯特定理，可记录的最高频率是采样率的一半。
-              在这个实验中，我们将比较不同采样率对音频的影响。</p>
-          </div>
-          
-          <div class="experiment-samples">
-            <h3>音频样本</h3>
-            <el-row :gutter="20">
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>高采样率 (48kHz)</h4>
-                  <el-button type="primary" @click="playAudio('high-sample-rate')">
-                    播放样本
-                  </el-button>
-                  <div class="spectrum">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Sine_wave_48khz.png/330px-Sine_wave_48khz.png" alt="48kHz频谱图">
-                  </div>
-                  <div class="sample-info">
-                    <p>频率范围: 0-24kHz</p>
-                    <p>文件大小: 2.88 MB/分钟</p>
-                  </div>
-                </div>
-              </el-col>
-              
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>中采样率 (22.05kHz)</h4>
-                  <el-button type="warning" @click="playAudio('mid-sample-rate')">
-                    播放样本
-                  </el-button>
-                  <div class="spectrum">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Sine_wave_22050hz.png/330px-Sine_wave_22050hz.png" alt="22.05kHz频谱图">
-                  </div>
-                  <div class="sample-info">
-                    <p>频率范围: 0-11kHz</p>
-                    <p>文件大小: 1.32 MB/分钟</p>
-                  </div>
-                </div>
-              </el-col>
-              
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>低采样率 (8kHz)</h4>
-                  <el-button type="danger" @click="playAudio('low-sample-rate')">
-                    播放样本
-                  </el-button>
-                  <div class="spectrum">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Sine_wave_8000hz.png/330px-Sine_wave_8000hz.png" alt="8kHz频谱图">
-                  </div>
-                  <div class="sample-info">
-                    <p>频率范围: 0-4kHz</p>
-                    <p>文件大小: 0.48 MB/分钟</p>
-                  </div>
-                </div>
-              </el-col>
-            </el-row>
-          </div>
-          
-          <div class="experiment-analysis">
-            <h3>观察结果</h3>
-            <ul>
-              <li>
-                <strong>高采样率 (48kHz)</strong>：
-                能够完整保留人耳可听范围内的全部频率（20Hz-20kHz），声音清晰自然，特别是高频细节丰富。
-              </li>
-              <li>
-                <strong>中采样率 (22.05kHz)</strong>：
-                最高可记录约11kHz的频率，已经损失了部分高频信息，但大多数声音内容仍然可辨识。
-              </li>
-              <li>
-                <strong>低采样率 (8kHz)</strong>：
-                仅能记录4kHz以下的频率，声音明显失真，尤其是人声和乐器的高频部分完全丢失。
-              </li>
-            </ul>
-            
-            <p class="conclusion">
-              <strong>结论</strong>：采样率越高，能够记录的频率范围越宽，声音还原度越高，但文件大小也相应增加。
-              根据应用场景选择适当的采样率：语音通话可使用8kHz，一般音乐使用44.1kHz，专业录音使用48kHz或更高。
-            </p>
-          </div>
-        </div>
-      </div>
+      <question-card title="audio-s3-问题1" :base-score="2" group="audio">
+        <h3>请根据以上探究分析：</h3>
+        <p>减少声音的采样频率，降低声音的量化位数，数字信号会
+          <select class="select-field">
+                <option value="">请选择</option>
+                <option value="好">丢失</option>
+                <option value="差">增加</option>
+              </select>
+          数据量，可能造成高频记忆点信息的缺失，从而降低声音的品质和传播力。因此，音频
+          <select class="select-field">
+                <option value="">请选择</option>
+                <option value="好">适合</option>
+                <option value="差">不适合</option>
+              </select>
+          过度压缩。</p>
+      </question-card>
     </div>
+
     
-    <div class="section">
-      <div class="fullpage-section">
-        <h2 class="stage-title">实验二：量化位数的影响</h2>
-        <div class="stage-content">
-          <div class="experiment-description">
-            <p>量化位数决定了音频的动态范围和细节保留程度。每增加1位，动态范围约增加6dB。本实验对比不同量化位数对音频的影响。</p>
-          </div>
-          
-          <div class="experiment-samples">
-            <h3>音频样本</h3>
-            <el-row :gutter="20">
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>高位深 (24位)</h4>
-                  <el-button type="primary" @click="playAudio('high-bit-depth')">
-                    播放样本
-                  </el-button>
-                  <div class="waveform">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/24bit_waveform.png/330px-24bit_waveform.png" alt="24位波形图">
-                  </div>
-                  <div class="sample-info">
-                    <p>动态范围: ~144dB</p>
-                    <p>量化噪声: 极低</p>
-                  </div>
-                </div>
-              </el-col>
-              
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>标准位深 (16位)</h4>
-                  <el-button type="warning" @click="playAudio('standard-bit-depth')">
-                    播放样本
-                  </el-button>
-                  <div class="waveform">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/16bit_waveform.png/330px-16bit_waveform.png" alt="16位波形图">
-                  </div>
-                  <div class="sample-info">
-                    <p>动态范围: ~96dB</p>
-                    <p>量化噪声: 低</p>
-                  </div>
-                </div>
-              </el-col>
-              
-              <el-col :span="8">
-                <div class="audio-sample">
-                  <h4>低位深 (8位)</h4>
-                  <el-button type="danger" @click="playAudio('low-bit-depth')">
-                    播放样本
-                  </el-button>
-                  <div class="waveform">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/8bit_waveform.png/330px-8bit_waveform.png" alt="8位波形图">
-                  </div>
-                  <div class="sample-info">
-                    <p>动态范围: ~48dB</p>
-                    <p>量化噪声: 明显</p>
-                  </div>
-                </div>
-              </el-col>
-            </el-row>
-          </div>
-          
-          <div class="experiment-analysis">
-            <h3>观察结果</h3>
-            <ul>
-              <li>
-                <strong>24位量化</strong>：
-                动态范围极宽，能够捕捉极其微弱的声音细节，即使在多轨混音和后期处理后仍保持高品质。
-              </li>
-              <li>
-                <strong>16位量化</strong>：
-                动态范围达到96dB，足够满足大多数音乐欣赏需求，CD音质标准。
-              </li>
-              <li>
-                <strong>8位量化</strong>：
-                动态范围仅48dB，安静段落中明显可听到量化噪声，声音粗糙，类似早期电子游戏音效。
-              </li>
-            </ul>
-            
-            <p class="conclusion">
-              <strong>结论</strong>：量化位数越高，动态范围越宽，音频细节保留越多，但文件大小也随之增加。
-              16位量化适合大多数音乐欣赏场景，24位量化适用于专业录音和后期制作，8位量化仅适合特殊效果或极度节省空间的场景。
-            </p>
-          </div>
-          
-          <div class="quiz-section">
-            <el-card>
-              <template #header>
-                <div class="card-header">
-                  <h3>思考问题</h3>
-                </div>
-              </template>
-              <div class="question">
-                <p>减少声音的采样频率，降低声音的量化位数，数字信号会 [丢失/增加] 数据量，可能造成高频记忆点信息的缺失，从而降低声音的品质和传播力。因此，音频 [适合/不适合] 过度压缩。</p>
-                
-                <div class="answer-section">
-                  <el-radio-group v-model="answer1">
-                    <el-radio label="丢失">丢失</el-radio>
-                    <el-radio label="增加">增加</el-radio>
-                  </el-radio-group>
-                  <el-radio-group v-model="answer2">
-                    <el-radio label="适合">适合</el-radio>
-                    <el-radio label="不适合">不适合</el-radio>
-                  </el-radio-group>
-                  
-                  <div class="submit-area">
-                    <el-button type="primary" @click="submitAnswer">提交答案</el-button>
-                  </div>
-                  
-                  <div v-if="answerResult" class="answer-result">
-                    {{ answerResult }}
-                  </div>
-                </div>
-              </div>
-            </el-card>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="section">
-      <div class="fullpage-section">
-        <h2 class="stage-title">实验三：编码格式的影响</h2>
-        <div class="stage-content">
-          <div class="experiment-description">
-            <p>不同的音频编码格式采用不同的压缩算法，平衡音质和文件大小。本实验比较几种常见编码格式的特点。</p>
-          </div>
-          
-          <div class="experiment-samples">
-            <h3>音频样本</h3>
-            <el-table :data="formatData" border style="width: 100%">
-              <el-table-column prop="format" label="格式" width="100"></el-table-column>
-              <el-table-column prop="description" label="特点"></el-table-column>
-              <el-table-column prop="size" label="相对大小" width="120"></el-table-column>
-              <el-table-column label="试听" width="100">
-                <template #default="scope">
-                  <el-button size="small" @click="playAudio(scope.row.format.toLowerCase())">
-                    播放
-                  </el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-          
-          <div class="experiment-conclusion">
-            <h3>实验总结</h3>
-            <p>通过以上三个实验，我们可以得出以下结论：</p>
-            <ol>
-              <li>采样率决定了可记录的频率范围，应根据原始声音的频率特性选择适当的采样率</li>
-              <li>量化位数决定了动态范围和细节保留程度，应根据声音的动态特性选择合适的位深</li>
-              <li>编码格式应根据应用场景选择：无损格式适合保存原始素材和高品质音乐，有损压缩适合在有限带宽下传输</li>
-              <li>音频信息编码是一个平衡音质、文件大小和兼容性的过程，没有"最佳"参数，只有"最适合"的参数</li>
-            </ol>
-            
-            <div class="example-application">
-              <h4>应用示例</h4>
-              <div class="application-scenarios">
-                <div class="scenario">
-                  <div class="scenario-title">专业音频制作</div>
-                  <div class="scenario-params">
-                    <p>采样率: 48kHz 或 96kHz</p>
-                    <p>量化位数: 24位</p>
-                    <p>编码格式: WAV 或 FLAC</p>
-                  </div>
-                </div>
-                
-                <div class="scenario">
-                  <div class="scenario-title">音乐欣赏</div>
-                  <div class="scenario-params">
-                    <p>采样率: 44.1kHz</p>
-                    <p>量化位数: 16位</p>
-                    <p>编码格式: FLAC 或 高质量 MP3/AAC</p>
-                  </div>
-                </div>
-                
-                <div class="scenario">
-                  <div class="scenario-title">在线流媒体</div>
-                  <div class="scenario-params">
-                    <p>采样率: 44.1kHz</p>
-                    <p>量化位数: 16位转换</p>
-                    <p>编码格式: AAC(128-320kbps)</p>
-                  </div>
-                </div>
-                
-                <div class="scenario">
-                  <div class="scenario-title">语音通话</div>
-                  <div class="scenario-params">
-                    <p>采样率: 8kHz-16kHz</p>
-                    <p>量化位数: 16位</p>
-                    <p>编码格式: Opus 或 AAC-LD</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <audio ref="audioPlayer" style="display: none;"></audio>
+  
   </stage-template>
 </template>
 
@@ -355,14 +41,16 @@ import { questionApi } from '@/api'
 import { ElMessage } from 'element-plus'
 import StageTemplate from '@/components/StageTemplate.vue'
 
+import QuestionCard from '@/components/QuestionCard.vue'
+
+import Stage3AudioChange from './components/stage3_audio_change.vue'
+
 console.log('StudentShow Stage3.vue: 组件初始化')
 
 // 菜单项数据
 const menuItems = reactive([
-  '实验介绍', 
-  '采样率实验',
-  '量化位数实验',
-  '编码格式实验'
+  '实验对比', 
+  '问题探究',
 ])
 
 // 页面锚点
