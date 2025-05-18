@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <teacher-control />
-    
+  
     <full-page ref="fullpage" :options="options" id="fullpage">
       <!-- 声音组 Section -->
       <div class="section" data-anchor="audio">
@@ -44,6 +44,27 @@
     
     <!-- 答案显示Modal -->
     <answer-modal />
+    
+    <!-- 分数浮动窗口 -->
+    <div class="score-floating-card">
+      <div class="score-header">
+        <h3>小组得分排行</h3>
+      </div>
+      <div class="score-body">
+        <div class="score-list">
+          <div 
+            v-for="(group, index) in sortedGroupsByScore" 
+            :key="group.name"
+            class="score-item"
+            :class="{'top-score': index === 0, 'second-score': index === 1, 'third-score': index === 2}"
+          >
+            <div class="score-rank">{{ index + 1 }}</div>
+            <div class="score-group-name">{{ getGroupDisplayName(group.name) }}</div>
+            <div class="score-value">{{ group.totalScore }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -63,11 +84,22 @@ import { createFullpageConfig } from '@/utils/fullpageConfig'
 const TEACHER_AUTH_TOKEN = 'teacher_auth_token_for_demo'
 
 const store = useTeacherStore()
-const { groups, buzzerState } = store
+
+// 使用computed保持响应性
+const groups = computed(() => store.groups)
+const buzzerState = computed(() => store.buzzerState)
+const computedGroup  = computed(() => 
+
+  Object.entries(store.usersByGroup).map(([name, items]) => ({
+    name,
+    totalScore: items.reduce((sum, item) => sum + item.score, 0),
+  }))
+)
+
 
 // 是否显示抢答获胜者弹窗
 const showWinnerModal = computed(() => {
-  return buzzerState.active && buzzerState.winner !== null
+  return buzzerState.value.active && buzzerState.value.winner !== null
 })
 
 // 处理抢答获胜者弹窗操作
@@ -117,6 +149,24 @@ const options = createFullpageConfig((index) => {
     }
   }
 }, ['audio', 'video', 'image', 'text'])
+
+// 获取按分数排序的小组
+const sortedGroupsByScore = computed(() => {
+  //console.log(JSON.stringify(computedGroup.value,null,2))
+  // 创建数组副本，避免直接修改store中的数据
+  return [...computedGroup.value].sort((a, b) => b.totalScore - a.totalScore)
+})
+
+// 获取小组的中文显示名称
+const getGroupDisplayName = (groupName) => {
+  const displayNames = {
+    'audio': '音频组',
+    'video': '视频组',
+    'image': '图像组',
+    'text': '文本组'
+  }
+  return displayNames[groupName] || groupName
+}
 
 onMounted(async () => {
   // 设置认证令牌并连接Socket
@@ -177,5 +227,107 @@ onUnmounted(() => {
   height: calc(100vh - 60px);
   max-height: 100%;
   overflow: auto;
+}
+
+/* 分数浮动窗口样式 */
+.score-floating-card {
+  position: fixed;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 220px;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.score-floating-card:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  transform: translateY(-50%) translateX(-5px);
+}
+
+.score-header {
+  background: linear-gradient(135deg, #1890ff, #722ed1);
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.score-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.score-body {
+  padding: 15px;
+}
+
+.score-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.score-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-radius: 6px;
+  background-color: #f5f7fa;
+  transition: all 0.2s ease;
+}
+
+.score-item:hover {
+  transform: translateX(5px);
+  background-color: #e6f7ff;
+}
+
+.score-rank {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ccc;
+  color: white;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 14px;
+  margin-right: 10px;
+}
+
+.top-score .score-rank {
+  background-color: #ffd700;
+  box-shadow: 0 2px 6px rgba(255, 215, 0, 0.4);
+}
+
+.second-score .score-rank {
+  background-color: #c0c0c0;
+  box-shadow: 0 2px 6px rgba(192, 192, 192, 0.4);
+}
+
+.third-score .score-rank {
+  background-color: #cd7f32;
+  box-shadow: 0 2px 6px rgba(205, 127, 50, 0.4);
+}
+
+.score-group-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.score-value {
+  font-weight: bold;
+  font-size: 18px;
+  color: #f56c6c;
+}
+
+.top-score .score-value {
+  font-size: 20px;
+  color: #ff4d4f;
 }
 </style> 
