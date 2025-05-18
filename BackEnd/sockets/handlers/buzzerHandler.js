@@ -12,6 +12,37 @@ let buzzerState = {
 };
 
 module.exports = function(io, socket) {
+  // 处理内部抢答事件（从HTTP API触发）
+  io.on('internal:buzzer:press', async (data) => {
+    console.log(`收到内部抢答事件: 用户 ${data.userName} (${data.userId})`);
+    
+    // 验证抢答是否处于激活状态
+    if (!buzzerState.active) {
+      console.log(`抢答未激活，拒绝用户 ${data.userName} 的请求`);
+      return;
+    }
+    
+    // 检查是否已有获胜者
+    if (buzzerState.winner) {
+      console.log(`已有获胜者，拒绝用户 ${data.userName} 的抢答`);
+      return;
+    }
+    
+    // 记录获胜者信息 (注：参与者记录已在API路由中处理)
+    buzzerState.winner = {
+      id: data.userId,
+      name: data.userName,
+      avatar: data.userAvatar,
+      group: data.userGroup,
+      timestamp: Date.now()
+    };
+    
+    // 广播获胜者信息给所有客户端
+    io.emit('buzzer:winner', buzzerState.winner);
+    
+    console.log(`抢答胜利: ${data.userName}, ID: ${data.userId}, 组: ${data.userGroup}`);
+  });
+
   // 教师激活抢答
   socket.on('buzzer:activate', () => {
     // 清空之前的抢答状态

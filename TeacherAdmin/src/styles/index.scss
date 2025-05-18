@@ -29,13 +29,18 @@ html, body {
 }
 
 .group-container {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  padding: 12px;
-  background-color: #f5f7fa;
+  // flex: 1;
+  // display: grid;
+  // grid-template-columns: repeat(2, 1fr);
+  // grid-template-rows: repeat(2, 1fr);
+  // gap: 12px;
+  // background-color: #f5f7fa;
+  margin:12px;
+  // box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  // box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
 }
 
 .group-panel {

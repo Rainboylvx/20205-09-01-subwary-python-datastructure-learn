@@ -19,6 +19,9 @@ const io = socketIo(server, {
   }
 });
 
+// 将io实例存储在app对象中，使路由处理器可以访问
+app.set('io', io);
+
 // 连接数据库
 connectDB();
 
@@ -34,6 +37,7 @@ app.use('/api/users', require('./routes/api/users'));
 app.use('/api/questions', require('./routes/api/questions'));
 app.use('/api/scores', require('./routes/api/scores'));
 app.use('/api/stages', require('./routes/api/stages'));
+app.use('/api/buzzer', require('./routes/api/buzzer'));
 
 // Socket.io 配置
 require('./sockets/index')(io);

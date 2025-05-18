@@ -31,14 +31,14 @@ const QuestionSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ['pending', 'active', 'completed', 'rejected'],
-    default: 'pending'
+    default: 'pending' //pending 表示，老师正在审核中，active 表示，老师已经审核通过，completed 表示，老师已经审核通过，rejected 表示，老师已经审核不通过
   },
   answeredBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   },
   answer: {
-    type: mongoose.Schema.Types.Mixed
+    type: String //这个回答它的本质就是一串 html 代码
   },
   createdAt: {
     type: Date,

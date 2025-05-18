@@ -1,44 +1,17 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { socket } from '@/plugins/socket'
-import { stageApi, questionApi, userApi, scoreApi } from '@/api'
+import { ElNotification, ElMessageBox } from 'element-plus'
+import { stageApi, questionApi, userApi, scoreApi, buzzerApi } from '@/api'
 
 export const useTeacherStore = defineStore('teacher', () => {
-  // 状态
-  const currentStage = ref(1)
-  const users = ref([])
-  const groups = ref([
-    { name: 'audio', displayName: '声音组', totalScore: 0, members: [] },
-    { name: 'video', displayName: '视频组', totalScore: 0, members: [] },
-    { name: 'image', displayName: '图像组', totalScore: 0, members: [] },
-    { name: 'text', displayName: '文字组', totalScore: 0, members: [] }
-  ])
-  const questions = ref([])
-  const buzzerState = ref({
-    active: false,
-    winner: null,
-    participants: []
-  })
+  //--------------------------------  基础状态  --------------------------------
   const loading = ref(false)
   const error = ref(null)
-
-  // Getters
-  const usersByGroup = computed(() => {
-    const result = {}
-    groups.value.forEach(group => {
-      result[group.name] = users.value.filter(user => user.group === group.name)
-    })
-    return result
-  })
-
-  const questionsByGroup = computed(() => {
-    const result = {}
-    groups.value.forEach(group => {
-      result[group.name] = questions.value.filter(q => q.group === group.name)
-    })
-    return result
-  })
-
+  
+  //--------------------------------  阶段管理  --------------------------------
+  const currentStage = ref(1)
+  
   // 获取阶段
   const fetchCurrentStage = async () => {
     try {
@@ -85,7 +58,25 @@ export const useTeacherStore = defineStore('teacher', () => {
       console.error('getStage 错误:', err)
     }
   }
-
+  
+  //--------------------------------  用户和分组管理  --------------------------------
+  const users = ref([])
+  const groups = ref([
+    { name: 'audio', displayName: '声音组', totalScore: 0, members: [] },
+    { name: 'video', displayName: '视频组', totalScore: 0, members: [] },
+    { name: 'image', displayName: '图像组', totalScore: 0, members: [] },
+    { name: 'text', displayName: '文字组', totalScore: 0, members: [] }
+  ])
+  
+  // 按组别获取用户
+  const usersByGroup = computed(() => {
+    const result = {}
+    groups.value.forEach(group => {
+      result[group.name] = users.value.filter(user => user.group === group.name)
+    })
+    return result
+  })
+  
   // 获取用户列表
   const fetchUsers = async () => {
     try {
@@ -104,6 +95,18 @@ export const useTeacherStore = defineStore('teacher', () => {
     }
   }
 
+  //--------------------------------  问题卡片管理  --------------------------------
+  const questions = ref([])
+  
+  // 按组别获取问题
+  const questionsByGroup = computed(() => {
+    const result = {}
+    groups.value.forEach(group => {
+      result[group.name] = questions.value.filter(q => q.group === group.name)
+    })
+    return result
+  })
+
   // 获取问题列表
   const fetchQuestions = async () => {
     try {
@@ -116,10 +119,49 @@ export const useTeacherStore = defineStore('teacher', () => {
       loading.value = false
     }
   }
+  
+  // 评判问题
+  const judgeQuestion = async (questionId, status, scoreAdjustment = 0) => {
+    try {
+      loading.value = true
+      await questionApi.judgeQuestion(questionId, { status, scoreAdjustment })
+      await fetchQuestions() // 刷新问题列表
+      loading.value = false
+    } catch (err) {
+      error.value = '评判问题失败'
+      loading.value = false
+    }
+  }
 
-  // 激活抢答
-  const activateBuzzer = () => {
-    socket.value.emit('buzzer:activate')
+  //--------------------------------  抢答功能管理  --------------------------------
+  const buzzerState = ref({
+    active: false,
+    winner: null,
+    participants: []
+  })
+  
+  // 激活/取消抢答
+  const toggleBuzzerActive = async () => {
+    if(buzzerState.value.active) {
+      cancelBuzzer();
+      ElNotification({
+        title: '抢答已取消',
+        message: '等待学生抢答...',
+        type: 'warning'
+      })
+    } else {
+      await buzzerApi.init({
+        active: true,
+        winner: null,
+        participants: []
+      })
+
+      ElNotification({
+        title: '抢答已激活',
+        message: '等待学生抢答...',
+        type: 'success'
+      })
+    }
   }
 
   // 确认抢答答案正确
@@ -140,28 +182,62 @@ export const useTeacherStore = defineStore('teacher', () => {
     socket.value.emit('buzzer:cancel')
   }
 
-  // 评判问题
-  const judgeQuestion = async (questionId, status, scoreAdjustment = 0) => {
+  // 激活抢答
+  const activateBuzzer = () => {
+    socket.value.emit('buzzer:activate')
+  }
+
+  //--------------------------------  答案显示管理  --------------------------------
+  // 获取并显示问题的答案
+  const showQuestionAnswer = async (questionId) => {
     try {
       loading.value = true
-      await questionApi.judgeQuestion(questionId, { status, scoreAdjustment })
-      await fetchQuestions() // 刷新问题列表
+      const question = await questionApi.getQuestion(questionId)
       loading.value = false
+      
+      if (!question || !question.answer) {
+        ElNotification({
+          title: '无法显示答案',
+          message: '该问题暂无答案内容',
+          type: 'warning'
+        })
+        return
+      }
+      
+      // 使用Element Plus的MessageBox显示答案
+      ElMessageBox.alert(
+        `<div>${question.answer}</div>`, 
+        '问题答案', 
+        {
+          dangerouslyUseHTMLString: true,
+          confirmButtonText: '关闭',
+          callback: () => {
+            // 关闭后的回调
+          }
+        }
+      )
     } catch (err) {
-      error.value = '评判问题失败'
       loading.value = false
+      error.value = '获取答案失败'
+      console.error('showQuestionAnswer 错误:', err)
+      
+      ElNotification({
+        title: '获取答案失败',
+        message: err.message || '服务器错误',
+        type: 'error'
+      })
     }
   }
 
+  //--------------------------------  Socket事件监听  --------------------------------
   // 初始化Socket事件监听
   const initSocketListeners = () => {
-    // 用户上线
+    // 用户上线/离线事件
     socket.value.on('user:online', (data) => {
       console.log('User online:', data)
       fetchUsers() // 刷新用户列表
     })
 
-    // 用户离线
     socket.value.on('user:offline', (data) => {
       console.log('User offline:', data)
       fetchUsers() // 刷新用户列表
@@ -176,38 +252,57 @@ export const useTeacherStore = defineStore('teacher', () => {
       }
     })
 
-    // 抢答获胜者
+    // 问题更新事件
+    socket.value.on('question:update', async () => {
+      console.log('收到 question:update 事件，正在获取最新问题数据')
+      try {
+        // 从后台获取最新问题数据
+        await fetchQuestions()
+        console.log('问题数据已更新:', questions.value)
+      } catch (error) {
+        console.error('获取问题数据失败:', error)
+      }
+    })
+
+    // 抢答相关事件
     socket.value.on('buzzer:winner', (winner) => {
       buzzerState.value.active = true
       buzzerState.value.winner = winner
     })
 
-    // 抢答结束
     socket.value.on('buzzer:completed', (data) => {
       buzzerState.value.active = false
       buzzerState.value.participants = data.participants
       fetchUsers() // 刷新用户分数
     })
 
-    // 抢答重新激活
-    socket.value.on('buzzer:reactivated', () => {
+    socket.value.on('buzzer:activated', () => {
+      console.log('抢答激活')
       buzzerState.value.active = true
       buzzerState.value.winner = null
     })
 
-    // 抢答取消
     socket.value.on('buzzer:cancelled', () => {
+      console.log('抢答取消')
       buzzerState.value.active = false
       buzzerState.value.winner = null
       buzzerState.value.participants = []
     })
 
-    // 得分更新
+    // 得分更新事件
     socket.value.on('score:update', () => {
       fetchUsers() // 刷新用户分数
     })
+
+    // 监听显示答案请求
+    socket.value.on('question:show-answer-response', async ({ questionId }) => {
+      console.log('收到 question:show-answer-response 事件，问题ID:', questionId)
+      // 显示答案
+      await showQuestionAnswer(questionId)
+    })
   }
 
+  //--------------------------------  初始化  --------------------------------
   // 初始化
   const init = async () => {
     await Promise.all([
@@ -218,6 +313,7 @@ export const useTeacherStore = defineStore('teacher', () => {
     initSocketListeners()
   }
 
+  //--------------------------------  导出  --------------------------------
   return {
     // 状态
     currentStage,
@@ -232,17 +328,27 @@ export const useTeacherStore = defineStore('teacher', () => {
     usersByGroup,
     questionsByGroup,
     
-    // Actions
+    // 阶段管理
     fetchCurrentStage,
     setStage,
+    getStage,
+    
+    // 用户管理
     fetchUsers,
+    
+    // 问题管理
     fetchQuestions,
-    activateBuzzer,
+    judgeQuestion,
+    showQuestionAnswer,
+    
+    // 抢答管理
+    toggleBuzzerActive,
     confirmBuzzerCorrect,
     rejectBuzzer,
     cancelBuzzer,
-    judgeQuestion,
-    init,
-    getStage
+    activateBuzzer,
+    
+    // 初始化
+    init
   }
 }) 

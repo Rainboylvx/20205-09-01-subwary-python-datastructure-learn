@@ -8,8 +8,9 @@
       <el-button type="primary" :disabled="store.currentStage === 1 || store.loading" @click="handleSetStage(1)">
         进入阶段一
       </el-button>
-      <el-button type="danger" :disabled="store.buzzerState.active || store.loading" @click="handleActivateBuzzer">
+      <el-button type="danger" :disabled="store.loading" @click="handleActivateBuzzer" :style="{backgroundColor: store.buzzerState.active ?  '#F56C6C' :'#ccc' }">
         抢答1
+        {{ store.buzzerState.active ? '开' : '关' }}
       </el-button>
 
       <el-button type="primary" :disabled="store.currentStage === 2 || store.loading" @click="handleSetStage(2)">
@@ -52,12 +53,7 @@ onMounted(() => {
 
 // 激活抢答
 const handleActivateBuzzer = () => {
-  store.activateBuzzer()
-  ElNotification({
-    title: '抢答已激活',
-    message: '等待学生抢答...',
-    type: 'success'
-  })
+  store.toggleBuzzerActive()
 }
 
 // 设置阶段

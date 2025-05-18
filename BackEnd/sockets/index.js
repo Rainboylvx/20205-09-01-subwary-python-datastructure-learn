@@ -6,6 +6,7 @@ const User = require('../models/User');
 const userHandler = require('./handlers/userHandler');
 const buzzerHandler = require('./handlers/buzzerHandler');
 const stageHandler = require('./handlers/stageHandler');
+const questionHandler = require('./handlers/questionHandler');
 
 module.exports = function(io) {
   // 中间件：验证用户
@@ -67,6 +68,9 @@ module.exports = function(io) {
     
     // 注册阶段控制相关事件处理
     stageHandler(io, socket);
+    
+    // 注册问题相关事件处理
+    questionHandler(io, socket);
     
     // 断开连接
     socket.on('disconnect', () => {

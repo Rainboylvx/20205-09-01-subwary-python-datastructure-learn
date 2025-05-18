@@ -17,7 +17,7 @@
         </div>
       </div>
       <div class="menu-divider"></div>
-      <div class="menu-title">目录导航:</div>
+      <div class="menu-title">点击翻页:</div>
       <ul>
         <li v-for="(item, index) in menuItems" :key="index" 
             :class="{ active: currentIndex === index }"

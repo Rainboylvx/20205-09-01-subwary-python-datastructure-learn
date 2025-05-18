@@ -9,9 +9,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useTeacherStore } from '@/stores/useTeacherStore'
-import { connectSocket, setAuthToken } from '@/plugins/socket'
+import { connectSocket, setAuthToken, socket } from '@/plugins/socket'
 import TeacherControl from '@/components/TeacherControl.vue'
 import GroupPanel from '@/components/GroupPanel.vue'
 import BuzzerWinnerModal from '@/components/BuzzerWinnerModal.vue'

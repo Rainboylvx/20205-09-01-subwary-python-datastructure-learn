@@ -2,6 +2,39 @@ const User = require('../../models/User');
 const Group = require('../../models/Group');
 
 module.exports = function(io, socket) {
+  // 处理客户端广播请求
+  socket.on('user:broadcast', async (data) => {
+    try {
+      const { message, type } = data;
+      
+      if (!message) {
+        socket.emit('user:error', { message: '广播内容不能为空' });
+        return;
+      }
+
+      // 获取发送者信息
+      const sender = {
+        id: socket.user.id,
+        name: socket.user.name,
+        avatar: socket.user.avatar,
+        group: socket.user.group
+      };
+
+      // 广播消息给所有客户端
+      io.emit('user:broadcast-message', {
+        sender,
+        message,
+        type: type || 'info',
+        timestamp: Date.now()
+      });
+
+      console.log(`用户 ${sender.name} 发送广播: ${message}`);
+
+    } catch (err) {
+      console.error('处理广播请求出错:', err);
+      socket.emit('user:error', { message: '发送广播失败' });
+    }
+  });
   // 获取所有在线用户
   socket.on('user:get-online', async () => {
     try {

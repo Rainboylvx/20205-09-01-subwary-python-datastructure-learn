@@ -2,7 +2,7 @@
   <stage-template
     :menu-items="menuItems"
     :anchors="anchors"
-    :show-buzzer="userGroup === 'audio'"
+    :show-buzzer="true"
     :on-section-change="handleSectionChange"
   >
     <!-- 第一节：什么是信息编码 -->
@@ -169,19 +169,39 @@
         </div>
       </div>
     </div>
+    <!-- 所有用户都可见的抢答按钮 -->
+    <buzzer-button 
+      v-if="buzzerActive" 
+      :disabled="!buzzerActive"
+      :buzzer-info="buzzerInfo"
+    />
   </stage-template>
+  
 </template>
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue'
 import { useUserStore } from '@/store/useUserStore'
+import { useStageStore } from '@/store/useStageStore'
 import StageTemplate from '@/components/StageTemplate.vue'
+import BuzzerButton from '@/components/BuzzerButton.vue'
 
 console.log('StudentShow Stage1.vue: 组件初始化')
 
 // 用户信息
 const userStore = useUserStore()
 const userGroup = computed(() => userStore.userGroup)
+
+// 阶段信息
+const stageStore = useStageStore()
+const buzzerActive = computed(() => stageStore.buzzerActive)
+
+// 抢答信息
+const buzzerInfo = ref({
+  title: '信息编码抢答',
+  description: '👍加油💪',
+  id: 'stage1_buzzer'
+})
 
 // 菜单项数据
 const menuItems = reactive([
@@ -199,7 +219,7 @@ const handleSectionChange = (index) => {
 }
 
 onMounted(() => {
-  console.log('StudentShow Stage1.vue: 组件已挂载')
+  console.log('StudentShow Stage1.vue: 组件已挂载，添加了独立的抢答按钮')
 })
 </script>
 

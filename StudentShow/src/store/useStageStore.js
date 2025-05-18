@@ -2,7 +2,10 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { stageApi } from '@/api'
 import { socket } from '@/plugins/socket'
+import { ElMessage, ElNotification  } from 'element-plus'
+import { useUserStore } from '@/store/useUserStore'
 
+// const userStore = useUserStore()
 console.log('StudentShow useStageStore.js: 初始化阶段状态管理')
 
 /**
@@ -81,10 +84,31 @@ export const useStageStore = defineStore('stage', () => {
     socket.value.on('buzzer:winner', (data) => {
       // 检查当前用户是否是抢答获胜者
       console.log('StudentShow useStageStore.js: 收到抢答获胜者事件:', data)
-      const userId = localStorage.getItem('userId')
+      const { currentUser } = useUserStore()
+      console.log(currentUser)
+      const userId = currentUser._id
+      console.log('userId-->', userId)
       console.log('StudentShow useStageStore.js: 本地用户ID:', userId, '获胜者ID:', data.id)
+      // ElMessage
+      if( userId === data.id ) {
+        // ElMessage.success('抢答成功! 你是最棒的!')
+        ElNotification({
+          title: '抢答成功! 你是最棒的!',
+          message: '等待老师提问',
+          type: 'success'
+        })
+        hasWon.value = true
+      } else {
+        // ElMessage.error('抢答失败, 胜利者为: ' + data.avatar + ' ' + data.name)
+        ElNotification({
+          title: '抢答失败, 胜利者为: ' + data.avatar + ' ' + data.name,
+          message: '等待老师提问',
+          type: 'error'
+        })
+        hasWon.value = false
+      }
       
-      hasWon.value = data.id === userId
+      // hasWon.value = data.id === userId
       console.log('StudentShow useStageStore.js: 当前用户抢答状态:', hasWon.value ? '获胜' : '未获胜')
     })
     

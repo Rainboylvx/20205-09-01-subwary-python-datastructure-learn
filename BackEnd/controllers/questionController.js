@@ -4,6 +4,34 @@ const Score = require('../models/Score');
 const Group = require('../models/Group');
 const config = require('../config/default');
 
+exports.createQuestionApi = async ({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy,answer }) => {
+  const question = new Question({
+    title,
+    description,
+    group,
+    stage,
+    needTeacherCheck,
+    baseScore,
+    answeredBy,
+    answer: answer || '空'
+  });
+  await question.save();
+  return question;
+}
+
+//创建问题 ,问题卡片
+exports.createQuestion = async (req, res) => {
+  try {
+    let answeredBy = req.user.id;
+    const { title, description, group, stage, needTeacherCheck, baseScore } = req.body;
+    const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy });
+    res.status(200).json(question);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('服务器错误');
+  }
+};
+
 // @desc    获取问题列表
 // @route   GET /api/questions
 // @access  Public

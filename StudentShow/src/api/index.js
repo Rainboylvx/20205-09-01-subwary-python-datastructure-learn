@@ -131,10 +131,28 @@ export const questionApi = {
 export const buzzerApi = {
   /**
    * 提交抢答请求
+   * @param {string} buzzerId - 抢答ID
    * @returns {Promise} - 包含抢答结果的响应
    */
-  buzz() {
-    return api.post('/buzzer/buzz')
+  buzz(buzzerId) {
+    return api.post('/buzzer/buzz', { buzzerId })
+  },
+  
+  /**
+   * 获取当前抢答状态
+   * @returns {Promise} - 包含抢答状态的响应
+   */
+  getStatus() {
+    return api.get('/buzzer/status')
+  },
+  
+  /**
+   * 初始化抢答（教师用）
+   * @param {Object} buzzerConfig - 抢答配置
+   * @returns {Promise} - 包含初始化结果的响应
+   */
+  init(buzzerConfig) {
+    return api.post('/buzzer/init', buzzerConfig)
   }
 }
 
