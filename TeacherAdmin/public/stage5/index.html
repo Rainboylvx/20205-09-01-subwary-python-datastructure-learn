@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-plus/2.9.4/theme-chalk/index.min.css" integrity="sha512-R4krOQtppbqwexrgP/i1iHHObdhUKX46uTqUelMT01X+E0moRCjAscLEbE4G13B59pzAfAfVwFuptaH41u4ogw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-plus/2.9.4/theme-chalk/index.min.css" integrity="sha512-R4krOQtppbqwexrgP/i1iHHObdhUKX46uTqUelMT01X+E0moRCjAscLEbE4G13B59pzAfVwFuptaH41u4ogw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <title>阶段五 - 探究结果汇总</title>
   <style>
     :root {
@@ -303,6 +303,257 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* 加分按钮样式 */
+    .add-score-btn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      background-color: var(--warning-color);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(250, 173, 20, 0.4);
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+    
+    .add-score-btn:hover {
+      background-color: #ffc53d;
+      transform: scale(1.1);
+    }
+
+    /* 模态框样式 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    
+    .modal {
+      background-color: white;
+      border-radius: 8px;
+      width: 500px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      animation: modalIn 0.3s forwards;
+    }
+    
+    @keyframes modalIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: var(--transition);
+    }
+    
+    .modal-close:hover {
+      color: var(--danger-color);
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .form-select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+    
+    .form-select:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+    
+    .students-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    
+    .student-item {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      transition: var(--transition);
+    }
+    
+    .student-item:last-child {
+      border-bottom: none;
+    }
+    
+    .student-item:hover {
+      background-color: #f5f7fa;
+    }
+    
+    .student-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #e8f4ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 10px;
+      font-size: 16px;
+    }
+    
+    .student-checkbox {
+      margin-right: 10px;
+    }
+    
+    .student-name {
+      flex-grow: 1;
+    }
+    
+    .student-score {
+      font-weight: 600;
+      color: var(--text-light);
+    }
+    
+    .slider-container {
+      padding: 10px 0;
+    }
+    
+    .slider-value {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 600;
+      color: var(--primary-color);
+      font-size: 18px;
+    }
+    
+    .modal-footer {
+      padding: 15px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition);
+      border: none;
+    }
+    
+    .btn-cancel {
+      background-color: #f0f0f0;
+      color: var(--text-color);
+    }
+    
+    .btn-cancel:hover {
+      background-color: #e0e0e0;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #40a9ff;
+    }
+    
+    .btn-primary:disabled {
+      background-color: #a0cfff;
+      cursor: not-allowed;
+    }
+    
+    .range-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e0e0e0;
+      outline: none;
+    }
+    
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .range-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
   </style>
 </head>
 <body>
@@ -323,14 +574,62 @@
   </div>
   
   <button id="refresh-btn" class="refresh-btn" title="刷新数据">⟳</button>
+  <button id="add-score-btn" class="add-score-btn" title="给学生加分">+</button>
+  
+  <!-- 加分模态框 -->
+  <div id="score-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">给学生加分</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="group-select">选择小组</label>
+          <select id="group-select" class="form-select">
+            <option value="">请选择小组</option>
+            <option value="audio">音频组</option>
+            <option value="video">视频组</option>
+            <option value="image">图像组</option>
+            <option value="text">文本组</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>选择学生</label>
+          <div id="students-container" class="students-list">
+            <div class="student-item empty-state">请先选择一个小组</div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="score-slider">设置分数 (1-10分)</label>
+          <div class="slider-container">
+            <input type="range" id="score-slider" class="range-slider" min="1" max="10" value="1" step="1">
+            <div id="score-value" class="slider-value">1分</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-btn" class="btn btn-cancel">取消</button>
+        <button id="submit-btn" class="btn btn-primary" disabled>确定加分</button>
+      </div>
+    </div>
+  </div>
   
   <script>
     // 全局状态
     const state = {
       questions: [],
       groupedQuestions: {},
+      users: [],
       loading: true,
-      error: null
+      error: null,
+      scoreModal: {
+        selectedGroup: '',
+        selectedStudents: [],
+        scoreValue: 1
+      }
     };
     
     // DOM 元素
@@ -338,13 +637,38 @@
       loading: document.getElementById('loading'),
       error: document.getElementById('error'),
       groupsContainer: document.getElementById('groups-container'),
-      refreshBtn: document.getElementById('refresh-btn')
+      refreshBtn: document.getElementById('refresh-btn'),
+      addScoreBtn: document.getElementById('add-score-btn'),
+      scoreModal: document.getElementById('score-modal'),
+      modalClose: document.getElementById('modal-close'),
+      groupSelect: document.getElementById('group-select'),
+      studentsContainer: document.getElementById('students-container'),
+      scoreSlider: document.getElementById('score-slider'),
+      scoreValue: document.getElementById('score-value'),
+      cancelBtn: document.getElementById('cancel-btn'),
+      submitBtn: document.getElementById('submit-btn')
     };
     
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
       fetchData();
+      fetchUsers();
       elements.refreshBtn.addEventListener('click', fetchData);
+      
+      // 加分模态框事件
+      elements.addScoreBtn.addEventListener('click', openScoreModal);
+      elements.modalClose.addEventListener('click', closeScoreModal);
+      elements.cancelBtn.addEventListener('click', closeScoreModal);
+      elements.groupSelect.addEventListener('change', handleGroupChange);
+      elements.scoreSlider.addEventListener('input', handleScoreChange);
+      elements.submitBtn.addEventListener('click', handleScoreSubmit);
+      
+      // 点击模态框外部关闭
+      elements.scoreModal.addEventListener('click', (e) => {
+        if (e.target === elements.scoreModal) {
+          closeScoreModal();
+        }
+      });
     });
     
     // 获取数据
@@ -369,6 +693,23 @@
       } finally {
         state.loading = false;
         updateUI();
+      }
+    }
+    
+    // 获取用户列表
+    async function fetchUsers() {
+      try {
+        const response = await fetch('/api/users');
+        if (!response.ok) {
+          throw new Error('获取用户列表失败');
+        }
+        
+        const data = await response.json();
+        state.users = data;
+        console.log('用户数据加载成功:', data.length);
+      } catch (error) {
+        console.error('获取用户数据错误:', error);
+        showToast('获取用户数据失败，部分功能可能不可用');
       }
     }
     
@@ -548,6 +889,168 @@
           document.body.removeChild(toast);
         }
       }, 3000);
+    }
+    
+    // 打开加分模态框
+    function openScoreModal() {
+      elements.scoreModal.classList.add('active');
+      
+      // 重置模态框状态
+      state.scoreModal.selectedGroup = '';
+      state.scoreModal.selectedStudents = [];
+      state.scoreModal.scoreValue = 1;
+      
+      elements.groupSelect.value = '';
+      elements.scoreSlider.value = 1;
+      elements.scoreValue.textContent = '1分';
+      elements.studentsContainer.innerHTML = '<div class="student-item empty-state">请先选择一个小组</div>';
+      elements.submitBtn.disabled = true;
+    }
+    
+    // 关闭加分模态框
+    function closeScoreModal() {
+      elements.scoreModal.classList.remove('active');
+    }
+    
+    // 处理组选择变化
+    function handleGroupChange(e) {
+      const selectedGroup = e.target.value;
+      state.scoreModal.selectedGroup = selectedGroup;
+      state.scoreModal.selectedStudents = [];
+      
+      renderStudentsList();
+      updateSubmitButton();
+    }
+    
+    // 处理分数滑动变化
+    function handleScoreChange(e) {
+      const value = parseInt(e.target.value);
+      state.scoreModal.scoreValue = value;
+      elements.scoreValue.textContent = `${value}分`;
+    }
+    
+    // 渲染学生列表
+    function renderStudentsList() {
+      const { selectedGroup } = state.scoreModal;
+      elements.studentsContainer.innerHTML = '';
+      
+      if (!selectedGroup) {
+        elements.studentsContainer.innerHTML = '<div class="student-item empty-state">请先选择一个小组</div>';
+        return;
+      }
+      
+      // 过滤所选组的学生
+      const groupStudents = state.users.filter(user => user.group === selectedGroup);
+      
+      if (groupStudents.length === 0) {
+        elements.studentsContainer.innerHTML = '<div class="student-item empty-state">该组暂无学生</div>';
+        return;
+      }
+      
+      // 创建学生列表项
+      groupStudents.forEach(student => {
+        const studentItem = document.createElement('div');
+        studentItem.className = 'student-item';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'student-checkbox';
+        checkbox.dataset.id = student._id;
+        checkbox.addEventListener('change', handleStudentSelect);
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'student-avatar';
+        avatar.textContent = student.avatar || '';
+        
+        const name = document.createElement('div');
+        name.className = 'student-name';
+        name.textContent = student.name;
+        
+        const score = document.createElement('div');
+        score.className = 'student-score';
+        score.textContent = `${student.score || 0}分`;
+        
+        studentItem.appendChild(checkbox);
+        studentItem.appendChild(avatar);
+        studentItem.appendChild(name);
+        studentItem.appendChild(score);
+        
+        elements.studentsContainer.appendChild(studentItem);
+      });
+    }
+    
+    // 处理学生选择
+    function handleStudentSelect(e) {
+      const studentId = e.target.dataset.id;
+      const isChecked = e.target.checked;
+      
+      if (isChecked) {
+        if (!state.scoreModal.selectedStudents.includes(studentId)) {
+          state.scoreModal.selectedStudents.push(studentId);
+        }
+      } else {
+        state.scoreModal.selectedStudents = state.scoreModal.selectedStudents.filter(id => id !== studentId);
+      }
+      
+      updateSubmitButton();
+    }
+    
+    // 更新提交按钮状态
+    function updateSubmitButton() {
+      elements.submitBtn.disabled = state.scoreModal.selectedStudents.length === 0;
+    }
+    
+    // 处理加分提交
+    async function handleScoreSubmit() {
+      const { selectedStudents, scoreValue } = state.scoreModal;
+      
+      if (selectedStudents.length === 0) {
+        showToast('请选择至少一名学生');
+        return;
+      }
+      
+      try {
+        elements.submitBtn.disabled = true;
+        elements.submitBtn.textContent = '处理中...';
+        
+        for (const studentId of selectedStudents) {
+          await addScoreToStudent(studentId, scoreValue);
+        }
+        
+        showToast(`成功给${selectedStudents.length}名学生加${scoreValue}分`);
+        closeScoreModal();
+        
+        // 刷新用户数据
+        await fetchUsers();
+      } catch (error) {
+        console.error('加分失败:', error);
+        showToast('加分操作失败，请重试');
+      } finally {
+        elements.submitBtn.disabled = false;
+        elements.submitBtn.textContent = '确定加分';
+      }
+    }
+    
+    // 给学生加分
+    async function addScoreToStudent(studentId, points) {
+      try {
+        const response = await fetch(`/api/users/${studentId}/add-score`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ points })
+        });
+        
+        if (!response.ok) {
+          throw new Error('加分请求失败');
+        }
+        
+        return await response.json();
+      } catch (error) {
+        console.error(`给学生 ${studentId} 加分失败:`, error);
+        throw error;
+      }
     }
   </script>
 </body>

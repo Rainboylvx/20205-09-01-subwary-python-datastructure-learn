@@ -24,4 +24,18 @@ router.get('/', auth, userController.getAllUsers);
  */
 router.put('/me', auth, userController.updateCurrentUser);
 
+/**
+ * @route   POST api/users/add-score-all
+ * @desc    给所有用户增加分数
+ * @access  Private/Admin
+ */
+router.post('/add-score-all', auth, userController.addScoreToAllUsers);
+
+/**
+ * @route   POST api/users/:id/add-score
+ * @desc    给特定用户增加分数
+ * @access  Private/Admin
+ */
+router.post('/:id/add-score', auth, userController.addScoreToUser);
+
 module.exports = router; 

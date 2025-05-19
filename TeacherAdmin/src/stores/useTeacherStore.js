@@ -103,6 +103,42 @@ export const useTeacherStore = defineStore('teacher', () => {
     }
   }
 
+  // 给所有用户增加分数
+  const addScoreToAllUsers = async (points) => {
+    try {
+      loading.value = true
+      error.value = null
+      
+      // 调用API增加分数
+      const response = await userApi.addScoreToAllUsers(points)
+      
+      // 刷新用户列表
+      await fetchUsers()
+      
+      loading.value = false
+      
+      ElNotification({
+        title: '加分成功',
+        message: response.message || `已给所有用户增加${points}分`,
+        type: 'success'
+      })
+      
+      return true
+    } catch (err) {
+      loading.value = false
+      error.value = '给用户加分失败'
+      console.error('addScoreToAllUsers 错误:', err)
+      
+      ElNotification({
+        title: '加分失败',
+        message: err.response?.data?.message || '操作未完成',
+        type: 'error'
+      })
+      
+      return false
+    }
+  }
+
   //--------------------------------  问题卡片管理  --------------------------------
   const questions = ref([])
   
@@ -381,6 +417,9 @@ export const useTeacherStore = defineStore('teacher', () => {
     rejectBuzzer,
     cancelBuzzer,
     activateBuzzer,
+    
+    // 给所有用户增加分数
+    addScoreToAllUsers,
     
     // 初始化
     init

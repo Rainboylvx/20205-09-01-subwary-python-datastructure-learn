@@ -25,9 +25,11 @@
         进入阶段四
       </el-button>
 
-      <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
+      <!-- <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
         进入阶段五
-      </el-button>
+      </el-button> -->
+
+      
       <a :href="baseUrl + 'stage5/index.html'" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
         打开阶段五
       </a>
@@ -35,6 +37,10 @@
       <a :href="baseUrl + 'score-info/index.html'" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
         得分信息统计
       </a>
+
+        <el-button style="margin-left: 100px;" type="warning" :disabled="store.loading" @click="handleAddScoreToAll">
+          全体加2分
+      </el-button>
     </div>
   </div>
 </template>
@@ -62,6 +68,23 @@ onMounted(() => {
 // 激活抢答
 const handleActivateBuzzer = () => {
   store.toggleBuzzerActive()
+}
+
+// 给所有用户加2分
+const handleAddScoreToAll = async () => {
+  try {
+    console.log('TeacherControl.vue - 开始给所有用户加2分')
+    // 调用store中的方法执行加分
+    await store.addScoreToAllUsers(2)
+    console.log('TeacherControl.vue - 全体加分完成')
+  } catch (error) {
+    console.error('TeacherControl.vue - 全体加分失败:', error)
+    ElNotification({
+      title: '全体加分失败',
+      message: error.message || '请稍后重试',
+      type: 'error'
+    })
+  }
 }
 
 // 设置阶段

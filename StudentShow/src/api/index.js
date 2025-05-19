@@ -76,6 +76,14 @@ export const userApi = {
    */
   getCurrentUser() {
     return api.get('/users/me')
+  },
+  
+  /**
+   * 获取所有用户信息
+   * @returns {Promise} - 包含所有用户信息的响应
+   */
+  getAllUsers() {
+    return api.get('/users')
   }
 }
 

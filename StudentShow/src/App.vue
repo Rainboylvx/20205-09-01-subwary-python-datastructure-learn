@@ -1,4 +1,7 @@
 <template>
+  <!-- 组分数导航 -->
+  <GroupScoreNav v-if="userStore.isLoggedIn" />
+  
   <!-- 路由视图容器，使用过渡效果 -->
   <router-view v-slot="{ Component }">
     <transition name="fade" mode="out-in">
@@ -13,6 +16,21 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/useUserStore'
 import { useStageStore } from '@/store/useStageStore'
 import { socket } from '@/plugins/socket'
+import GroupScoreNav from '@/components/GroupScoreNav.vue'
+
+// 配置fullPage.js，移除水印
+// 如果使用了vue-fullpage.js，需要在入口文件中设置许可信息
+import fullpage from 'vue-fullpage.js'
+if (fullpage.hasOwnProperty('default')) {
+  // 设置GPL许可证信息
+  fullpage.default.setLicenseKey('GPL-LICENSE');
+  // 为开源项目设置扩展信息
+  fullpage.default.setOption('credits', {
+    enabled: false,
+    label: 'Made with fullPage.js',
+    position: 'right'
+  });
+}
 
 console.log('StudentShow App.vue: 组件初始化开始')
 
@@ -84,6 +102,12 @@ onMounted(async () => {
     // 用户已登录，初始化Socket监听器
     stageStore.initSocketListeners()
     
+    // 初始化用户状态管理中的Socket监听器
+    userStore.initSocketListeners()
+    
+    // 获取所有用户信息
+    await userStore.fetchAllUsers()
+    
     console.log('StudentShow App.vue: 获取当前教学阶段')
     // 获取当前教学阶段
     await stageStore.fetchCurrentStage()
@@ -111,5 +135,10 @@ onMounted(async () => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0; /* 初始和结束状态为透明 */
+}
+
+/* 隐藏fullPage水印 */
+.fp-watermark {
+  display: none !important;
 }
 </style> 

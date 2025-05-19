@@ -37,8 +37,8 @@ const navigate = (index) => {
 <style scoped>
 .nav-menu {
   position: fixed;
-  top:15px;
-  right:0;
+  top:65px;
+  left:20px;
   transform: translateY(-50%);
   z-index: 100;
 }

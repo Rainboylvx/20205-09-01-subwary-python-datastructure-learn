@@ -27,7 +27,7 @@
       <!-- 问题卡片展示 -->
       <div class="section-wrapper">
         <div class="section-title">
-          <h3 >问题列表</h3>
+          <h3 >探究列表</h3>
         </div>
         <div class="questions-list">
           <question-card v-for="question in groupQuestions" :key="question._id" :question="question"

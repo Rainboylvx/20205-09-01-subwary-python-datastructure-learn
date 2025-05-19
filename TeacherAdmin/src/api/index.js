@@ -81,6 +81,14 @@ export const userApi = {
   },
   getGroupUsers(group) {
     return api.get('/users/group', { params: { group } })
+  },
+  /**
+   * 给所有用户增加分数
+   * @param {number} points - 要增加的分数
+   * @returns {Promise} - 包含操作结果的响应
+   */
+  addScoreToAllUsers(points) {
+    return api.post('/users/add-score-all', { points })
   }
 }
 
