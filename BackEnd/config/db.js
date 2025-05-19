@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
  */
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/info-encoding-system', {
+    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/info_encoding_system', {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
