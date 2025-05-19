@@ -25,14 +25,14 @@
         进入阶段四
       </el-button>
 
-      <!-- <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
+      <el-button type="primary" :disabled="store.currentStage === 5 || store.loading" @click="handleSetStage(5)">
         进入阶段五
-      </el-button> -->
-      <a href="/stage5/index.html" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
+      </el-button>
+      <a :href="baseUrl + 'stage5/index.html'" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
         打开阶段五
       </a>
 
-      <a href="/score-info/index.html" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
+      <a :href="baseUrl + 'score-info/index.html'" target="_blank" style="display: inline-block;color: #fff;text-decoration: none;padding: 0 10px;background-color: #5e665b;border-radius: 4px;margin-left: 10px;">
         得分信息统计
       </a>
     </div>
@@ -40,11 +40,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, watch, ref } from 'vue'
 import { useTeacherStore } from '@/stores/useTeacherStore'
 import { ElNotification } from 'element-plus'
 
 const store = useTeacherStore()
+const baseUrl = import.meta.env.VITE_BASE_URL || '/'
 
 // 监听 currentStage 的变化
 watch(() => store.currentStage, (newStage, oldStage) => {

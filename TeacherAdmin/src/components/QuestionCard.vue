@@ -167,7 +167,7 @@ const handleBroadcast = () => {
 .question-card-item {
   /* flex: 0 0 200px; */
   width: 300px;
-  min-width: 240px;
+  min-width: 350px;
   max-height: 530px;
   min-height: 180px;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 3px 8px;

@@ -5,7 +5,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { connectDB } = require('./config/db');
 const dotenv = require('dotenv');
-
+const path = require('path');
 // 加载环境变量
 dotenv.config();
 
@@ -26,9 +26,10 @@ app.set('io', io);
 connectDB();
 
 // 中间件
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cors());
+app.use(express.static(path.join(__dirname, 'dist')));
 app.use(morgan('dev'));
 
 // 路由
