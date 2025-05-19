@@ -426,7 +426,7 @@
     </div>
   </div>
   
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="./confetti.browser.min.js"></script>
   <script>
     const { createApp, ref, onMounted } = Vue;
     const app = createApp({
@@ -629,18 +629,20 @@
         const fetchData = async () => {
           loading.value = true;
           try {
-            // 获取所有问题
-            const response = await fetch('/api/questions');
+            // 获取所有用户
+            const response = await fetch('/api/users', {
+              headers: {
+                'x-teacher-client': 'true',
+                'x-auth-token': localStorage.getItem('token') || ''
+              }
+            });
             if (!response.ok) {
-              throw new Error('获取数据失败');
+              throw new Error('获取用户数据失败');
             }
-            const data = await response.json();
+            const users = await response.json();
             
-            // 保存问题数据
-            questions.value = data;
-            
-            // 从问题数据中提取用户信息
-            processData();
+            // 处理用户数据
+            processUserData(users);
             
             // 触发彩带特效
             triggerConfetti();
@@ -655,68 +657,53 @@
           }
         };
 
-        // 处理数据，计算分数
-        const processData = () => {
-          // 处理用户和分数
+        // 处理用户数据，计算分数
+        const processUserData = (users) => {
+          // 用户Map和小组Map
           const userMap = new Map();
           const groupMap = new Map();
 
-          // 遍历问题，统计用户和小组分数
-          questions.value.forEach(question => {
-            // 只统计已完成且有用户回答的问题
-            if (question.status === 'completed' && question.answeredBy) {
-              const userId = question.answeredBy._id;
-              const userName = question.answeredBy.name || '未知用户';
-              const userAvatar = question.answeredBy.avatar || '';
-              const userGroup = question.answeredBy.group || '未分组';
-              const score = question.baseScore || 0;
+          // 遍历所有用户，统计用户和小组分数
+          users.forEach(user => {
+            const userId = user._id;
+            const userName = user.name || '未知用户';
+            const userAvatar = user.avatar || '';
+            const userGroup = user.group || '未分组';
+            const score = user.score || 0;
 
-              // 更新用户信息和分数
-              if (!userMap.has(userId)) {
-                userMap.set(userId, {
-                  id: userId,
-                  name: userName,
-                  avatar: userAvatar,
-                  groupName: userGroup,
-                  score: 0
-                });
-              }
-              userMap.get(userId).score += score;
+            // 更新用户信息和分数
+            userMap.set(userId, {
+              id: userId,
+              name: userName,
+              avatar: userAvatar,
+              groupName: userGroup,
+              score: score
+            });
 
-              // 更新小组信息
-              if (!groupMap.has(userGroup)) {
-                groupMap.set(userGroup, {
-                  groupName: userGroup,
-                  totalScore: 0,
-                  members: []
-                });
-              }
+            // 更新小组信息
+            if (!groupMap.has(userGroup)) {
+              groupMap.set(userGroup, {
+                groupName: userGroup,
+                totalScore: 0,
+                members: []
+              });
             }
+            
+            // 添加用户到对应小组
+            const group = groupMap.get(userGroup);
+            group.members.push(userMap.get(userId));
           });
 
-          // 将用户添加到对应的小组
-          userMap.forEach(user => {
-            if (groupMap.has(user.groupName)) {
-              // 添加用户到小组成员列表
-              const group = groupMap.get(user.groupName);
-              const existingMember = group.members.find(m => m.id === user.id);
-              
-              if (!existingMember) {
-                group.members.push(user);
-              } else {
-                // 更新已存在成员的分数
-                existingMember.score = user.score;
-              }
-              
-              // 更新小组总分
-              group.totalScore = group.members.reduce((sum, member) => sum + member.score, 0);
-            }
+          // 计算各小组总分
+          groupMap.forEach(group => {
+            group.totalScore = group.members.reduce((sum, member) => sum + member.score, 0);
           });
 
           // 转换为数组并排序
           const groupArray = Array.from(groupMap.values());
           groupRanking.value = groupArray.sort((a, b) => b.totalScore - a.totalScore);
 
+          // 处理用户排名（所有用户）
           const userArray = Array.from(userMap.values());
           userRanking.value = userArray.sort((a, b) => b.score - a.score).slice(0, 5);
         };

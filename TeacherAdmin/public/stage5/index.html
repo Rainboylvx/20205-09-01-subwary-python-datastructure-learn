@@ -651,6 +651,20 @@
     
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
+      // 检查是否有教师认证
+      const token = localStorage.getItem('token');
+      if (!token) {
+        elements.loading.style.display = 'none';
+        elements.error.innerHTML = `
+          <div>未检测到登录信息，请先登录</div>
+          <div style="margin-top: 15px;">
+            <a href="/" style="color: #1890ff; text-decoration: underline;">返回主页登录</a>
+          </div>
+        `;
+        elements.error.style.display = 'block';
+        return;
+      }
+      
       fetchData();
       fetchUsers();
       elements.refreshBtn.addEventListener('click', fetchData);
@@ -678,8 +692,16 @@
       updateUI();
       
       try {
-        const response = await fetch('/api/questions');
+        const response = await fetch('/api/questions', {
+          headers: {
+            'x-teacher-client': 'true',
+            'x-auth-token': localStorage.getItem('token') || ''
+          }
+        });
         if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error('认证失败，请返回主页重新登录');
+          }
           throw new Error('获取数据失败，请稍后再试');
         }
         
@@ -690,6 +712,16 @@
       } catch (error) {
         console.error('数据获取错误:', error);
         state.error = error.message || '获取数据时发生错误';
+        
+        // 如果是认证错误，显示返回主页的链接
+        if (error.message.includes('认证失败')) {
+          elements.error.innerHTML = `
+            <div>${error.message}</div>
+            <div style="margin-top: 15px;">
+              <a href="/" style="color: #1890ff; text-decoration: underline;">返回主页</a>
+            </div>
+          `;
+        }
       } finally {
         state.loading = false;
         updateUI();
@@ -699,8 +731,17 @@
     // 获取用户列表
     async function fetchUsers() {
       try {
-        const response = await fetch('/api/users');
+        const response = await fetch('/api/users', {
+          headers: {
+            'x-teacher-client': 'true',
+            'x-auth-token': localStorage.getItem('token') || ''
+          }
+        });
         if (!response.ok) {
+          if (response.status === 401) {
+            console.error('认证失败，无法获取用户列表');
+            return [];
+          }
           throw new Error('获取用户列表失败');
         }
         
@@ -1037,7 +1078,9 @@
         const response = await fetch(`/api/users/${studentId}/add-score`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-teacher-client': 'true',
+            'x-auth-token': localStorage.getItem('token') || ''
           },
           body: JSON.stringify({ points })
         });
