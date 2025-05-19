@@ -211,24 +211,24 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
     }
     .rank-number {
-      font-size: 18px;
-      font-weight: bold;
+      font-size: 24px;
       color: #1890ff;
-      min-width: 30px;
+      min-width: 35px;
       text-align: center;
       position: relative;
       display: inline-flex;
       justify-content: center;
       align-items: center;
     }
-    .rank-1, .rank-2, .rank-3 {
-      width: 32px;
-      height: 32px;
+    .rank-1, .rank-2, .rank-3, .rank-4 {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
       color: white;
+      font-size: 26px;
     }
     .rank-1 { 
       background-color: #F7BA2A;
@@ -241,6 +241,10 @@
     .rank-3 { 
       background-color: #E6A23C;
       box-shadow: 0 2px 6px rgba(230, 162, 60, 0.4);
+    }
+    .rank-4 {
+      background-color: #67C23A;
+      box-shadow: 0 2px 6px rgba(103, 194, 58, 0.4);
     }
     .loading-container {
       display: flex;
@@ -342,9 +346,9 @@
           <tbody>
             <tr v-for="(group, index) in groupRanking" :key="group.groupName" :class="getRowClass(index)">
               <td>
-                <span class="rank-number" :class="'rank-' + (index + 1)">{{ index + 1 }}</span>
+                <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
               </td>
-              <td>{{ group.groupName }}</td>
+              <td>{{ getGroupDisplayName(group.groupName) }}</td>
               <td>
                 <span class="total-score">{{ group.totalScore }}</span>
               </td>
@@ -392,7 +396,7 @@
           <tbody>
             <tr v-for="(user, index) in userRanking" :key="user.id" :class="getRowClass(index)">
               <td>
-                <span class="rank-number" :class="'rank-' + (index + 1)">{{ index + 1 }}</span>
+                <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
               </td>
               <td>
                 <div class="user-info">
@@ -402,7 +406,7 @@
                   <span class="user-name">{{ user.name }}</span>
                 </div>
               </td>
-              <td>{{ user.groupName }}</td>
+              <td>{{ getGroupDisplayName(user.groupName) }}</td>
               <td>
                 <span class="total-score">{{ user.score }}</span>
               </td>
@@ -624,6 +628,25 @@
             document.body.removeChild(toast);
           }, 3000);
         };
+        
+        // 获取组名的中文显示
+        const getGroupDisplayName = (groupName) => {
+          const groupMap = {
+            'audio': '声音组',
+            'video': '视频组',
+            'image': '图像组',
+            'text': '文字组',
+            'default': '默认组'
+          };
+          
+          return groupMap[groupName] || groupName;
+        };
+        
+        // 根据排名获取对应的emoji
+        const getRankEmoji = (index) => {
+          const rankEmojis = ['🥇', '🥈', '🥉', '🏅', '🎖️', '🏆', '⭐', '✨'];
+          return index < rankEmojis.length ? rankEmojis[index] : (index + 1);
+        };
 
         // 获取数据
         const fetchData = async () => {
@@ -726,7 +749,9 @@
           userRanking,
           fetchData,
           getRowClass,
-          isEmoji
+          isEmoji,
+          getGroupDisplayName,
+          getRankEmoji
         };
       }
     });
