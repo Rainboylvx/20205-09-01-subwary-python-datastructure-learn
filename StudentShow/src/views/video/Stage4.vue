@@ -51,6 +51,7 @@
                     ref="videoPlayer" 
                     controls 
                     width="100%"
+                    src="/video/实践素材——颍上旅游宣传.mp4"
                     data-src="/video/实践素材——颍上旅游宣传.mp4"
                   >
                     您的浏览器不支持视频标签。
