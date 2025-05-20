@@ -48,6 +48,7 @@
           </p>
           
           <div class="resource-link">
+            <span class="pointer-animation">👉</span>
             <el-button type="primary" @click="openASCIILink">
               <i class="el-icon-link"></i> 打开ASCII编码表（百度百科）
             </el-button>
@@ -127,6 +128,7 @@
             <h4>在线编码工具使用说明</h4>
             <p>点击下方按钮，打开在线编码转换工具，尝试输入"颍"字，查看其在不同编码下的二进制表示。</p>
             <div class="tool-button">
+              <span class="pointer-animation">👉</span>
               <el-button type="primary" @click="openEncodingTool">
                 <i class="el-icon-link"></i> 打开字符编码转换工具
               </el-button>
@@ -473,6 +475,29 @@ onMounted(() => {
   
   .input-field, .select-field {
     font-size: 14px;
+  }
+}
+
+.pointer-animation {
+  display: inline-block;
+  font-size: 24px;
+  margin-right: 10px;
+  animation: pointPulse 1.5s infinite;
+  vertical-align: middle;
+}
+
+@keyframes pointPulse {
+  0% {
+    transform: translateX(0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(5px) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 0.7;
   }
 }
 </style> 

@@ -167,7 +167,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   gap: 8px;
   overflow-x: auto;
   padding: 4px 0;
-  background-color: red;
+  background-color: #e6f7ff;
   min-width: 100%;
 }
 

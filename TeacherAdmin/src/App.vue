@@ -46,8 +46,17 @@
     <answer-modal />
     
     <!-- 分数浮动窗口 -->
-    <div class="score-floating-card">
-      <div class="score-header">
+    <div 
+      class="score-floating-card" 
+      :style="scoreCardStyle" 
+      ref="scoreCard"
+      @mousedown="startDrag" 
+      @touchstart="startDrag"
+    >
+      <div 
+        class="score-header" 
+        :style="{ cursor: 'move' }"
+      >
         <h3>小组得分排行</h3>
       </div>
       <div class="score-body">
@@ -168,6 +177,103 @@ const getGroupDisplayName = (groupName) => {
   return displayNames[groupName] || groupName
 }
 
+// 拖拽相关状态
+const scoreCard = ref(null)
+const isDragging = ref(false)
+const dragStartX = ref(0)
+const dragStartY = ref(0)
+const scoreCardStyle = ref({
+  right: '30px',
+  top: '50%',
+  transform: 'translateY(-50%)'
+})
+const cardPosition = ref({ x: 0, y: 50 })
+
+// 开始拖拽
+const startDrag = (e) => {
+  // 如果点击的是输入元素或按钮，不触发拖拽
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA') {
+    return
+  }
+  
+  // 阻止默认行为和冒泡
+  e.preventDefault()
+  e.stopPropagation()
+  
+  // 标记开始拖拽
+  isDragging.value = true
+  
+  // 记录初始位置 (处理鼠标事件和触摸事件)
+  if (e.type === 'touchstart') {
+    dragStartX.value = e.touches[0].clientX
+    dragStartY.value = e.touches[0].clientY
+  } else {
+    dragStartX.value = e.clientX
+    dragStartY.value = e.clientY
+  }
+  
+  // 添加移动和结束拖拽事件监听
+  document.addEventListener('mousemove', onDrag)
+  document.addEventListener('touchmove', onDrag)
+  document.addEventListener('mouseup', stopDrag)
+  document.addEventListener('touchend', stopDrag)
+}
+
+// 拖拽过程
+const onDrag = (e) => {
+  if (!isDragging.value) return
+  
+  // 阻止默认行为
+  e.preventDefault()
+  
+  let currentX, currentY
+  
+  // 处理鼠标事件和触摸事件
+  if (e.type === 'touchmove') {
+    currentX = e.touches[0].clientX
+    currentY = e.touches[0].clientY
+  } else {
+    currentX = e.clientX
+    currentY = e.clientY
+  }
+  
+  // 计算移动的距离
+  const deltaX = currentX - dragStartX.value
+  const deltaY = currentY - dragStartY.value
+  
+  // 使用window宽高计算新位置百分比
+  const cardRect = scoreCard.value.getBoundingClientRect()
+  let newX = cardPosition.value.x - (deltaX / window.innerWidth * 100)
+  let newY = cardPosition.value.y + (deltaY / window.innerHeight * 100)
+  
+  // 边界检查：确保卡片不会被拖出窗口
+  newX = Math.max(0, Math.min(newX, 90)) // 保留至少10%可见
+  newY = Math.max(10, Math.min(newY, 90)) // 保留至少10%可见
+  
+  // 更新位置
+  cardPosition.value = { x: newX, y: newY }
+  
+  // 更新样式
+  scoreCardStyle.value = {
+    right: `${newX}%`,
+    top: `${newY}%`,
+    transform: 'translate(0, -50%)'
+  }
+  
+  // 更新拖拽起始点，使移动更流畅
+  dragStartX.value = currentX
+  dragStartY.value = currentY
+}
+
+// 结束拖拽
+const stopDrag = () => {
+  isDragging.value = false
+  document.removeEventListener('mousemove', onDrag)
+  document.removeEventListener('touchmove', onDrag)
+  document.removeEventListener('mouseup', stopDrag)
+  document.removeEventListener('touchend', stopDrag)
+}
+
 onMounted(async () => {
   // 设置认证令牌并连接Socket
   localStorage.setItem('token', TEACHER_AUTH_TOKEN)
@@ -195,6 +301,11 @@ onUnmounted(() => {
   if (socket.value) {
     socket.value.off('navigation:update')
   }
+  // 确保移除拖拽相关的事件监听器
+  document.removeEventListener('mousemove', onDrag)
+  document.removeEventListener('touchmove', onDrag)
+  document.removeEventListener('mouseup', stopDrag)
+  document.removeEventListener('touchend', stopDrag)
 })
 </script>
 
@@ -232,21 +343,19 @@ onUnmounted(() => {
 /* 分数浮动窗口样式 */
 .score-floating-card {
   position: fixed;
-  right: 30px;
-  top: 50%;
-  transform: translateY(-50%);
   width: 220px;
   background-color: white;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   z-index: 100;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease;
+  user-select: none;
+  cursor: move;
 }
 
 .score-floating-card:hover {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-  transform: translateY(-50%) translateX(-5px);
 }
 
 .score-header {
@@ -254,6 +363,8 @@ onUnmounted(() => {
   color: white;
   padding: 15px;
   text-align: center;
+  user-select: none;
+  touch-action: none;
 }
 
 .score-header h3 {

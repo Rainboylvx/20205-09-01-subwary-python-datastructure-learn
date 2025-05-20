@@ -124,7 +124,7 @@
         <div class="action-container">
           <button class="explore-btn">
             <span class="btn-text">探索更多</span>
-            <span class="btn-icon">→</span>
+            <span class="btn-icon">⬇️</span>
           </button>
         </div>
       </div>
@@ -350,7 +350,8 @@ onMounted(() => {
 <style scoped>
 /* 基础设置 */
 .section {
-  min-height: 100vh;
+  min-height: auto;
+  padding: 2rem 0;
   overflow: hidden;
   background: #f8f9fa;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -457,8 +458,8 @@ onMounted(() => {
 
 .binary-decoration {
   position: absolute;
-  bottom: 40px;
-  left: 50%;
+  bottom: -50px;
+  left: 100%;
   transform: translateX(-50%);
   font-family: monospace;
   display: flex;
