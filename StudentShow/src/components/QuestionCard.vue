@@ -7,30 +7,20 @@
       </div>
       <el-tag v-if="status" :type="tagType">{{ statusText }}</el-tag>
     </div>
-    
+
     <div class="question-content" ref="contentRef">
       <slot></slot>
     </div>
-    
+
     <!-- 可以一直提交 -->
     <div class="question-actions">
-      <el-button 
-        type="primary" 
-        @click="submitAnswer"
-        :loading="loading"
-        :disabled="false" 
-      >
+      <el-button type="primary" @click="submitAnswer" :loading="loading" :disabled="false">
         提交答案
       </el-button>
     </div>
-    
+
     <div v-if="feedback" class="feedback-section">
-      <el-alert
-        :title="feedback"
-        :type="feedbackType"
-        :closable="false"
-        show-icon
-      ></el-alert>
+      <el-alert :title="feedback" :type="feedbackType" :closable="false" show-icon></el-alert>
     </div>
   </div>
 </template>
@@ -58,6 +48,17 @@ const props = defineProps({
   needTeacherCheck: {
     type: Boolean,
     default: true
+  },
+  /**
+   * 预检查函数
+   * 返回值为: questionData 里的 status: 'pending', 'completed', 'rejected'
+   * 如果检查不通过，就会 throw 一个错误
+   * 
+   * 
+   */
+  preCheckFunction: {
+    type: Function,
+    default: null
   }
 })
 
@@ -74,7 +75,7 @@ const isSubmitted = ref(false)
 
 // 计算属性
 const tagType = computed(() => {
-  switch(status.value) {
+  switch (status.value) {
     case 'pending': return 'warning'
     case 'completed': return 'success'
     case 'rejected': return 'danger'
@@ -83,7 +84,7 @@ const tagType = computed(() => {
 })
 
 const statusText = computed(() => {
-  switch(status.value) {
+  switch (status.value) {
     case 'pending': return '待审核'
     case 'completed': return '已通过'
     case 'rejected': return '已拒绝,可以重新提交'
@@ -92,7 +93,7 @@ const statusText = computed(() => {
 })
 
 const feedbackType = computed(() => {
-  switch(status.value) {
+  switch (status.value) {
     case 'pending': return 'warning'
     case 'completed': return 'success'
     case 'rejected': return 'error'
@@ -103,7 +104,7 @@ const feedbackType = computed(() => {
 // 获取表单元素值并生成HTML
 const getFormattedHTML = () => {
   if (!contentRef.value) return ''
-  
+
   // 在克隆前先获取原始DOM中的select选中值
   const originalSelects = contentRef.value.querySelectorAll('select')
   const selectValues = Array.from(originalSelects).map(select => {
@@ -133,16 +134,16 @@ const getFormattedHTML = () => {
     // 如果没有通过v-model设置值，检查选中状态
     if (!hasValue) {
       selectedIndex = select.selectedIndex
-      
+
       // 检查是否有有效选择
       // 1. 选中了非第一个选项
       // 2. 或者选中了第一个选项且该选项有值
       // 3. 或者只有唯一选项且该选项有值
-      hasValue = 
-        (selectedIndex > 0) || 
+      hasValue =
+        (selectedIndex > 0) ||
         (selectedIndex === 0 && select.options[selectedIndex]?.value !== "") ||
         (select.options.length === 1 && select.options[0]?.value !== "");
-      
+
       if (hasValue && selectedIndex >= 0 && selectedIndex < select.options.length) {
         selectedText = select.options[selectedIndex].textContent
         selectedValue = select.options[selectedIndex].value
@@ -156,10 +157,10 @@ const getFormattedHTML = () => {
       hasValue
     }
   })
-  
+
   // 克隆DOM以避免修改原始DOM
   const clonedContent = contentRef.value.cloneNode(true)
-  
+
   // 处理输入框
   const inputs = clonedContent.querySelectorAll('input[type="text"], input:not([type])')
   inputs.forEach(input => {
@@ -173,7 +174,7 @@ const getFormattedHTML = () => {
       input.parentNode.replaceChild(span, input)
     }
   })
-  
+
   // 处理单选框组
   const radioGroups = {}
   const radios = clonedContent.querySelectorAll('input[type="radio"]')
@@ -182,27 +183,27 @@ const getFormattedHTML = () => {
     if (!radioGroups[name]) radioGroups[name] = []
     radioGroups[name].push(radio)
   })
-  
+
   // 处理每个单选框组
   Object.keys(radioGroups).forEach(groupName => {
     const group = radioGroups[groupName]
     const selectedRadio = group.find(radio => radio.checked)
-    
+
     // 找到包含这组单选框的父元素(.radio-group)
     if (group.length > 0) {
       const radioGroup = group[0].closest('.radio-group')
       if (radioGroup) {
         const radioItems = radioGroup.querySelectorAll('.radio-item')
-        
+
         radioItems.forEach(item => {
           const radio = item.querySelector('input[type="radio"]')
           const label = item.querySelector('label')
-          
+
           if (radio && radio.checked && label) {
             item.style.backgroundColor = 'rgba(64, 158, 255, 0.2)'
             item.style.fontWeight = 'bold'
             item.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
-            
+
             // 检查是否有data-src属性来确定是否添加媒体标签
             const mediaSrc = radio.getAttribute('data-src')
             if (mediaSrc) {
@@ -221,7 +222,7 @@ const getFormattedHTML = () => {
                 // 默认为链接
                 mediaTag = `<a href="${mediaSrc}">${label.textContent}</a>`
               }
-              
+
               item.innerHTML = `<span><strong><u>${label.textContent}</u></strong> ${mediaTag}</span>`
             } else {
               item.innerHTML = `<span><strong><u>${label.textContent}</u></strong></span>`
@@ -232,7 +233,7 @@ const getFormattedHTML = () => {
             return
           }
         })
-        
+
         // 删除未选中的项
         if (selectedRadio) {
           radioItems.forEach(item => {
@@ -245,22 +246,22 @@ const getFormattedHTML = () => {
       }
     }
   })
-  
+
   // 处理复选框组
   const checkboxGroups = clonedContent.querySelectorAll('.checkbox-group')
   checkboxGroups.forEach(group => {
     const checkboxItems = group.querySelectorAll('.checkbox-item')
     const checkedItems = []
-    
+
     checkboxItems.forEach(item => {
       const checkbox = item.querySelector('input[type="checkbox"]')
       const label = item.querySelector('label')
-      
+
       if (checkbox && checkbox.checked && label) {
         checkedItems.push(label.textContent)
       }
     })
-    
+
     if (checkedItems.length > 0) {
       const selectedDiv = document.createElement('div')
       selectedDiv.classList.add('selected-items')
@@ -271,19 +272,19 @@ const getFormattedHTML = () => {
       group.innerHTML = `<div class="no-selection"><u>未选择</u></div>`
     }
   })
-  
+
   // 处理下拉选择框 - 使用之前保存的选中值
   const selects = clonedContent.querySelectorAll('select')
   selects.forEach((select, index) => {
     // 使用保存的状态
     if (index < selectValues.length) {
       const selectData = selectValues[index]
-      
+
       if (selectData.hasValue) {
         const span = document.createElement('span')
         span.innerHTML = `<strong><u>${selectData.selectedText}</u></strong>`
         select.parentNode.replaceChild(span, select)
-        
+
         console.log(`下拉框已选择: "${selectData.selectedText}" (值: "${selectData.selectedValue}")`)
       } else {
         console.log('下拉框未选择有效值')
@@ -293,7 +294,7 @@ const getFormattedHTML = () => {
       }
     }
   })
-  
+
   // 处理文本域
   const textareas = clonedContent.querySelectorAll('textarea')
   textareas.forEach(textarea => {
@@ -307,14 +308,65 @@ const getFormattedHTML = () => {
       textarea.parentNode.replaceChild(div, textarea)
     }
   })
-  
+
   return clonedContent.innerHTML
 }
 
 // 提交答案
 const submitAnswer = async () => {
   loading.value = true
-  
+
+  // 检查所有必填项是否已填写
+  const inputs = contentRef.value.querySelectorAll('input')
+  const selects = contentRef.value.querySelectorAll('select')
+  const textareas = contentRef.value.querySelectorAll('textarea')
+
+  // 检查input
+  for (const input of inputs) {
+    if (!input.value.trim()) {
+      ElMessage.warning('请填写所有输入项')
+      loading.value = false
+      return
+    }
+  }
+
+  // 检查select 
+  for (const select of selects) {
+    if (!select.value || select.value === '') {
+      ElMessage.warning('请选择所有下拉选项')
+      loading.value = false
+      return
+    }
+  }
+
+  // 检查textarea
+  for (const textarea of textareas) {
+    if (!textarea.value.trim()) {
+      ElMessage.warning('请填写所有文本框')
+      loading.value = false
+      return
+    }
+  }
+
+  let question_status = 'pending'
+  try {
+    if (props.preCheckFunction) {
+      const result = props.preCheckFunction()
+      //
+      if (result.status !== 'pending') {
+        question_status = result.status
+        ElMessage.warning(result.message)
+        loading.value = false
+        return
+      }
+    }
+  } catch (error) {
+    console.error('预检查失败:', error)
+    ElMessage.error('检查失败: ' + error.message)
+    loading.value = false
+    return
+  }
+
   try {
     // 确保所有表单元素都更新了其DOM值
     // 特别处理select元素
@@ -334,10 +386,10 @@ const submitAnswer = async () => {
         }
       }
     })
-    
+
     // 获取处理后的HTML
     const htmlContent = getFormattedHTML()
-    
+
     // 准备提交的数据
     const questionData = {
       title: props.title,
@@ -346,48 +398,49 @@ const submitAnswer = async () => {
       stage: stageStore.currentStage, // 从store获取当前阶段
       needTeacherCheck: props.needTeacherCheck,
       baseScore: props.baseScore,
-      answer: htmlContent
+      answer: htmlContent,
+      status: question_status
     }
-    
+
     // 检查问题是否已提交
     try {
       const existingQuestions = await questionApi.getQuestions({
         stage: stageStore.currentStage,
         group: props.group
       })
-      
-      const existingQuestion = existingQuestions.find(q =>  
+
+      const existingQuestion = existingQuestions.find(q =>
         q.title === props.title
       )
-      
+
       if (existingQuestion && existingQuestion.status !== 'rejected') {
         //if (existingQuestion.answeredBy?._id !== userStore.user.id) {
-          ElMessage.warning('此问题已被其他用户提交')
-          loading.value = false
-          return
+        ElMessage.warning('此问题已被其他用户提交')
+        loading.value = false
+        return
         //}
       }
     } catch (err) {
       console.error('检查问题状态失败:', err)
     }
-    
+
     // 发送答案到服务器
     const response = await questionApi.createQuestion(questionData)
-    
+
     // 处理响应
     isSubmitted.value = true
     status.value = 'pending'
     feedback.value = '回答已提交，等待教师审核'
-    
+
     ElNotification({
       title: '提交成功',
       message: feedback.value,
       type: 'success'
     })
-    
+
   } catch (error) {
     console.error('提交答案失败:', error)
-    
+
     ElNotification({
       title: '提交失败',
       message: error.response?.data?.msg || '未知错误',
@@ -405,15 +458,15 @@ onMounted(async () => {
       stage: stageStore.currentStage,
       group: props.group
     })
-    
-    const question = questions.find(q =>  
+
+    const question = questions.find(q =>
       q.title === props.title
     )
-    
+
     if (question) {
       status.value = question.status
       isSubmitted.value = true
-      
+
       if (question.answeredBy?._id === userStore.user.id) {
         feedback.value = '您已回答此问题'
       } else {
@@ -597,4 +650,4 @@ onMounted(async () => {
   color: #f56c6c;
   margin-left: 4px;
 }
-</style> 
+</style>

@@ -192,8 +192,10 @@
       margin-left: 4px;
     }
     .group-members {
-      display: flex;
-      flex-wrap: wrap;
+      /* display: flex; */
+      /* flex-wrap: wrap; */
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -201,7 +203,7 @@
       display: flex;
       align-items: center;
       background: #f5f7fa;
-      padding: 8px 12px;
+      /* padding: 8px 12px; */
       border-radius: 8px;
       transition: transform 0.2s, box-shadow 0.2s;
       border: 1px solid #ebeef5;
@@ -297,6 +299,112 @@
       display: flex;
       align-items: center;
     }
+    
+    /* 卡片式排行榜样式 */
+    .rank-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .rank-card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .rank-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    
+    .rank-card.first-card {
+      background-color: rgba(247, 186, 42, 0.1);
+      border-left: 5px solid #F7BA2A;
+    }
+    
+    .rank-card.second-card {
+      background-color: rgba(144, 147, 153, 0.1);
+      border-left: 5px solid #909399;
+    }
+    
+    .rank-card.third-card {
+      background-color: rgba(230, 162, 60, 0.1);
+      border-left: 5px solid #E6A23C;
+    }
+    
+    .rank-card-rank {
+      flex: 0 0 80px;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .rank-card-name {
+      flex: 1;
+      min-width: 120px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #303133;
+    }
+    
+    .rank-card-score {
+      flex: 0 0 100px;
+      text-align: center;
+    }
+    
+    .rank-card-group {
+      flex: 0 0 120px;
+      text-align: center;
+      font-size: 15px;
+      color: #606266;
+      background-color: #f5f7fa;
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+    
+    .rank-card-members {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      /* 这是关键的一行 */
+      /* /*grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));  */
+
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed #ebeef5;
+    }
+    
+    @media (max-width: 768px) {
+      .rank-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      
+      .rank-card-rank, 
+      .rank-card-name, 
+      .rank-card-score,
+      .rank-card-group {
+        flex: 0 0 auto;
+        width: 100%;
+        text-align: left;
+      }
+      
+      .rank-card-score {
+        display: flex;
+        align-items: center;
+      }
+      
+      .rank-card-score .total-score {
+        margin-left: 0;
+      }
+    }
+    
     .toast {
       position: fixed;
       top: 20px;
@@ -334,38 +442,26 @@
       <!-- 小组排行榜 -->
       <div class="board">
         <h2 class="board-title">小组分数排行榜</h2>
-        <table v-if="groupRanking.length" class="custom-table">
-          <thead>
-            <tr>
-              <th width="80">排名</th>
-              <th>组名</th>
-              <th width="100">总分</th>
-              <th>组员信息</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(group, index) in groupRanking" :key="group.groupName" :class="getRowClass(index)">
-              <td>
-                <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
-              </td>
-              <td>{{ getGroupDisplayName(group.groupName) }}</td>
-              <td>
-                <span class="total-score">{{ group.totalScore }}</span>
-              </td>
-              <td>
-                <div class="group-members">
-                  <div v-for="member in group.members" :key="member.id" class="group-member">
-                    <div v-if="isEmoji(member.avatar)" class="emoji-avatar">{{ member.avatar }}</div>
-                    <div v-else-if="member.avatar" class="user-avatar" :style="{ backgroundImage: `url(${member.avatar})` }"></div>
-                    <div v-else class="placeholder-avatar">{{ member.name.charAt(0) }}</div>
-                    <span class="user-name">{{ member.name }}</span>
-                    <span class="user-score">({{ member.score }}分)</span>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-if="groupRanking.length" class="rank-cards">
+          <div v-for="(group, index) in groupRanking" :key="group.groupName" class="rank-card" :class="getRowClass(index)">
+            <div class="rank-card-rank">
+              <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
+            </div>
+            <div class="rank-card-name">{{ getGroupDisplayName(group.groupName) }}</div>
+            <div class="rank-card-score">
+              <span class="total-score">{{ group.totalScore }}</span>
+            </div>
+            <div class="rank-card-members">
+              <div v-for="member in group.members" :key="member.id" class="group-member">
+                <div v-if="isEmoji(member.avatar)" class="emoji-avatar">{{ member.avatar }}</div>
+                <div v-else-if="member.avatar" class="user-avatar" :style="{ backgroundImage: `url(${member.avatar})` }"></div>
+                <div v-else class="placeholder-avatar">{{ member.name.charAt(0) }}</div>
+                <span class="user-name">{{ member.name }}</span>
+                <span class="user-score">({{ member.score }}分)</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div v-else-if="loading" class="loading-container">
           <div style="width: 100%;">
             <div class="skeleton" style="width: 100%;"></div>
@@ -384,35 +480,25 @@
       <!-- 个人得分排名 -->
       <div class="board">
         <h2 class="board-title">个人得分排名 (前五名)</h2>
-        <table v-if="userRanking.length" class="custom-table">
-          <thead>
-            <tr>
-              <th width="80">排名</th>
-              <th>用户信息</th>
-              <th>所在组</th>
-              <th width="100">分值</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(user, index) in userRanking" :key="user.id" :class="getRowClass(index)">
-              <td>
-                <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
-              </td>
-              <td>
-                <div class="user-info">
-                  <div v-if="isEmoji(user.avatar)" class="emoji-avatar">{{ user.avatar }}</div>
-                  <div v-else-if="user.avatar" class="user-avatar" :style="{ backgroundImage: `url(${user.avatar})` }"></div>
-                  <div v-else class="placeholder-avatar">{{ user.name.charAt(0) }}</div>
-                  <span class="user-name">{{ user.name }}</span>
-                </div>
-              </td>
-              <td>{{ getGroupDisplayName(user.groupName) }}</td>
-              <td>
-                <span class="total-score">{{ user.score }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-if="userRanking.length" class="rank-cards">
+          <div v-for="(user, index) in userRanking" :key="user.id" class="rank-card" :class="getRowClass(index)">
+            <div class="rank-card-rank">
+              <span class="rank-number" :class="'rank-' + (index + 1)">{{ getRankEmoji(index) }}</span>
+            </div>
+            <div class="rank-card-name">
+              <div class="user-info">
+                <div v-if="isEmoji(user.avatar)" class="emoji-avatar">{{ user.avatar }}</div>
+                <div v-else-if="user.avatar" class="user-avatar" :style="{ backgroundImage: `url(${user.avatar})` }"></div>
+                <div v-else class="placeholder-avatar">{{ user.name.charAt(0) }}</div>
+                <span class="user-name">{{ user.name }}</span>
+              </div>
+            </div>
+            <div class="rank-card-group">{{ getGroupDisplayName(user.groupName) }}</div>
+            <div class="rank-card-score">
+              <span class="total-score">{{ user.score }}</span>
+            </div>
+          </div>
+        </div>
         <div v-else-if="loading" class="loading-container">
           <div style="width: 100%;">
             <div class="skeleton" style="width: 100%;"></div>
@@ -733,9 +819,9 @@
 
         // 表格行样式
         const getRowClass = (index) => {
-          if (index === 0) return 'first-row';
-          if (index === 1) return 'second-row';
-          if (index === 2) return 'third-row';
+          if (index === 0) return 'first-card';
+          if (index === 1) return 'second-card';
+          if (index === 2) return 'third-card';
           return '';
         };
 
