@@ -33,6 +33,12 @@ cd BackEnd
 node scripts/reset-db.js
 ```
 
+## mongodb 相关
+```bash
+#archlinux 
+yay -S mongodb-bin mongodb-tools-bin
+```
+
 ### 注意事项
 
 - **警告：** 此操作会清空所有数据，且不可恢复
