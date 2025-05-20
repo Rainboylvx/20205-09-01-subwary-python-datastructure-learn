@@ -88,6 +88,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 .section-wrapper {
   display: flex;
   margin-bottom: 16px;
+  height: 100%;
 }
 
 .section-title {
@@ -128,8 +129,9 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 }
 
 .group-content {
-  display: flex;
-  height: 300px !important;
+  /* display: flex; */
+  /* height: 300px !important; */
+  height: 100%;
   /* flex-direction: row; */
   /* background-color: #1800119c; */
   /* padding: 8px 12px; */
@@ -159,10 +161,14 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 
 .users-list, .questions-list {
   display: flex;
+  justify-content: center;
+  align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
   overflow-x: auto;
   padding: 4px 0;
+  background-color: red;
+  min-width: 100%;
 }
 
 .users-list::-webkit-scrollbar {

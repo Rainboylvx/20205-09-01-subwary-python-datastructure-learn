@@ -1,6 +1,6 @@
 <template>
   <!-- 组分数导航 -->
-  <GroupScoreNav v-if="userStore.isLoggedIn" />
+  <!-- <GroupScoreNav v-if="userStore.isLoggedIn" /> -->
   
   <!-- 路由视图容器，使用过渡效果 -->
   <router-view v-slot="{ Component }">

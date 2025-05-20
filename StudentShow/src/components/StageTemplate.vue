@@ -1,17 +1,22 @@
 <template>
-  <div class="page-container">
+  <div class="page-container border border-red-500 w-full bg-gray-100">
     <!-- <full-page ref="fullpage" :options="options" id="fullpage">
     </full-page> -->
     <!-- 内容部分由具体的 Stage 页面提供 -->
-    <slot></slot>
     
     <!-- 导航菜单 -->
     <nav-menu 
-      :menu-items="menuItems"
-      :current-index="currentSection"
-      @navigate="navigateToSection"
+    :menu-items="menuItems"
+    :current-index="currentSection"
+    @navigate="navigateToSection"
     />
     
+    <div class="flex justify-center px-2" style="padding: 30px;">
+      <div class="content-wrapper max-w-screen-lg  my-2 flex flex-col gap-4">
+        <slot></slot>
+      </div>
+    </div>
+
     <!-- 抢答按钮 (仅对特定组显示) -->
     <buzzer-button 
       v-if="buzzerActive && showBuzzer" 
@@ -27,6 +32,7 @@ import { useStageStore } from '@/store/useStageStore'
 import BuzzerButton from '@/components/BuzzerButton.vue'
 import NavMenu from '@/components/NavMenu.vue'
 import { createFullpageConfig } from '@/utils/fullpageConfig'
+
 
 console.log('StudentShow StageTemplate.vue: 模板组件初始化')
 
@@ -113,8 +119,9 @@ onMounted(() => {
 <style scoped>
 .page-container {
   position: relative;
-  height: 100vh;
+  /* height: 100vh; */
   width: 100%;
+  /* max-width: 1200px; */
   overflow-y: auto;
 }
 

@@ -108,6 +108,7 @@
             title="如何选择更具传播力的声音素材"
             :base-score="5"
             group="audio"
+            :getHmtlByUser="getHmtlByUser"
           >
             <p>请试听以下抖音热门音乐素材，并选择一首最适合八里河风景区宣传视频的背景音乐：</p>
             
@@ -197,6 +198,22 @@ const menuItems = reactive([
   '声音素材选择', 
   '案例应用'
 ])
+
+const getHmtlByUser = (content) => {
+  
+  // 获取用户输入的音频选择理由
+  let html =  
+  `
+  <p>请试听以下抖音热门音乐素材，并选择一首最适合八里河风景区宣传视频的背景音乐：</p>
+  <p>音频选择：抖音热门音乐素材${selectedAudio.value}</p>
+  <p>选择理由：<strong><u>${selectionReason.value}</u></strong></p>
+  <div>
+    <audio controls src="/audio/抖音热门音乐素材${selectedAudio.value}.mp3"></audio>
+  </div>
+  `
+  console.log('run in getHmtlByUser:',html)
+  return html
+}
 
 // 页面锚点
 const anchors = reactive(['audio-selection', 'case-study'])

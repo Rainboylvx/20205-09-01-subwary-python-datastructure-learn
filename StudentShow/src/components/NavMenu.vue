@@ -17,7 +17,8 @@
         </div>
       </div>
       <div class="menu-divider"></div>
-      <div class="menu-title border border-amber-400 px-2.5 py-1 rounded-md">点击翻页:</div>
+      <GroupScoreNav v-if="userStore.isLoggedIn" />
+      <!-- <div class="menu-title border border-amber-400 px-2.5 py-1 rounded-md">点击翻页:</div>
       <ul>
         <li v-for="(item, index) in menuItems" :key="index" 
             :class="{ active: currentIndex === index }"
@@ -25,7 +26,7 @@
           <span class="menu-bullet"></span>
           <span class="menu-text">{{ item }}</span>
         </li>
-      </ul>
+      </ul> -->
     </div>
   </div>
 </template>
@@ -34,6 +35,7 @@
 import { computed } from 'vue'
 import { useUserStore } from '@/store/useUserStore'
 import { useStageStore } from '@/store/useStageStore'
+import GroupScoreNav from '@/components/GroupScoreNav.vue'
 
 /**
  * 组件属性定义

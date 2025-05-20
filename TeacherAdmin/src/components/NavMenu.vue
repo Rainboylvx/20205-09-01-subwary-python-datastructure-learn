@@ -37,10 +37,11 @@ const navigate = (index) => {
 <style scoped>
 .nav-menu {
   position: fixed;
-  top:65px;
+  top:50%;
   left:20px;
   transform: translateY(-50%);
   z-index: 100;
+  /* background-color: #ccc; */
 }
 
 .nav-menu ul {
@@ -48,15 +49,18 @@ const navigate = (index) => {
   padding: 0;
   margin: 0;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   gap: 10px;
 }
 
 .nav-menu li {
-  width: 120px;
-  padding: 10px 15px;
-  background-color: rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
+  font-weight: bolder;
+  writing-mode: vertical-lr;
+  width: auto;
+  background-color: #ccc;
+  padding: 10px;
+  /* background-color: rgba(255, 255, 255, 0.9); */
+  border-radius: 5px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;

@@ -76,18 +76,24 @@
       left: 0;
       z-index: 70;
       text-align: center;
+      
     }
     
     .menu-list {
       display: inline-flex;
-      background: rgba(255, 255, 255, 0.9);
-      border-radius: 50px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      padding: 10px 20px;
+      gap: 10px;
+    flex-direction: column;
+    background: rgb(255 255 255 / 25%);
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 10px 0px;
+    background: #a0d80680;
     }
     
     .menu-item {
-      padding: 8px 16px;
+      writing-mode: vertical-lr;
+      text-orientation: upright;
+      padding: 18px 8px;
       margin: 0 5px;
       border-radius: 20px;
       cursor: pointer;
@@ -549,6 +555,7 @@
       display: flex;
       align-items: center;
       transition: var(--transition);
+      cursor: pointer;
     }
     
     .student-item:last-child {
@@ -557,6 +564,10 @@
     
     .student-item:hover {
       background-color: #f5f7fa;
+    }
+    
+    .student-item.selected {
+      background-color: #e6f7ff;
     }
     
     .student-avatar {
@@ -666,6 +677,65 @@
       border: 2px solid white;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
+
+    /* 自定义 Radio 按钮样式 */
+    .radio-score-container {
+      padding: 10px 0;
+    }
+    
+    .radio-score-options {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .radio-score-input {
+      display: none;
+    }
+    
+    .radio-score-label {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 24px;
+      font-weight: bold;
+      background-color: #f0f0f0;
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .radio-score-input:checked + .radio-score-label {
+      background-color: var(--primary-color);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 5px 15px rgba(24, 144, 255, 0.3);
+    }
+    
+    .radio-score-label:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .radio-score-input:checked + .radio-score-label:hover {
+      transform: scale(1.1);
+    }
+    
+    @keyframes pulseRadio {
+      0% { transform: scale(1.1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1.1); }
+    }
+    
+    .radio-score-input:checked + .radio-score-label {
+      animation: pulseRadio 0.5s ease-in-out;
+    }
   </style>
 </head>
 <body>
@@ -763,10 +833,28 @@
         </div>
         
         <div class="form-group">
-          <label for="score-slider">设置分数 (1-10分)</label>
-          <div class="slider-container">
-            <input type="range" id="score-slider" class="range-slider" min="1" max="10" value="1" step="1">
-            <div id="score-value" class="slider-value">1分</div>
+          <label>设置分数 (5-10分)</label>
+          <div class="radio-score-container">
+            <div class="radio-score-options">
+              <input type="radio" id="score-5" name="score-radio" value="5" class="radio-score-input">
+              <label for="score-5" class="radio-score-label">5</label>
+              
+              <input type="radio" id="score-6" name="score-radio" value="6" class="radio-score-input">
+              <label for="score-6" class="radio-score-label">6</label>
+              
+              <input type="radio" id="score-7" name="score-radio" value="7" class="radio-score-input">
+              <label for="score-7" class="radio-score-label">7</label>
+              
+              <input type="radio" id="score-8" name="score-radio" value="8" class="radio-score-input">
+              <label for="score-8" class="radio-score-label">8</label>
+              
+              <input type="radio" id="score-9" name="score-radio" value="9" class="radio-score-input">
+              <label for="score-9" class="radio-score-label">9</label>
+              
+              <input type="radio" id="score-10" name="score-radio" value="10" class="radio-score-input">
+              <label for="score-10" class="radio-score-label">10</label>
+            </div>
+            <div id="score-value" class="slider-value">5分</div>
           </div>
         </div>
       </div>
@@ -789,7 +877,7 @@
       scoreModal: {
         selectedGroup: '',
         selectedStudents: [],
-        scoreValue: 1
+        scoreValue: 5
       }
     };
     
@@ -811,7 +899,7 @@
       modalClose: document.getElementById('modal-close'),
       groupSelect: document.getElementById('group-select'),
       studentsContainer: document.getElementById('students-container'),
-      scoreSlider: document.getElementById('score-slider'),
+      scoreRadios: document.querySelectorAll('.radio-score-input'),
       scoreValue: document.getElementById('score-value'),
       cancelBtn: document.getElementById('cancel-btn'),
       submitBtn: document.getElementById('submit-btn')
@@ -849,7 +937,12 @@
       elements.modalClose.addEventListener('click', closeScoreModal);
       elements.cancelBtn.addEventListener('click', closeScoreModal);
       elements.groupSelect.addEventListener('change', handleGroupChange);
-      elements.scoreSlider.addEventListener('input', handleScoreChange);
+      
+      // 为所有单选按钮添加事件监听
+      document.querySelectorAll('.radio-score-input').forEach(radio => {
+        radio.addEventListener('change', handleRadioScoreChange);
+      });
+      
       elements.submitBtn.addEventListener('click', handleScoreSubmit);
       
       // 点击模态框外部关闭
@@ -1177,11 +1270,17 @@
       // 重置模态框状态
       state.scoreModal.selectedGroup = '';
       state.scoreModal.selectedStudents = [];
-      state.scoreModal.scoreValue = 1;
+      state.scoreModal.scoreValue = 5;  // 默认选中5分
       
       elements.groupSelect.value = '';
-      elements.scoreSlider.value = 1;
-      elements.scoreValue.textContent = '1分';
+      
+      // 选中5分选项
+      const defaultRadio = document.getElementById('score-5');
+      if (defaultRadio) {
+        defaultRadio.checked = true;
+      }
+      
+      elements.scoreValue.textContent = '5分';
       elements.studentsContainer.innerHTML = '<div class="student-item empty-state">请先选择一个小组</div>';
       elements.submitBtn.disabled = true;
     }
@@ -1201,8 +1300,8 @@
       updateSubmitButton();
     }
     
-    // 处理分数滑动变化
-    function handleScoreChange(e) {
+    // 处理单选按钮分数变化
+    function handleRadioScoreChange(e) {
       const value = parseInt(e.target.value);
       state.scoreModal.scoreValue = value;
       elements.scoreValue.textContent = `${value}分`;
@@ -1230,6 +1329,10 @@
       groupStudents.forEach(student => {
         const studentItem = document.createElement('div');
         studentItem.className = 'student-item';
+        studentItem.dataset.id = student._id;
+        
+        // 整行点击事件
+        studentItem.addEventListener('click', handleStudentItemClick);
         
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -1263,11 +1366,46 @@
       const studentId = e.target.dataset.id;
       const isChecked = e.target.checked;
       
+      // 更新选中状态样式
+      const studentItem = e.target.closest('.student-item');
+      if (studentItem) {
+        if (isChecked) {
+          studentItem.classList.add('selected');
+        } else {
+          studentItem.classList.remove('selected');
+        }
+      }
+      
       if (isChecked) {
         if (!state.scoreModal.selectedStudents.includes(studentId)) {
           state.scoreModal.selectedStudents.push(studentId);
         }
       } else {
+        state.scoreModal.selectedStudents = state.scoreModal.selectedStudents.filter(id => id !== studentId);
+      }
+      
+      updateSubmitButton();
+    }
+    
+    // 处理学生列表项点击
+    function handleStudentItemClick(e) {
+      // 如果点击的是checkbox本身，不做处理，避免双重触发
+      if (e.target.type === 'checkbox') return;
+      
+      const studentId = this.dataset.id;
+      const checkbox = this.querySelector('input[type="checkbox"]');
+      
+      // 切换复选框状态
+      checkbox.checked = !checkbox.checked;
+      
+      // 切换选中样式
+      if (checkbox.checked) {
+        this.classList.add('selected');
+        if (!state.scoreModal.selectedStudents.includes(studentId)) {
+          state.scoreModal.selectedStudents.push(studentId);
+        }
+      } else {
+        this.classList.remove('selected');
         state.scoreModal.selectedStudents = state.scoreModal.selectedStudents.filter(id => id !== studentId);
       }
       

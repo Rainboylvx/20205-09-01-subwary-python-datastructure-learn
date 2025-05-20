@@ -22,6 +22,7 @@
               title="图像编码转换实践"
               :base-score="10"
               group="image"
+              :getHmtlByUser="getHmtlByUser"
             >
               <div class="image-practice">
                 <div class="original-image">
@@ -194,6 +195,43 @@ const formatQuality = (val) => {
   return `高 (${val}%)`
 }
 
+const getHmtlByUser = (content) => {
+  let html = 
+  `
+  <div style="display:flex; width= 100%; align-items:center; justify-center:center;">
+    <div style="width: 60%;">
+    <h4>转换后的图像</h4>
+    <img style="width: 100%;" src="/image/RandomAvatar.png" alt="转换后的图像" />
+    </div>
+    <div style="width: 40%;">
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td style="width: 30%; padding: 8px;">文件格式:</td>
+        <td style="width: 70%; padding: 8px;">${conversionParams.format.toUpperCase()}</td>
+      </tr>
+      <tr>
+        <td style="width: 30%; padding: 8px;">文件大小:</td>
+        <td style="width: 70%; padding: 8px;">${getResultSize()}</td>
+      </tr>
+      <tr>
+        <td style="width: 30%; padding: 8px;">分辨率:</td>
+        <td style="width: 70%; padding: 8px;">${getResultResolution()}</td>
+      </tr>
+      <tr>
+        <td style="width: 30%; padding: 8px;">压缩比:</td>
+        <td style="width: 70%; padding: 8px;">${getCompressionRatio()}</td>
+      </tr>
+      <tr>
+        <td style="width: 30%; padding: 8px;">预计加载时间:</td>
+        <td style="width: 70%; padding: 8px;">${getLoadingTime()}</td>
+      </tr>
+    </table>
+      </div>
+  </div>
+  `
+  return html
+}
+
 // 开始转换
 const startConversion = () => {
   // 开始转换动画
@@ -207,6 +245,7 @@ const startConversion = () => {
   // 模拟进度更新
   const interval = setInterval(() => {
     conversionProgress.value += Math.random() * 3 + 1
+    conversionProgress.value = Math.round(conversionProgress.value * 100) / 100
     
     if (conversionProgress.value < 30) {
       progressText.value = '正在读取图像数据...'

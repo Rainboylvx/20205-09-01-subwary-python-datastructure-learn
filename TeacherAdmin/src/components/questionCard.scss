@@ -1,0 +1,49 @@
+
+.question-content {
+    overflow: auto;
+}
+.question-answer {
+    font-size: 18px;
+    overflow: auto;
+    border: 1px solid rgba(250, 128, 114, 0.268);
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+    overflow: auto;
+    border-radius: 4px;
+    padding: 10px;
+    padding: 20px;
+    margin-top: 10px;
+    background-color: #fff;
+    overflow: auto;
+    
+  }
+  .question-answer p {
+    margin:10px 0px;
+  }
+
+  
+  .question-answer table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+  border: 1px solid #dcdfe6;
+  
+  th, td {
+    border: 1px solid #dcdfe6;
+    padding: 8px;
+    text-align: left;
+  }
+  
+  th {
+    background-color: #f5f7fa;
+    font-weight: bold;
+  }
+  
+  tr:nth-child(even) {
+    background-color: #fafafa;
+  }
+  
+  tr:hover {
+    background-color: #f0f2f5;
+  }
+
+  }

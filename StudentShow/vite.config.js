@@ -44,10 +44,6 @@ export default defineConfig(({ command, mode }) => {
         '@': resolve(__dirname, 'src'),
       },
     },
-    build: {
-      sourcemap: true, // Enable source maps
-      // Other build options if needed
-  },
     server: {
       sourcemap: true,
       port: parseInt(env.VITE_DEV_SERVER_PORT || '5173'),

@@ -41,6 +41,7 @@
               title="视频编码转换实践"
               :base-score="10"
               group="video"
+              :getHmtlByUser="getHmtlByUser"
             >
           
               <div class="preview-section">
@@ -198,6 +199,52 @@ const handleSectionChange = (index) => {
 
 const stageStore = useStageStore()
 const userStore = useUserStore()
+
+const getHmtlByUser = (content) => {
+  
+  // 获取用户输入的音频选择理由
+  let html =  
+  `
+  <div style="display:flex; width= 100%; align-items:center; justify-center:center;">
+    
+    <div class="video-container" style="width: 60%;">
+                  <video
+                    controls 
+                    width="100%"
+                    src="/video/实践素材——颍上旅游宣传.mp4"
+                  >
+                    您的浏览器不支持视频标签。
+                  </video>
+    </div>
+
+    
+    <table style="width: 40%; border-collapse: collapse;">
+      <tr>
+        <td style="width: 50%; padding: 8px;">编码方式:</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.codec}</td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 8px;">${conversionParams.resolution}</td>
+        <td style="width: 50%; padding: 8px;">分辨率:</td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 8px;">帧率:</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.frameRate}</td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 8px;">码率:</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.bitrate}</td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 8px;">格式:</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.format}</td>
+      </tr>
+    </table>
+  </div>
+  `
+  console.log('run in getHmtlByUser:',html)
+  return html
+}
 
 // 视频播放器
 const videoPlayer = ref(null)

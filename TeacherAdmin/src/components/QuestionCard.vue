@@ -18,7 +18,7 @@
         </div>
         <div class="question-header-right">
         <div>
-          <el-button type="primary" size="small" @click="handleBroadcast">探究结果</el-button>
+          <el-button type="primary" @click="handleBroadcast" class="text-lg">探究结果</el-button>
         </div>
         <div class="question-status" :class="{
           'status-pending': question.status === 'pending',
@@ -29,7 +29,9 @@
         </div>
       </div>
       </div>
-      <div v-html="question.answer" class="question-answer">
+      
+      <div style="padding-top:10px;">
+        <div v-html="question.answer" class="question-answer"></div>
       </div>
     </div>
 
@@ -123,7 +125,8 @@ const handleBroadcast = () => {
 }
 </script>
 
-<style scoped>
+<style>
+@import url("./questionCard.scss");
 .question-card {
   border: 1px solid #ebeef5;
   border-radius: 8px;
@@ -135,6 +138,10 @@ const handleBroadcast = () => {
   display: flex;
   flex-direction: column;
   margin: 0;
+  flex-shrink: 1;
+  flex-grow: 1;
+  max-width: 800px;
+  background-color: #f6efef;
 }
 
 .question-card:hover {
@@ -218,13 +225,7 @@ const handleBroadcast = () => {
   border-top: 1px dashed #ebeef5;
 }
 
-.question-answer {
-  overflow: auto;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  padding: 10px;
-  margin-top: 10px;
-}
+
 
 .user-avatar {
   margin-right: 8px;
@@ -234,12 +235,13 @@ const handleBroadcast = () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
 }
 
 .user-name {
   font-weight: bold;
   margin-bottom: 0;
-  font-size: 12px;
+  font-size: 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

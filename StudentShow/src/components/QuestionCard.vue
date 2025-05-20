@@ -59,6 +59,11 @@ const props = defineProps({
   preCheckFunction: {
     type: Function,
     default: null
+  },
+  // 有用户提供的 getHhtml
+  getHmtlByUser: {
+    type:Function,
+    default:null
   }
 })
 
@@ -104,6 +109,10 @@ const feedbackType = computed(() => {
 // 获取表单元素值并生成HTML
 const getFormattedHTML = () => {
   if (!contentRef.value) return ''
+
+  if(props.getHmtlByUser){
+    return props.getHmtlByUser(contentRef.value)
+  }
 
   // 在克隆前先获取原始DOM中的select选中值
   const originalSelects = contentRef.value.querySelectorAll('select')
@@ -324,9 +333,12 @@ const submitAnswer = async () => {
   // 检查input
   for (const input of inputs) {
     if (!input.value.trim()) {
+      if (input.classList.contains('el-select__input')) continue;
+      console.log(input)
       ElMessage.warning('请填写所有输入项')
       loading.value = false
       return
+      
     }
   }
 
@@ -389,6 +401,7 @@ const submitAnswer = async () => {
 
     // 获取处理后的HTML
     const htmlContent = getFormattedHTML()
+    console.log('question answer is : ' ,htmlContent)
 
     // 准备提交的数据
     const questionData = {
@@ -415,7 +428,7 @@ const submitAnswer = async () => {
 
       if (existingQuestion && existingQuestion.status !== 'rejected') {
         //if (existingQuestion.answeredBy?._id !== userStore.user.id) {
-        ElMessage.warning('此问题已被其他用户提交')
+        ElNotification({title:'提交成功!',message:'但是有同学提交的比你更快哦😲!',type:'warning'})
         loading.value = false
         return
         //}
@@ -470,7 +483,7 @@ onMounted(async () => {
       if (question.answeredBy?._id === userStore.user.id) {
         feedback.value = '您已回答此问题'
       } else {
-        feedback.value = '此问题已被其他用户回答'
+        feedback.value = '此问题已被其他用户先回答'
       }
     }
   } catch (err) {
