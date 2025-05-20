@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const { connectDB } = require('./config/db');
 const dotenv = require('dotenv');
 const path = require('path');
+const os = require('os');
 // 加载环境变量
 dotenv.config();
 
@@ -53,5 +54,23 @@ const PORT = process.env.PORT || 5000;
 
 // 启动服务器
 server.listen(PORT, () => {
-  console.log(`服务器运行在端口 ${PORT}`);
+  const networkInterfaces = os.networkInterfaces();
+  const allAddresses = [];
+
+  for (const name of Object.keys(networkInterfaces)) {
+    for (const net of networkInterfaces[name]) {
+      if (net.family === 'IPv4') {
+        allAddresses.push({ interface: name, address: net.address });
+      }
+    }
+  }
+
+  if (allAddresses.length === 0) {
+    console.log('No IPv4 addresses found.');
+  } else {
+    console.log('Server running on the following addresses:');
+    allAddresses.forEach(({ interface, address }) => {
+      console.log(`- Interface: ${interface}, Address: http://${address}:${PORT}/`);
+    });
+  }
 }); 
