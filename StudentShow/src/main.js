@@ -44,7 +44,7 @@ app.use(socketPlugin, {
 console.log('StudentShow main.js: Socket.io插件已配置')
 
 // 配置全屏滚动插件
-app.use(VueFullPage)
+//app.use(VueFullPage)
 console.log('StudentShow main.js: 全屏滚动插件已配置')
 
 // 挂载应用到DOM

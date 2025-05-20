@@ -1,9 +1,9 @@
 <template>
   <div class="page-container">
-    <full-page ref="fullpage" :options="options" id="fullpage">
-      <!-- 内容部分由具体的 Stage 页面提供 -->
-      <slot></slot>
-    </full-page>
+    <!-- <full-page ref="fullpage" :options="options" id="fullpage">
+    </full-page> -->
+    <!-- 内容部分由具体的 Stage 页面提供 -->
+    <slot></slot>
     
     <!-- 导航菜单 -->
     <nav-menu 
@@ -57,7 +57,7 @@ const props = defineProps({
 })
 
 // fullpage 引用
-const fullpage = ref(null)
+// const fullpage = ref(null)
 
 // 当前节点索引
 const currentSection = ref(0)
@@ -67,16 +67,16 @@ const currentSection = ref(0)
  * @param {number} index - 章节索引
  */
 const navigateToSection = (index) => {
-  console.log('StudentShow StageTemplate.vue: 导航到章节', index)
-  if (fullpage.value) {
-    fullpage.value.api.moveTo(index + 1)
-    currentSection.value = index
+  // console.log('StudentShow StageTemplate.vue: 导航到章节', index)
+  // if (fullpage.value) {
+  //   fullpage.value.api.moveTo(index + 1)
+  //   currentSection.value = index
     
-    // 如果提供了回调函数，则调用它
-    if (typeof props.onSectionChange === 'function') {
-      props.onSectionChange(index)
-    }
-  }
+  //   // 如果提供了回调函数，则调用它
+  //   if (typeof props.onSectionChange === 'function') {
+  //     props.onSectionChange(index)
+  //   }
+  // }
 }
 
 // 创建当前节点索引更新的回调函数
@@ -115,6 +115,7 @@ onMounted(() => {
   position: relative;
   height: 100vh;
   width: 100%;
+  overflow-y: auto;
 }
 
 /* 全屏节点样式 */
