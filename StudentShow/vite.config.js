@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 import Markdown from 'vite-plugin-md'
 import fs from 'fs'
+import tailwindcss from '@tailwindcss/vite'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -31,18 +32,24 @@ export default defineConfig(({ command, mode }) => {
   
   console.log('VITE_API_BASE_URL:', env.VITE_API_BASE_URL)
   return {
-    plugins: [
+    plugins: [        
       vue({
         include: [/\.vue$/, /\.md$/], // <--
       }),
       Markdown(),
+      tailwindcss(),
     ],
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'),
       },
     },
+    build: {
+      sourcemap: true, // Enable source maps
+      // Other build options if needed
+  },
     server: {
+      sourcemap: true,
       port: parseInt(env.VITE_DEV_SERVER_PORT || '5173'),
       host: '0.0.0.0', // 允许局域网访问
       proxy: {

@@ -1,7 +1,7 @@
 <template>
-  <div class="group-score-nav">
+  <div class="group-score-nav bg-gray-300">
     <div class="score-header">
-      <h3>小组总分排行</h3>
+      <h3 class="text-3xl underline text-gray-800">小组总分排行</h3>
     </div>
     <ul>
       <li 
@@ -91,7 +91,6 @@ onMounted(() => {
   left: 0;
   right: 0;
   z-index: 100;
-  background-color: rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   padding: 5px 15px;
   display: flex;

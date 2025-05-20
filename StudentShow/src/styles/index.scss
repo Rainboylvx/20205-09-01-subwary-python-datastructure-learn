@@ -83,7 +83,7 @@ html, body {
 }
 
 /* 引入抢答按钮样式 */
-@import 'buzzer-button.scss';
+@import './buzzer-button.scss';
 
 /* 响应式调整 */
 @media (max-width: 768px) {

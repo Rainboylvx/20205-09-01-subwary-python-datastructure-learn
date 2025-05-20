@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-plus/2.9.4/index.min.css" integrity="sha512-R4krOQtppbqwexrgP/i1iHHObdhUKX46uTqUelMT01X+E0moRCjAscLEbE4G13B59pzAfAfVwFuptaH41u4ogw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/element-plus/2.9.4/theme-chalk/index.min.css" integrity="sha512-R4krOQtppbqwexrgP/i1iHHObdhUKX46uTqUelMT01X+E0moRCjAscLEbE4G13B59pzAfVwFuptaH41u4ogw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullPage.js/4.0.35/fullpage.css" integrity="sha512-trG9BE1BA0iWAor8wNNMvwuj33BizDV+7LdiVfbpDh0mY/WlG3G1fgQwgEwu7Y5UT8piZqEYFLeeV6EosW+Y9Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <title>阶段五 - 探究结果汇总</title>
   <style>
     :root {
@@ -17,6 +20,12 @@
       --bg-color: #f0f2f5;
       --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       --transition: all 0.3s ease;
+      
+      /* 组颜色 */
+      --audio-color: #722ed1;
+      --video-color: #1890ff;
+      --image-color: #13c2c2;
+      --text-color-green: #52c41a;
     }
     
     * {
@@ -30,12 +39,109 @@
       background-color: var(--bg-color);
       color: var(--text-color);
       line-height: 1.6;
+      overflow: hidden; /* 防止滚动条出现 */
     }
     
+    /* FullPage.js 相关样式 */
+    .section {
+      position: relative;
+      padding: 30px;
+      height: 100vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+    
+    #fp-nav ul li a span, 
+    .fp-slidesNav ul li a span {
+      background: var(--primary-color);
+    }
+    
+    #fp-nav {
+      top: 50%;
+    }
+    
+    /* 移除 fullPage.js 水印和许可证警告 */
+    .fp-watermark {
+      display: none !important;
+    }
+    
+    #fp-nav {
+      z-index: 100;
+    }
+    
+    /* 导航菜单 */
+    .custom-menu {
+      position: fixed;
+      top: 10px;
+      left: 0;
+      z-index: 70;
+      text-align: center;
+    }
+    
+    .menu-list {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 10px 20px;
+    }
+    
+    .menu-item {
+      padding: 8px 16px;
+      margin: 0 5px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+    }
+    
+    .menu-item:hover {
+      background: rgba(24, 144, 255, 0.1);
+    }
+    
+    .menu-item.active {
+      background: var(--primary-color);
+      color: white;
+    }
+    
+    /* 设置不同组的section背景色和导航颜色 */
+    #section-audio {
+      background: linear-gradient(135deg, rgba(114, 46, 209, 0.05), rgba(114, 46, 209, 0.1));
+    }
+    .menu-item[data-menuanchor="audio"].active {
+      background: var(--audio-color);
+    }
+    
+    #section-video {
+      background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(24, 144, 255, 0.1));
+    }
+    .menu-item[data-menuanchor="video"].active {
+      background: var(--video-color);
+    }
+    
+    #section-image {
+      background: linear-gradient(135deg, rgba(19, 194, 194, 0.05), rgba(19, 194, 194, 0.1));
+    }
+    .menu-item[data-menuanchor="image"].active {
+      background: var(--image-color);
+    }
+    
+    #section-text {
+      background: linear-gradient(135deg, rgba(82, 196, 26, 0.05), rgba(82, 196, 26, 0.1));
+    }
+    .menu-item[data-menuanchor="text"].active {
+      background: var(--text-color-green);
+    }
+    
+    /* 覆盖container样式，适配fullpage */
     .container {
       max-width: 1200px;
       margin: 0 auto;
+      width: 100%;
+      height: 100%;
       padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
     }
     
     header {
@@ -43,9 +149,13 @@
       margin-bottom: 30px;
     }
     
+    #section-audio header h1 { color: var(--audio-color); }
+    #section-video header h1 { color: var(--video-color); }
+    #section-image header h1 { color: var(--image-color); }
+    #section-text header h1 { color: var(--text-color-green); }
+    
     header h1 {
       font-size: 32px;
-      color: var(--primary-color);
       margin-bottom: 10px;
       font-weight: 600;
     }
@@ -90,7 +200,7 @@
     
     .groups-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+      grid-template-columns: 1fr;
       gap: 30px;
     }
     
@@ -242,6 +352,7 @@
       cursor: pointer;
       transition: var(--transition);
       border: none;
+      z-index: 100;
     }
     
     .refresh-btn:hover {
@@ -257,7 +368,7 @@
       color: white;
       padding: 12px 20px;
       border-radius: 4px;
-      z-index: 1000;
+      z-index: 2000;
       animation: fadeInOut 3s forwards;
     }
     
@@ -322,6 +433,7 @@
       cursor: pointer;
       transition: var(--transition);
       border: none;
+      z-index: 100;
     }
     
     .add-score-btn:hover {
@@ -337,7 +449,7 @@
       right: 0;
       bottom: 0;
       background-color: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
+      z-index: 2000;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -557,21 +669,69 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>阶段五 - 小组探究汇总</h1>
-      <p>查看各小组的探究内容和表现</p>
-    </header>
-    
-    <div id="loading" class="loading">
-      <div class="spinner"></div>
-      <span>正在加载数据...</span>
+  <!-- 导航菜单 -->
+  <div class="custom-menu">
+    <div class="menu-list">
+      <div class="menu-item active" data-menuanchor="audio">音频组</div>
+      <div class="menu-item" data-menuanchor="video">视频组</div>
+      <div class="menu-item" data-menuanchor="image">图像组</div>
+      <div class="menu-item" data-menuanchor="text">文本组</div>
+    </div>
+  </div>
+
+  <!-- fullPage.js 容器 -->
+  <div id="fullpage">
+    <div class="section" id="section-audio" data-anchor="audio">
+      <div class="container">
+        <header>
+          <h1>音频组 - 探究汇总</h1>
+          <p>查看音频组的探究内容和表现</p>
+        </header>
+        
+        <div id="audio-content" class="group-content"></div>
+      </div>
     </div>
     
-    <div id="error" class="error" style="display: none;"></div>
+    <div class="section" id="section-video" data-anchor="video">
+      <div class="container">
+        <header>
+          <h1>视频组 - 探究汇总</h1>
+          <p>查看视频组的探究内容和表现</p>
+        </header>
+        
+        <div id="video-content" class="group-content"></div>
+      </div>
+    </div>
     
-    <div id="groups-container" class="groups-container" style="display: none;"></div>
+    <div class="section" id="section-image" data-anchor="image">
+      <div class="container">
+        <header>
+          <h1>图像组 - 探究汇总</h1>
+          <p>查看图像组的探究内容和表现</p>
+        </header>
+        
+        <div id="image-content" class="group-content"></div>
+      </div>
+    </div>
+    
+    <div class="section" id="section-text" data-anchor="text">
+      <div class="container">
+        <header>
+          <h1>文本组 - 探究汇总</h1>
+          <p>查看文本组的探究内容和表现</p>
+        </header>
+        
+        <div id="text-content" class="group-content"></div>
+      </div>
+    </div>
   </div>
+  
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <span>正在加载数据...</span>
+  </div>
+  
+  <div id="error" class="error" style="display: none;"></div>
   
   <button id="refresh-btn" class="refresh-btn" title="刷新数据">⟳</button>
   <button id="add-score-btn" class="add-score-btn" title="给学生加分">+</button>
@@ -616,7 +776,7 @@
       </div>
     </div>
   </div>
-  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fullPage.js/4.0.35/fullpage.min.js" integrity="sha512-at/DNhqW5WMYWKbz16l1lnf2XUuavpQ7j4+m6QEwj+gnjAght9yptWBfCKuJFW3naxfGgZYr0jUX13zzZd0TPw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     // 全局状态
     const state = {
@@ -625,6 +785,7 @@
       users: [],
       loading: true,
       error: null,
+      fullPageInstance: null,
       scoreModal: {
         selectedGroup: '',
         selectedStudents: [],
@@ -636,7 +797,14 @@
     const elements = {
       loading: document.getElementById('loading'),
       error: document.getElementById('error'),
-      groupsContainer: document.getElementById('groups-container'),
+      fullpage: document.getElementById('fullpage'),
+      menuItems: document.querySelectorAll('.menu-item'),
+      groupContents: {
+        audio: document.getElementById('audio-content'),
+        video: document.getElementById('video-content'),
+        image: document.getElementById('image-content'),
+        text: document.getElementById('text-content')
+      },
       refreshBtn: document.getElementById('refresh-btn'),
       addScoreBtn: document.getElementById('add-score-btn'),
       scoreModal: document.getElementById('score-modal'),
@@ -651,10 +819,14 @@
     
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
+      // 隐藏fullPage.js水印许可警告
+      document.documentElement.setAttribute('style', 'height:100%!important;overflow:hidden!important;');
+      
       // 检查是否有教师认证
       const token = localStorage.getItem('token');
       if (!token) {
         elements.loading.style.display = 'none';
+        elements.fullpage.style.display = 'none';
         elements.error.innerHTML = `
           <div>未检测到登录信息，请先登录</div>
           <div style="margin-top: 15px;">
@@ -664,6 +836,9 @@
         elements.error.style.display = 'block';
         return;
       }
+      
+      // 初始化fullPage.js
+      initFullPage();
       
       fetchData();
       fetchUsers();
@@ -683,7 +858,82 @@
           closeScoreModal();
         }
       });
+      
+      // 导航菜单点击事件
+      elements.menuItems.forEach(item => {
+        item.addEventListener('click', () => {
+          // 移除所有active类
+          elements.menuItems.forEach(i => i.classList.remove('active'));
+          // 给当前点击项添加active类
+          item.classList.add('active');
+          
+          const target = item.getAttribute('data-menuanchor');
+          if (state.fullPageInstance) {
+            state.fullPageInstance.moveTo(target);
+          }
+        });
+      });
     });
+    
+    // 初始化fullPage.js
+    function initFullPage() {
+      if (state.fullPageInstance) {
+        state.fullPageInstance.destroy('all');
+      }
+      
+      state.fullPageInstance = new fullpage('#fullpage', {
+        licenseKey: 'gplv3-license',  // GPL v3 许可证
+        anchors: ['audio', 'video', 'image', 'text'],
+        menu: false,                  // 不使用自动菜单
+        navigation: false,
+        scrollingSpeed: 700,
+        controlArrows: false,
+        slidesNavigation: false,
+        scrollBar: false,
+        autoScrolling: true,
+        scrollHorizontally: true,
+        direction: 'horizontal',      // 水平切换
+        continuousHorizontal: false,
+        loopHorizontal: false,
+        fitToSection: true,
+        scrollOverflow: true,
+        // 禁用鼠标滚轮
+        mouseWheel: false,
+        keyboard: false,
+        // 触摸设备设置
+        touchSensitivity: 15,
+        normalScrollElements: '.question-content, .students-list, .modal',
+        
+        // 事件回调
+        afterLoad: function(origin, destination, direction) {
+          // 更新活跃菜单项
+          updateActiveMenuItem(destination.anchor);
+        },
+        
+        afterRender: function() {
+          // 在渲染完成后，隐藏加载状态
+          if (!state.loading && !state.error) {
+            elements.fullpage.style.display = 'block';
+          }
+        }
+      });
+      
+      // 初始隐藏fullpage
+      if (state.loading || state.error) {
+        elements.fullpage.style.display = 'none';
+      }
+    }
+    
+    // 更新活跃菜单项
+    function updateActiveMenuItem(anchor) {
+      elements.menuItems.forEach(item => {
+        if (item.getAttribute('data-menuanchor') === anchor) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
     
     // 获取数据
     async function fetchData() {
@@ -800,7 +1050,7 @@
       if (state.loading) {
         elements.loading.style.display = 'flex';
         elements.error.style.display = 'none';
-        elements.groupsContainer.style.display = 'none';
+        elements.fullpage.style.display = 'none';
         return;
       }
       
@@ -809,54 +1059,53 @@
       if (state.error) {
         elements.error.textContent = state.error;
         elements.error.style.display = 'block';
-        elements.groupsContainer.style.display = 'none';
+        elements.fullpage.style.display = 'none';
         return;
       }
       
       elements.error.style.display = 'none';
-      elements.groupsContainer.style.display = 'grid';
+      elements.fullpage.style.display = 'block';
       
       renderGroups();
+      
+      // 在内容渲染完成后更新fullPage
+      if (state.fullPageInstance) {
+        state.fullPageInstance.reBuild();
+      }
     }
     
     // 渲染小组
     function renderGroups() {
-      elements.groupsContainer.innerHTML = '';
+      // 清空所有组内容
+      Object.values(elements.groupContents).forEach(el => el.innerHTML = '');
       
-      const groupNames = ['audio', 'video', 'image', 'text'];
-      
-      groupNames.forEach(groupName => {
+      // 渲染每个组的内容
+      Object.keys(elements.groupContents).forEach(groupName => {
         const groupQuestions = state.groupedQuestions[groupName] || [];
-        const groupCard = document.createElement('div');
-        groupCard.className = `group-card group-${groupName}`;
-        
-        const groupHeader = document.createElement('div');
-        groupHeader.className = 'group-header';
-        groupHeader.innerHTML = `
-          <h2>${getGroupDisplayName(groupName)}小组</h2>
-          <span class="group-badge">${groupQuestions.length} 个探究</span>
-        `;
-        
-        const questionsContainer = document.createElement('div');
-        questionsContainer.className = 'questions-container';
+        const groupContentEl = elements.groupContents[groupName];
         
         if (groupQuestions.length === 0) {
-          questionsContainer.innerHTML = `
+          groupContentEl.innerHTML = `
             <div class="empty-group">
               <div class="empty-icon">📝</div>
               <p>该小组暂无已完成的探究</p>
             </div>
           `;
         } else {
+          const groupCard = document.createElement('div');
+          groupCard.className = `group-card group-${groupName}`;
+          
+          const questionsContainer = document.createElement('div');
+          questionsContainer.className = 'questions-container';
+          
           groupQuestions.forEach(question => {
             const questionCard = createQuestionCard(question);
             questionsContainer.appendChild(questionCard);
           });
+          
+          groupCard.appendChild(questionsContainer);
+          groupContentEl.appendChild(groupCard);
         }
-        
-        groupCard.appendChild(groupHeader);
-        groupCard.appendChild(questionsContainer);
-        elements.groupsContainer.appendChild(groupCard);
       });
     }
     
@@ -898,17 +1147,6 @@
       card.appendChild(content);
       
       return card;
-    }
-    
-    // 获取组的显示名称
-    function getGroupDisplayName(group) {
-      const displayNames = {
-        'audio': '音频',
-        'video': '视频',
-        'image': '图像',
-        'text': '文本'
-      };
-      return displayNames[group] || group;
     }
     
     // 显示提示消息

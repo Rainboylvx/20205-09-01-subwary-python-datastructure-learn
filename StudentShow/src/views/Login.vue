@@ -4,7 +4,7 @@
       <!-- 标题区域 -->
       <h2 class="login-title">信息编码教学系统</h2>
       <p class="login-subtitle">学生登录</p>
-      
+
       <!-- 登录表单 -->
       <el-form :model="form" :rules="rules" ref="loginForm" label-width="80px">
         <!-- 姓名输入 -->
@@ -21,6 +21,7 @@
             <el-option label="文字组" value="text"></el-option>
           </el-select>
         </el-form-item>
+        
         
         <!-- 头像选择 -->
         <el-form-item label="头像" prop="avatar">
@@ -62,7 +63,7 @@ import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/useUserStore'
 import { useStageStore } from '@/store/useStageStore'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 // 获取路由实例
 const router = useRouter()
@@ -114,6 +115,14 @@ const loginForm = ref(null)
 const loading = computed(() => userStore.loading)
 const error = computed(() => userStore.error)
 
+const groupName = (str) => {
+  if (str === 'audio') return '声音组'
+  if (str === 'video') return '视频组'
+  if (str === 'image') return '图像组'
+  if (str === 'text') return '文字组'
+  return '未知组'
+}
+
 /**
  * 处理登录逻辑
  * 验证表单，提交登录请求，处理登录结果
@@ -124,6 +133,38 @@ const handleLogin = async () => {
   // 表单验证
   await loginForm.value.validate(async (valid) => {
     if (valid) {
+      // 弹出确认框让用户再次确认信息
+      try {
+        await ElMessageBox.confirm(
+          `<div style="font-size: 16px;
+    line-height: 2;
+    border: 1px solid #ccc;
+    padding: 5px;
+    padding-left: 10px;
+    border-radius: 5px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;">
+            <div style="font-weight: bold; font-size: 18px; color: #409EFF; margin-bottom: 10px;">请确认您的信息:</div>
+            <div><span style="color: #606266;">姓名:</span> ${form.name}</div>
+            <div style="font-weight: bold; color: #E6A23C; font-size: 18px;"><span style="color: #606266;">小组:</span> ${ groupName(form.group) }</div>
+            <div><span style="color: #606266;">头像:</span> <span style="font-size: 24px;">${form.avatar}</span></div>
+            <div style="margin-top: 15px; padding: 10px; background: #FDF6EC; border-radius: 4px; color: #E6A23C;">
+              <div style="font-weight: bold;">特别提醒:</div>
+              <div>请仔细检查您选择的小组是否正确,</div>
+              <div>因为这将决定您接下来的学习内容。</div>
+            </div>
+          </div>`,
+          '确认信息',
+          {
+            confirmButtonText: '确认无误',
+            cancelButtonText: '返回修改',
+            type: 'warning',
+            dangerouslyUseHTMLString: true,
+          }
+        )
+      } catch (e) {
+        return // 用户点击取消,中断登录流程
+      }
+
       // 表单验证通过，调用登录接口
       const success = await userStore.login(form)
       
@@ -137,6 +178,7 @@ const handleLogin = async () => {
         
         // 初始化Socket监听器
         stageStore.initSocketListeners()
+        userStore.initSocketListeners()
         
         // 显示成功提示
         ElMessage.success('登录成功！')

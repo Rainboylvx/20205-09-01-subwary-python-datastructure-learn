@@ -10,8 +10,10 @@ if [ -z "$arg1" ]; then
     exit 1
 fi
 tar -xzvf $arg1
-dirname=$(basename $arg1 .tar.gz)
 
-mongorestore --uri="mongodb://127.0.0.1:27017/info_encoding_system" --dir=./$dirname
+# get tar list out name
+dirname=$(tar ztf $arg1 | head -n 1)
 
-/usr/bin/rm -rf ./$dirname
+mongorestore --uri="mongodb://127.0.0.1:27017/info_encoding_system" --dir=$dirname
+
+/usr/bin/rm -rf $dirname

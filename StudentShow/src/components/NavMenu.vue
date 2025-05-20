@@ -1,5 +1,5 @@
 <template>
-  <div id="fp-nav-menu" class="fp-custom-menu">
+  <div id="fp-nav-menu" class="fp-custom-menu bg-gradient-to-r bg-gray-300">
     <div class="menu-container">
       <div class="user-info">
         <div class="user-avatar">{{ userAvatar }}</div>
@@ -17,7 +17,7 @@
         </div>
       </div>
       <div class="menu-divider"></div>
-      <div class="menu-title">点击翻页:</div>
+      <div class="menu-title border border-amber-400 px-2.5 py-1 rounded-md">点击翻页:</div>
       <ul>
         <li v-for="(item, index) in menuItems" :key="index" 
             :class="{ active: currentIndex === index }"
@@ -96,7 +96,6 @@ const currentStage = computed(() => stageStore.currentStage)
   left: 0;
   top: 0;
   width: 100%;
-  background-color: rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   z-index: 100;
   transition: all 0.3s ease;
@@ -179,7 +178,6 @@ const currentStage = computed(() => stageStore.currentStage)
 
 .menu-title {
   font-weight: bold;
-  color: #409eff;
   margin-right: 15px;
   white-space: nowrap;
 }
