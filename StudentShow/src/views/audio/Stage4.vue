@@ -109,6 +109,7 @@
             :base-score="5"
             group="audio"
             :getHmtlByUser="getHmtlByUser"
+            :preCheckFunction="preCheck"
           >
             <p>请试听以下抖音热门音乐素材，并选择一首最适合八里河风景区宣传视频的背景音乐：</p>
             
@@ -199,6 +200,10 @@ const menuItems = reactive([
   '案例应用'
 ])
 
+// 选择的音频和选择理由
+const selectedAudio = ref('')
+const selectionReason = ref('')
+
 const getHmtlByUser = (content) => {
   
   // 获取用户输入的音频选择理由
@@ -213,6 +218,18 @@ const getHmtlByUser = (content) => {
   `
   console.log('run in getHmtlByUser:',html)
   return html
+}
+
+const preCheck = () => {
+  if (!selectedAudio.value) {
+    // ElMessage.error('请选择一个音频素材')
+    throw {message: '请选择一个音频素材'}
+  }
+  if (!selectionReason.value) {
+    // ElMessage.error('请填写选择理由')
+    throw {message: '请填写选择理由'}
+  }
+  return {status:'pending'}
 }
 
 // 页面锚点
@@ -235,9 +252,7 @@ const buzzerActive = computed(() => stageStore.buzzerActive)
 // 音频播放器
 const audioPlayer = ref(null)
 
-// 选择的音频和选择理由
-const selectedAudio = ref('')
-const selectionReason = ref('')
+
 
 // 当前正在播放的音频编号
 const currentPlaying = ref('')

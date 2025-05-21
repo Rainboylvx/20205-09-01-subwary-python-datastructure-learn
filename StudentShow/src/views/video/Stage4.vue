@@ -225,8 +225,8 @@ const getHmtlByUser = (content) => {
         <td style="width: 50%; padding: 8px;">${conversionParams.codec}</td>
       </tr>
       <tr>
-        <td style="width: 50%; padding: 8px;">${conversionParams.resolution}</td>
         <td style="width: 50%; padding: 8px;">分辨率:</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.resolution}</td>
       </tr>
       <tr>
         <td style="width: 50%; padding: 8px;">帧率:</td>

@@ -1049,6 +1049,7 @@
         }
         
         const data = await response.json();
+        console.log("获取的数据:",data)
         state.questions = data;
         processData();
         showToast('数据加载成功');
@@ -1121,7 +1122,7 @@
         if (completedQuestions.length > 0) {
           // 按创建时间排序，选择最新的
           const latestQuestion = completedQuestions.sort((a, b) => 
-            new Date(b.createdAt) - new Date(a.createdAt)
+            new Date(a.createdAt) - new Date(b.createdAt)
           )[0];
           latestCompletedQuestions.push(latestQuestion);
         }
