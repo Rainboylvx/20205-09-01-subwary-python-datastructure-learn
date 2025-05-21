@@ -60,52 +60,52 @@
               <thead>
                 <tr>
                   <th>十进制</th>
-                  <th>十六进制</th>
+                  <th>二进制制</th>
                   <th>字符</th>
                   <th>十进制</th>
-                  <th>十六进制</th>
+                  <th>二进制制</th>
                   <th>字符</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>65</td>
-                  <td>41</td>
+                  <td>01000001</td>
                   <td>A</td>
                   <td>97</td>
-                  <td>61</td>
+                  <td>01100001</td>
                   <td>a</td>
                 </tr>
                 <tr>
                   <td>66</td>
-                  <td>42</td>
+                  <td>01000010</td>
                   <td>B</td>
                   <td>98</td>
-                  <td>62</td>
+                  <td>01100010</td>
                   <td>b</td>
                 </tr>
                 <tr>
                   <td>67</td>
-                  <td>43</td>
+                  <td>01000011</td>
                   <td>C</td>
                   <td>99</td>
-                  <td>63</td>
+                  <td>01100011</td>
                   <td>c</td>
                 </tr>
                 <tr>
                   <td>48</td>
-                  <td>30</td>
+                  <td>00110000</td>
                   <td>0</td>
                   <td>32</td>
-                  <td>20</td>
+                  <td>00100000</td>
                   <td>空格</td>
                 </tr>
                 <tr>
                   <td>49</td>
-                  <td>31</td>
+                  <td>00110001</td>
                   <td>1</td>
                   <td>33</td>
-                  <td>21</td>
+                  <td>00100001</td>
                   <td>!</td>
                 </tr>
               </tbody>
@@ -162,7 +162,7 @@
             :base-score="3"
             group="text"
           >
-            <p>1．文字编码的对象是：<input type="text" class="input-field" placeholder="请输入..." />、<input type="text" class="input-field" placeholder="请输入..." />、标点符号、控制符、汉字等，文字编码的基本方式是将每一个字符对应
+            <p>1．文字编码的对象是：<input type="text" class="input-field" placeholder="请输入..." />、数字、标点符号、控制符、汉字等，文字编码的基本方式是将每一个字符对应
               <select class="select-field">
                 <option value="">请选择</option>
                 <option value="唯一">唯一</option>
@@ -206,10 +206,6 @@
                   <td>双字节</td>
                 </tr>
                 <tr>
-                  <td></td>
-                  <td>GB 18030</td>
-                  <td>汉字及字符27533个</td>
-                  <td><input type="text" class="input-field input-sm" placeholder="请输入..."/></td>
                 </tr>
                 <tr>
                   <td>世界通用</td>
@@ -232,7 +228,10 @@
             :base-score="3"
             group="text"
           >
-            <p>3. 在ASCII编码中，字母A的二进制编码是<input type="text" class="input-field" placeholder="请输入..." />，对应的十进制是<input type="text" class="input-field" placeholder="请输入..." />。利用在线工具查询，在unicode编码中，"颍"字的Unicode二进制编码是：<input type="text" class="input-field" placeholder="请输入..." />，占用两个字节。</p>
+          <p>3. 在ASCII编码中，字母A的二进制编码是
+            <input type="text" class="input-field" placeholder="请输入..." />，
+            对应的十进制是<input type="text" class="input-field" placeholder="请输入..." />。
+            利用在线工具查询(<a href="https://www.lddgo.net/string/char-encode" target="_blank" style="color:blue;">https://www.lddgo.net/string/char-encode</a>)，在unicode编码中，"颍"字的Unicode二进制编码是：<input type="text" class="input-field" placeholder="请输入..." />，占用两个字节。</p>
           </question-card>
         </div>
       </div>

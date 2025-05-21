@@ -53,7 +53,8 @@
             group="audio"
           >
             <p>声音文件大小的计算公式：</p>
-            <p><input type="text" class="input-field" placeholder="请输入..." />*<input type="text" class="input-field" placeholder="请输入..." />*声道数*时长/8</p>
+            <p><input type="text" class="input-field" placeholder="请输入..." />x
+              <input type="text" class="input-field" placeholder="请输入..." />x声道数x时长/8</p>
             
       
           </question-card>

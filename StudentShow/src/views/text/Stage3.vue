@@ -70,6 +70,7 @@
             <h3>爆款标题套路参考</h3>
             <p>点击下方链接，了解自媒体爆款标题的10个常用套路：</p>
             <div class="resource-link">
+              👉
               <el-button type="primary" @click="openTitleGuide">
                 <i class="el-icon-link"></i> 自媒体爆文标题怎么起？爆款的10个标题套路
               </el-button>
@@ -124,7 +125,8 @@
           >
             <h3>请根据以上探究分析：</h3>
             <p>
-              标题文字可以选择<input type="text" class="input-field" placeholder="请输入..." />、英文、<input type="text" class="input-field" placeholder="请输入..." />、标点符号、表情符号等，恰当的使用数字和标点符号等可以达到事半功倍的效果。
+              标题文字可以选择<input type="text" class="input-field" placeholder="请输入..." />、英文
+              、<input type="text" class="input-field" placeholder="请输入..." />、表情符号等，恰当的使用数字和标点符号等可以达到事半功倍的效果。
             </p>
           </question-card>
         </div>

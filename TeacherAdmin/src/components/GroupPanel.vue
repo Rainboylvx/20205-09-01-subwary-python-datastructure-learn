@@ -167,7 +167,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   gap: 8px;
   overflow-x: auto;
   padding: 4px 0;
-  background-color: #e6f7ff;
+  /* background-color: #e6f7ff; */
   min-width: 100%;
 }
 
@@ -182,6 +182,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   border-radius: 4px;
   padding: 4px 8px;
   /* min-width: 120px; */
+  font-size: 20px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
@@ -194,7 +195,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  /* font-size: 12px; */
 }
 
 .user-info {
@@ -202,7 +203,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
 }
 
 .user-name {
-  font-size: 12px;
+  /* font-size: 12px; */
   white-space: nowrap;
 }
 
@@ -210,7 +211,7 @@ const handleJudgeQuestion = (questionId, status, scoreAdjustment) => {
   font-weight: bold;
   color: #ff4d4f;
   margin-left: 6px;
-  font-size: 12px;
+  /* font-size: 12px; */
 }
 
 
