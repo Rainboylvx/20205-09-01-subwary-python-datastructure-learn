@@ -145,7 +145,11 @@ const routes = [
 // 创建路由实例
 const router = createRouter({
   history: createWebHashHistory(), // 使用hash模式，适合部署在任何环境
-  routes
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    // 始终滚动到顶部
+    return { top: 0 }
+  }
 })
 
 // 导航守卫：在路由跳转前进行权限验证
