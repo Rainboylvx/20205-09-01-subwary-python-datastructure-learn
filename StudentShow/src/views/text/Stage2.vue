@@ -138,11 +138,11 @@
           <div class="encoding-example">
             <h4>编码示例</h4>
             <div class="example-content">
-              <p><strong>汉字：</strong> 颍</p>
-              <p><strong>Unicode编码：</strong> U+9895</p>
-              <p><strong>UTF-8编码：</strong> E9 A2 95</p>
-              <p><strong>二进制表示：</strong> 1110 1001 1010 0010 1001 0101</p>
-              <p><strong>GBK编码：</strong> B7 F3</p>
+              <p><strong>汉字：</strong> 中</p>
+              <p><strong>Unicode编码：</strong> 0100111000101101</p>
+              <p><strong>UTF-8编码：</strong> 111001001011100010101101</p>
+              <p><strong>二进制表示：</strong> 0100111000101101</p>
+              <p><strong>GB18030编码：</strong> 1101011011010000</p>
             </div>
           </div>
         </div>

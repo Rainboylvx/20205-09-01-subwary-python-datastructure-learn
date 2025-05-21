@@ -39,7 +39,7 @@
             <p style="color: red;">将素材提供的视频利用格式工厂重新编码，使用H.265，分辨率为1920*1080；帧率为30帧；码率为1Mbps；视频格式为mp4</p>
             <question-card 
               title="视频编码转换实践"
-              :base-score="10"
+              :base-score="5"
               group="video"
               :getHmtlByUser="getHmtlByUser"
             >
@@ -65,9 +65,9 @@
                   <div class="param-item">
                     <span class="param-label">编码方式:</span>
                     <el-select v-model="conversionParams.codec">
-                      <el-option label="H.264" value="h264"></el-option>
-                      <el-option label="H.265 (HEVC)" value="h265"></el-option>
-                      <el-option label="VP9" value="vp9"></el-option>
+                      <el-option label="H.264" value="H.264"></el-option>
+                      <el-option label="H.265 (HEVC)" value="H.265"></el-option>
+                      <el-option label="VP9" value="VP9"></el-option>
                     </el-select>
                   </div>
                   
@@ -230,11 +230,11 @@ const getHmtlByUser = (content) => {
       </tr>
       <tr>
         <td style="width: 50%; padding: 8px;">帧率:</td>
-        <td style="width: 50%; padding: 8px;">${conversionParams.frameRate}</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.frameRate} fps</td>
       </tr>
       <tr>
         <td style="width: 50%; padding: 8px;">码率:</td>
-        <td style="width: 50%; padding: 8px;">${conversionParams.bitrate}</td>
+        <td style="width: 50%; padding: 8px;">${conversionParams.bitrate} Mbps</td>
       </tr>
       <tr>
         <td style="width: 50%; padding: 8px;">格式:</td>
@@ -252,7 +252,7 @@ const videoPlayer = ref(null)
 
 // 转换参数
 const conversionParams = reactive({
-  codec: 'h265',
+  codec: 'H.264',
   resolution: '1920x1080',
   frameRate: '30',
   bitrate: '1',

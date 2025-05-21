@@ -180,7 +180,7 @@
         <div class="stage-content">
           <question-card 
             title="image-s3-图像编码选择"
-            :base-score="5"
+            :base-score="3"
             group="image"
           >
             <h3>请根据以上探究分析：</h3>

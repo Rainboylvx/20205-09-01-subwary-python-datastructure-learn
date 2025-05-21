@@ -74,7 +74,7 @@
         <div class="stage-content">
           <question-card 
             title="text-s4-标题创作"
-            :base-score="10"
+            :base-score="5"
             group="text"
           >
             <h3>请根据以上探究：</h3>

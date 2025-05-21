@@ -10,7 +10,7 @@
     </div>
 
     <div class="section">
-      <question-card title="audio-s3-问题1" :base-score="2" group="audio">
+      <question-card title="audio-s3-问题1" :base-score="3" group="audio">
         <h3>请根据以上探究分析：</h3>
         <p>减少声音的采样频率，降低声音的量化位数，数字信号会
           <select class="select-field">

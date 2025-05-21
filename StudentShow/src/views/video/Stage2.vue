@@ -73,15 +73,18 @@
           
           <question-card 
             title="video-s2-问题1"
-            :base-score="2"
+            :base-score="3"
             group="video"
           >
-            <p>1.视频的动态画面效果可以看成是连续播放静态画面的视觉停留效果。每单位时间播放<input type="text" class="input-field" placeholder="请输入..." />画面的个数称为<input type="text" class="input-field" placeholder="请输入..." />，一张画面称为一帧。</p>
+            <p>1.视频的动态画面效果可以看成是连续播放
+              <input type="text" class="input-field" placeholder="请输入..." />
+              的视觉停留效果。每单位时间播放静态
+              画面的个数称为<input type="text" class="input-field" placeholder="请输入..." />，一张画面称为一帧。</p>
           </question-card>
           
           <question-card 
             title="video-s2-问题2"
-            :base-score="2"
+            :base-score="3"
             group="video"
           >
             <p>2.视频可以看成是连续播放的图像和<input type="text" class="input-field" placeholder="请输入..." />的叠加效果。</p>
@@ -92,7 +95,7 @@
             :base-score="3"
             group="video"
           >
-            <p>3.<input type="text" class="input-field" placeholder="请输入..." />是指视频在传输中每个单位时间传输的数据量。在码率相同的前提下，高帧率会导致静态画面数量
+            <p>3.码率是指视频在传输中每个单位时间传输的数据量。在码率相同的前提下，高帧率会导致静态画面数量
               <select class="select-field">
                 <option value="">请选择</option>
                 <option value="增长">增长</option>
@@ -106,14 +109,7 @@
               </select>。
             </p>
           </question-card>
-          
-          <question-card 
-            title="video-s2-问题4"
-            :base-score="2"
-            group="video"
-          >
-            <p>4.视频编码（视频压缩）常见的编解码技术有<input type="text" class="input-field" placeholder="请输入..." />和MPEG等。</p>
-          </question-card>
+      
           
         </div>
       </div>

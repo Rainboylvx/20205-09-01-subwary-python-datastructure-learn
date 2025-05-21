@@ -17,7 +17,7 @@
           
           <question-card 
             title="audio-s2-问题1"
-            :base-score="2"
+            :base-score="3"
             group="audio"
           >
             <p>声音编码的任务是将模拟信号转换为<input type="text" class="input-field" placeholder="请输入..." />信号。</p>
@@ -26,10 +26,12 @@
           
           <question-card 
             title="audio-s2-问题2"
-            :base-score="2"
+            :base-score="3"
             group="audio"
           >
-            <p>采样频率是指单位时间取样本点的个数，量化位数是指将所有采样点的振幅值量化为二进制数时所需要的二进制位个数。</p>
+            <p>
+              <input type="text" class="input-field" placeholder="请输入..." />
+              是指单位时间取样本点的个数，量化位数是指将所有采样点的振幅值量化为二进制数时所需要的二进制位个数。</p>
             <p>
               采样频率越高，量化位数越大，数据量越大，声音效果越
               <select class="select-field">
@@ -49,8 +51,7 @@
           
           <question-card 
             title="audio-s2-问题3"
-            :base-score="2"
-            group="audio"
+b            group="audio"
           >
             <p>声音文件大小的计算公式：</p>
             <p><input type="text" class="input-field" placeholder="请输入..." />x

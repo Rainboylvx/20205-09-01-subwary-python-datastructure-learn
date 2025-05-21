@@ -130,20 +130,13 @@
             <p>2．将位图放大，可以看到方格状色块，可以理解为位图是由若干个纯色色块拼接而成，每一个"小方格"称为一个<input type="text" class="input-field" placeholder="请输入..." />，横向方向像素个数*纵向方向像素个数即为通常理解的图像<input type="text" class="input-field" placeholder="请输入..." />率。</p>
           </question-card>
           
+          
           <question-card 
             title="image-s2-问题3"
             :base-score="3"
             group="image"
           >
-            <p>3．图像的最大颜色种类数转化为2的N次方，N称为图像的<input type="text" class="input-field" placeholder="请输入..." />深度，在进行颜色编码量化时，需要的二进制位数称为<input type="text" class="input-field" placeholder="请输入..." />位数。从数值上可以看出，颜色位深度的值=图像量化位数的值。</p>
-          </question-card>
-          
-          <question-card 
-            title="image-s2-问题4"
-            :base-score="3"
-            group="image"
-          >
-            <p>4．根据模拟绘制像素画的数据量，结合材料分析可得：图像文件大小=文件头+信息头+颜色表项+<input type="text" class="input-field" placeholder="请输入..." />率*<input type="text" class="input-field" placeholder="请输入..." />位数/8</p>
+            <p>3．根据模拟绘制像素画的数据量，结合材料分析可得：图像文件大小=文件头+信息头+颜色表项+<input type="text" class="input-field" placeholder="请输入..." />x<input type="text" class="input-field" placeholder="请输入..." />位数/8</p>
           </question-card>
         </div>
       </div>

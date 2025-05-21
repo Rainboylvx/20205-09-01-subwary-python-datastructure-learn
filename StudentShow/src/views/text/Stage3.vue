@@ -120,7 +120,7 @@
         <div class="stage-content">
           <question-card 
             title="text-s3-文字编码选择"
-            :base-score="5"
+            :base-score="3"
             group="text"
           >
             <h3>请根据以上探究分析：</h3>

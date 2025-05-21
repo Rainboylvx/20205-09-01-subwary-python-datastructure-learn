@@ -10,7 +10,7 @@
         <h2 class="stage-title">探究三: 新媒体平台中，何种声音编码更具传播力？</h2>
         <div class="stage-content">
           <p class="intro-text">
-            音频视频编码方案有很多，用百家争鸣形容不算过分，常见的音频视频编码有以下几类
+            视频编码方案有很多，常见的视频编码有以下几类
           </p>
           
           <div class="encoding-types">
@@ -107,7 +107,7 @@
         <div class="stage-content">
           <question-card 
             title="video-s3-平台参数选择"
-            :base-score="5"
+            :base-score="3"
             group="video"
           >
             <h3>根据以上材料分析</h3>

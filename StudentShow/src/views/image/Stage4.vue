@@ -20,7 +20,7 @@
             
             <question-card 
               title="图像编码转换实践"
-              :base-score="10"
+              :base-score="5"
               group="image"
               :getHmtlByUser="getHmtlByUser"
             >
@@ -31,7 +31,7 @@
                     <img src="/image/RandomAvatar.png" alt="原始图像" ref="originalImage" data-src="/image/RandomAvatar.png" />
                   </div>
                   <div class="image-info">
-                    <p><strong>文件名：</strong> RandomAvatar.png</p>
+                    <p><strong>文件名：</strong> 八里河景色.png</p>
                     <p><strong>文件格式：</strong> PNG</p>
                     <p><strong>文件大小：</strong> 2.4MB</p>
                     <p><strong>分辨率：</strong> 1024×1024像素</p>

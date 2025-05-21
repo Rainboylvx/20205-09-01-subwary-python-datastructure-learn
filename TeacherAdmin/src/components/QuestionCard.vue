@@ -47,10 +47,10 @@
       </div>
 
       <div class="action-buttons">
-        <el-button type="success" size="small" @click="handleJudge('completed')">
+        <el-button type="success"  @click="handleJudge('completed')">
           接受
         </el-button>
-        <el-button type="danger" size="small" @click="handleJudge('rejected')">
+        <el-button type="danger" @click="handleJudge('rejected')">
           打回
         </el-button>
       </div>
