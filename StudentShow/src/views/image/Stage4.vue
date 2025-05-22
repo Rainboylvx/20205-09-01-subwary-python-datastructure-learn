@@ -33,7 +33,7 @@
                   <div class="image-info">
                     <p><strong>文件名：</strong> 八里河景色.png</p>
                     <p><strong>文件格式：</strong> PNG</p>
-                    <p><strong>文件大小：</strong> 2.4MB</p>
+                    <p><strong>文件大小：</strong> 1.1MB</p>
                     <p><strong>分辨率：</strong> 1024×1024像素</p>
                     <p><strong>颜色深度：</strong> 24位</p>
                   </div>
@@ -46,6 +46,7 @@
                       <span class="param-label">目标格式：</span>
                       <div class="param-input">
                         <el-select v-model="conversionParams.format" placeholder="选择格式">
+                          
                           <el-option label="JPEG" value="jpeg"></el-option>
                           <el-option label="WebP" value="webp"></el-option>
                           <el-option label="PNG" value="png"></el-option>
@@ -70,6 +71,7 @@
                       <span class="param-label">调整尺寸：</span>
                       <div class="param-input">
                         <el-select v-model="conversionParams.resize" placeholder="调整尺寸">
+                          
                           <el-option label="保持原尺寸" value="original"></el-option>
                           <el-option label="512×512" value="512"></el-option>
                           <el-option label="256×256" value="256"></el-option>
@@ -166,9 +168,9 @@ const originalImage = ref(null)
 
 // 转换参数
 const conversionParams = reactive({
-  format: 'webp',
-  quality: 85,
-  resize: 'original'
+  format: '',
+  quality: 100,
+  resize: ''
 })
 
 // 转换状态

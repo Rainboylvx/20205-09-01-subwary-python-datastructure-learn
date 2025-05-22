@@ -65,6 +65,7 @@
                   <div class="param-item">
                     <span class="param-label">编码方式:</span>
                     <el-select v-model="conversionParams.codec">
+                      <el-option label="请选择.." value=""></el-option>
                       <el-option label="H.264" value="H.264"></el-option>
                       <el-option label="H.265 (HEVC)" value="H.265"></el-option>
                       <el-option label="VP9" value="VP9"></el-option>
@@ -74,6 +75,7 @@
                   <div class="param-item">
                     <span class="param-label">分辨率:</span>
                     <el-select v-model="conversionParams.resolution">
+                      <el-option label="请选择.." value=""></el-option>
                       <el-option label="1920×1080 (1080p)" value="1920x1080"></el-option>
                       <el-option label="1280×720 (720p)" value="1280x720"></el-option>
                       <el-option label="854×480 (480p)" value="854x480"></el-option>
@@ -83,6 +85,7 @@
                   <div class="param-item">
                     <span class="param-label">帧率:</span>
                     <el-select v-model="conversionParams.frameRate">
+                      <el-option label="请选择.." value=""></el-option>
                       <el-option label="30fps" value="30"></el-option>
                       <el-option label="24fps" value="24"></el-option>
                       <el-option label="60fps" value="60"></el-option>
@@ -92,6 +95,7 @@
                   <div class="param-item">
                     <span class="param-label">码率:</span>
                     <el-select v-model="conversionParams.bitrate">
+                      <el-option label="请选择.." value=""></el-option>
                       <el-option label="1Mbps" value="1"></el-option>
                       <el-option label="2Mbps" value="2"></el-option>
                       <el-option label="5Mbps" value="5"></el-option>
@@ -101,6 +105,7 @@
                   <div class="param-item">
                     <span class="param-label">格式:</span>
                     <el-select v-model="conversionParams.format">
+                      <el-option label="请选择.." value=""></el-option>
                       <el-option label="MP4" value="mp4"></el-option>
                       <el-option label="WebM" value="webm"></el-option>
                       <el-option label="MOV" value="mov"></el-option>
@@ -252,11 +257,11 @@ const videoPlayer = ref(null)
 
 // 转换参数
 const conversionParams = reactive({
-  codec: 'H.264',
-  resolution: '1920x1080',
-  frameRate: '30',
-  bitrate: '1',
-  format: 'mp4'
+  codec: '',
+  resolution: '',
+  frameRate: '',
+  bitrate: '',
+  format: ''
 })
 
 // 转换状态
@@ -279,7 +284,7 @@ const validParams = computed(() => {
 // 开始转换
 const startConversion = () => {
   // 检查参数是否符合要求
-  if (conversionParams.codec !== 'h265' || 
+  if (conversionParams.codec !== 'H.265' || 
       conversionParams.resolution !== '1920x1080' || 
       conversionParams.frameRate !== '30' || 
       conversionParams.bitrate !== '1' || 

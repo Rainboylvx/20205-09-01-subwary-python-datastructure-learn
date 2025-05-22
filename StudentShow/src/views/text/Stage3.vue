@@ -95,9 +95,9 @@
                 </div>
               </div>
               <div class="pattern-item">
-                <div class="pattern-title">疑问句式</div>
+                <div class="pattern-title">标点符号</div>
                 <div class="pattern-desc">
-                  <p>"...你知道吗？" "为什么...?" "如何...?"</p>
+                  <p>"...你知道吗？" "惊爆...！" "如何...！?"</p>
                   <p>引发用户好奇心，促使点击查看答案</p>
                 </div>
               </div>
