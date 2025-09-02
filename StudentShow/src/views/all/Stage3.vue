@@ -1,0 +1,969 @@
+<template>
+  <div class="stage3-container">
+    <!-- 标题区域 -->
+    <div class="stage-header">
+      <h1 class="stage-title">阶段三：路线管理</h1>
+      <p class="stage-description">
+        从学校出发，在"超强街"进站：遇到以下问题，分析出行需求有何不同，在不同情况下如何梳理站点之间的逻辑联系？
+      </p>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+      <!-- 左侧：长春地铁地图 -->
+      <div class="map-section">
+        <h3>长春地铁网络图</h3>
+        <div class="metro-map">
+          <div class="metro-lines">
+            <!-- 1号线 -->
+            <div class="metro-line line-1">
+              <div class="line-info">
+                <span class="line-number">1</span>
+                <span class="line-name">1号线</span>
+              </div>
+              <div class="line-stations">
+                <div class="station">一汽</div>
+                <div class="station">工农广场</div>
+                <div class="station">人民广场</div>
+                <div class="station">工农大路</div>
+                <div class="station">长春站</div>
+                <div class="station">胜利公园</div>
+                <div class="station">卫星广场</div>
+                <div class="station">三马路</div>
+                <div class="station">吉林大路</div>
+                <div class="station">长春大街</div>
+                <div class="station">红咀子</div>
+              </div>
+            </div>
+            
+            <!-- 2号线 -->
+            <div class="metro-line line-2">
+              <div class="line-info">
+                <span class="line-number">2</span>
+                <span class="line-name">2号线</span>
+              </div>
+              <div class="line-stations">
+                <div class="station">会展中心</div>
+                <div class="station">青年路</div>
+                <div class="station">南关</div>
+                <div class="station">文化广场</div>
+                <div class="station">东环城路</div>
+                <div class="station">解放大路</div>
+                <div class="station">西湖</div>
+              </div>
+            </div>
+            
+            <!-- 5号线 -->
+            <div class="metro-line line-5 highlighted">
+              <div class="line-info">
+                <span class="line-number">5</span>
+                <span class="line-name">5号线</span>
+              </div>
+              <div class="line-stations">
+                <div class="station">西南枢纽</div>
+                <div class="station chaoqiang highlighted">超强街</div>
+                <div class="station">越达路</div>
+                <div class="station">安新路</div>
+                <div class="station">硅谷广场</div>
+                <div class="station">工农大路</div>
+                <div class="station transfer">人民广场</div>
+                <div class="station">大经路</div>
+                <div class="station">东大街</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 换乘点标识 -->
+          <div class="transfer-points">
+            <div class="transfer-point">
+              <span class="transfer-icon">⊕</span>
+              <span>人民广场 (1号线⟷5号线)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：问题分析 -->
+      <div class="analysis-section">
+        <h3>数据结构分析</h3>
+        
+        <!-- 题目列表 -->
+        <div class="questions-list">
+          <div 
+            v-for="question in questions" 
+            :key="question.id"
+            class="question-item"
+            :class="{ 'completed': question.completed }"
+          >
+            <div class="question-header">
+              <h4>{{ question.title }}</h4>
+              <el-tag 
+                :type="question.completed ? 'success' : 'primary'"
+                size="small"
+              >
+                {{ question.completed ? '已完成' : '待完成' }}
+              </el-tag>
+            </div>
+            
+            <div class="question-content">
+              <p class="question-text">{{ question.text }}</p>
+              
+              <div class="options">
+                <el-radio-group 
+                  v-model="question.selectedAnswer"
+                  @change="handleAnswerChange(question.id)"
+                  :disabled="question.completed"
+                >
+                  <el-radio 
+                    v-for="option in question.options"
+                    :key="option.value"
+                    :label="option.value"
+                    class="option-radio"
+                  >
+                    {{ option.label }}
+                  </el-radio>
+                </el-radio-group>
+              </div>
+              
+              <div class="submit-section" v-if="!question.completed && question.selectedAnswer">
+                <el-button 
+                  type="primary" 
+                  size="small"
+                  @click="submitAnswer(question.id)"
+                  :loading="submitting === question.id"
+                >
+                  提交答案
+                </el-button>
+              </div>
+              
+              <!-- 答案解析 -->
+              <div v-if="question.completed" class="answer-explanation">
+                <div class="correct-answer">
+                  <strong>正确答案：</strong>
+                  <el-tag 
+                    :type="question.selectedAnswer === question.correctAnswer ? 'success' : 'danger'"
+                    size="small"
+                  >
+                    {{ getOptionLabel(question.options, question.correctAnswer) }}
+                  </el-tag>
+                  <span v-if="question.selectedAnswer !== question.correctAnswer" class="user-answer">
+                    （您的答案：{{ getOptionLabel(question.options, question.selectedAnswer) }}）
+                  </span>
+                </div>
+                <div class="explanation">
+                  <p><strong>解析：</strong>{{ question.explanation }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 最终问题：逻辑结构类型 -->
+        <div class="final-question">
+          <div class="question-card structure-question">
+            <h3>站点之间的逻辑联系属于那种结构？</h3>
+            <div class="structure-options">
+              <el-radio-group 
+                v-model="structureAnswer"
+                @change="handleStructureAnswerChange"
+                :disabled="structureCompleted"
+              >
+                <el-radio 
+                  v-for="option in structureOptions"
+                  :key="option.value"
+                  :label="option.value"
+                  class="structure-radio"
+                >
+                  {{ option.label }}
+                </el-radio>
+              </el-radio-group>
+            </div>
+            
+            <div class="submit-section" v-if="!structureCompleted && structureAnswer">
+              <el-button 
+                type="primary"
+                @click="submitStructureAnswer"
+                :loading="structureSubmitting"
+              >
+                提交答案
+              </el-button>
+            </div>
+            
+            <!-- 结构分析结果 -->
+            <div v-if="structureCompleted" class="structure-analysis">
+              <div class="correct-structure">
+                <strong>正确答案：</strong>
+                <el-tag 
+                  :type="structureAnswer === correctStructureAnswer ? 'success' : 'danger'"
+                >
+                  {{ getStructureLabel(correctStructureAnswer) }}
+                </el-tag>
+                <span v-if="structureAnswer !== correctStructureAnswer" class="user-answer">
+                  （您的答案：{{ getStructureLabel(structureAnswer) }}）
+                </span>
+              </div>
+              
+              <div class="structure-explanation">
+                <h4>逻辑关系图：</h4>
+                <div class="logic-diagram">
+                  <div class="diagram-content">
+                    <div class="structure-type">
+                      <h5>图形结构 (Graph Structure)</h5>
+                      <div class="graph-representation">
+                        <div class="nodes">
+                          <div class="node">超强街</div>
+                          <div class="node">工农大路</div>
+                          <div class="node transfer-node">人民广场</div>
+                          <div class="node">东大街</div>
+                          <div class="node">卫星广场</div>
+                        </div>
+                        <div class="edges">
+                          <div class="edge horizontal">5号线</div>
+                          <div class="edge vertical">1号线</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="explanation-text">
+                      <p><strong>为什么是图形结构？</strong></p>
+                      <ul>
+                        <li>地铁网络中存在多条线路</li>
+                        <li>站点之间有复杂的连接关系</li>
+                        <li>存在换乘站（如人民广场）</li>
+                        <li>可以有多种路径到达同一目的地</li>
+                        <li>不是简单的线性关系，而是网状结构</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 总结区域 -->
+    <div v-if="allCompleted" class="summary-section">
+      <h3>学习总结</h3>
+      <div class="summary-content">
+        <div class="summary-card">
+          <h4>数据结构应用总结</h4>
+          <p>通过分析地铁站点的出行问题，我们了解了不同数据结构的特点：</p>
+          <ul>
+            <li><strong>线性结构：</strong>适用于单条地铁线路的站点管理</li>
+            <li><strong>图形结构：</strong>适用于复杂的地铁网络分析</li>
+            <li><strong>树形结构：</strong>适用于分层的换乘路径规划</li>
+          </ul>
+        </div>
+        
+        <div class="completion-stats">
+          <h4>完成情况</h4>
+          <el-progress 
+            :percentage="completionPercentage" 
+            :color="progressColor"
+            :stroke-width="10"
+          />
+          <p>恭喜完成阶段三的所有题目！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, reactive } from 'vue'
+import { ElMessage } from 'element-plus'
+import { changchunLine5Stations, logicStructureOptions } from '@/data/subwayStations'
+import { useUserStore } from '@/store/useUserStore'
+import { questionApi } from '@/api'
+
+console.log('Stage3.vue: 组件初始化')
+
+const userStore = useUserStore()
+const currentGroup = computed(() => userStore.userGroup)
+
+// 响应式数据
+const submitting = ref(null)
+const structureAnswer = ref('')
+const structureCompleted = ref(false)
+const structureSubmitting = ref(false)
+
+// 问题数据
+const questions = reactive([
+  {
+    id: 1,
+    title: '问题1：目的地查询',
+    text: '在"超强街"进站，乘坐5号线往"东大街"方向，会经过哪些站点？',
+    options: [
+      { value: 'A', label: '越达路→安新路→硅谷广场→工农大路→人民广场→大经路→东大街' },
+      { value: 'B', label: '超强街→工农大路→人民广场→东大街' },
+      { value: 'C', label: '越达路→硅谷广场→人民广场→东大街' },
+      { value: 'D', label: '安新路→工农大路→大经路→东大街' }
+    ],
+    selectedAnswer: '',
+    correctAnswer: 'A',
+    completed: false,
+    explanation: '从超强街到东大街，需要按照5号线的站点顺序依次经过：越达路→安新路→硅谷广场→工农大路→人民广场→大经路→东大街。这体现了线性数据结构的顺序访问特性。'
+  },
+  {
+    id: 2,
+    title: '问题2：相邻站点查询',
+    text: '在"超强街"进站，乘坐5号线可能去往的下一站是？',
+    options: [
+      { value: 'A', label: '西南枢纽 或 越达路' },
+      { value: 'B', label: '只能是越达路' },
+      { value: 'C', label: '只能是西南枢纽' },
+      { value: 'D', label: '人民广场 或 工农大路' }
+    ],
+    selectedAnswer: '',
+    correctAnswer: 'A',
+    completed: false,
+    explanation: '超强街站位于西南枢纽和越达路之间，可以向两个方向行驶：向西到西南枢纽，向东到越达路。这体现了图结构中节点的多方向连接特性。'
+  },
+  {
+    id: 3,
+    title: '问题3：可达性分析',
+    text: '在"超强街"进站，乘坐5号线能否到达"卫星广场"站？',
+    options: [
+      { value: 'A', label: '可以直达' },
+      { value: 'B', label: '需要在人民广场换乘1号线' },
+      { value: 'C', label: '无法到达' },
+      { value: 'D', label: '需要换乘两次' }
+    ],
+    selectedAnswer: '',
+    correctAnswer: 'B',
+    completed: false,
+    explanation: '卫星广场站在1号线上，从5号线的超强街站出发，需要先到达人民广场站（5号线和1号线的换乘站），然后换乘1号线到达卫星广场。这体现了图结构中的路径搜索和换乘算法。'
+  }
+])
+
+// 结构类型选择
+const structureOptions = logicStructureOptions
+const correctStructureAnswer = 'graph'
+
+// 计算属性
+const completedQuestions = computed(() => {
+  return questions.filter(q => q.completed).length
+})
+
+const totalQuestions = computed(() => questions.length)
+
+const questionsCompleted = computed(() => {
+  return completedQuestions.value === totalQuestions.value
+})
+
+const allCompleted = computed(() => {
+  return questionsCompleted.value && structureCompleted.value
+})
+
+const completionPercentage = computed(() => {
+  const total = totalQuestions.value + 1 // +1 for structure question
+  const completed = completedQuestions.value + (structureCompleted.value ? 1 : 0)
+  return Math.round((completed / total) * 100)
+})
+
+const progressColor = computed(() => {
+  const percentage = completionPercentage.value
+  if (percentage === 100) return '#67c23a'
+  if (percentage >= 50) return '#e6a23c'
+  return '#f56c6c'
+})
+
+// 方法
+const getOptionLabel = (options, value) => {
+  const option = options.find(opt => opt.value === value)
+  return option ? option.label : value
+}
+
+const getStructureLabel = (value) => {
+  const option = structureOptions.find(opt => opt.value === value)
+  return option ? option.label : value
+}
+
+const handleAnswerChange = (questionId) => {
+  console.log('答案变化:', questionId)
+}
+
+const submitAnswer = async (questionId) => {
+  const question = questions.find(q => q.id === questionId)
+  if (!question || !question.selectedAnswer) return
+
+  submitting.value = questionId
+  
+  try {
+    // 计算得分
+    const isCorrect = question.selectedAnswer === question.correctAnswer
+    const score = isCorrect ? 100 : 50
+    
+    // 准备题目数据
+    const questionData = {
+      id: `stage3_question_${questionId}`,
+      title: `阶段三路线分析 - ${question.title}`,
+      description: question.title,
+      group: 'all',
+      stage: 3,
+      needTeacherCheck: true,
+      baseScore: 10,
+      questionType: 'route_analysis',
+      answer: JSON.stringify({
+        questionId: questionId,
+        selectedAnswer: question.selectedAnswer,
+        correctAnswer: question.correctAnswer,
+        isCorrect: isCorrect,
+        score: score
+      })
+    }
+
+    // 使用API模块提交到后台
+    const response = await questionApi.createQuestion(questionData)
+    
+    console.log('提交的题目:', questionId, question.selectedAnswer)
+    console.log('提交响应:', response)
+    
+    if (response) {
+      question.completed = true
+      
+      ElMessage.success(`提交成功！等待老师审核！得分：${score}分`)
+      
+      // 如果所有题目完成
+      if (questionsCompleted.value) {
+        ElMessage.info('所有分析题目已完成，请继续回答结构类型问题')
+      }
+    } else {
+      throw new Error('提交失败')
+    }
+    
+  } catch (error) {
+    console.error('Submit error:', error)
+    
+    if (error.response) {
+      const errorMessage = error.response.data?.message || '服务器错误'
+      ElMessage.error(`提交失败：${errorMessage}`)
+    } else if (error.request) {
+      ElMessage.error('网络错误，请检查网络连接')
+    } else {
+      ElMessage.error('提交失败，请重试')
+    }
+  } finally {
+    submitting.value = null
+  }
+}
+
+const handleStructureAnswerChange = () => {
+  console.log('结构答案变化:', structureAnswer.value)
+}
+
+const submitStructureAnswer = async () => {
+  if (!structureAnswer.value) return
+
+  structureSubmitting.value = true
+  
+  try {
+    const isCorrect = structureAnswer.value === correctStructureAnswer
+    const score = isCorrect ? 100 : 60
+    
+    // 准备结构类型题目数据
+    const questionData = {
+      id: 'stage3_structure_analysis',
+      title: '阶段三：数据结构类型分析',
+      description: '分析地铁路线管理应该采用什么样的数据结构',
+      group: 'all',
+      stage: 3,
+      needTeacherCheck: true,
+      baseScore: 15,
+      questionType: 'structure_analysis',
+      answer: JSON.stringify({
+        selectedAnswer: structureAnswer.value,
+        correctAnswer: correctStructureAnswer,
+        isCorrect: isCorrect,
+        score: score
+      })
+    }
+
+    // 使用API模块提交到后台
+    const response = await questionApi.createQuestion(questionData)
+    
+    console.log('提交的结构答案:', structureAnswer.value)
+    console.log('提交响应:', response)
+    
+    if (response) {
+      structureCompleted.value = true
+      
+      ElMessage.success(`提交成功！等待老师审核！得分：${score}分，所有题目已完成！`)
+    } else {
+      throw new Error('提交失败')
+    }
+    
+  } catch (error) {
+    console.error('Submit error:', error)
+    
+    if (error.response) {
+      const errorMessage = error.response.data?.message || '服务器错误'
+      ElMessage.error(`提交失败：${errorMessage}`)
+    } else if (error.request) {
+      ElMessage.error('网络错误，请检查网络连接')
+    } else {
+      ElMessage.error('提交失败，请重试')
+    }
+  } finally {
+    structureSubmitting.value = false
+  }
+}
+
+
+
+onMounted(() => {
+  console.log('Stage3.vue: 组件已挂载')
+  console.log('当前用户组:', currentGroup.value)
+})
+</script>
+
+<style scoped>
+.stage3-container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+
+
+.stage-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.stage-title {
+  font-size: 28px;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.stage-description {
+  font-size: 16px;
+  color: #7f8c8d;
+  line-height: 1.6;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+/* 左侧地图区域 */
+.map-section {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.map-section h3 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.metro-map {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.metro-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.metro-line {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.line-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.line-number {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.line-1 .line-number {
+  background: #e74c3c;
+}
+
+.line-2 .line-number {
+  background: #3498db;
+}
+
+.line-5 .line-number {
+  background: #9b59b6;
+}
+
+.line-name {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.line-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 32px;
+}
+
+.station {
+  padding: 4px 8px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #5a6c7d;
+}
+
+.station.highlighted {
+  background: #e7f4ff;
+  border-color: #409eff;
+  color: #409eff;
+  font-weight: 500;
+}
+
+.station.chaoqiang {
+  background: #fff2e6;
+  border-color: #e6a23c;
+  color: #e6a23c;
+  font-weight: bold;
+}
+
+.station.transfer {
+  background: #f0f9ff;
+  border-color: #67c23a;
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.transfer-points {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #ddd;
+}
+
+.transfer-point {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #67c23a;
+}
+
+.transfer-icon {
+  font-weight: bold;
+}
+
+/* 右侧分析区域 */
+.analysis-section {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.analysis-section h3 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.question-item {
+  border: 2px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 15px;
+  transition: all 0.3s ease;
+}
+
+.question-item.completed {
+  border-color: #67c23a;
+  background: #f0f9ff;
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.question-header h4 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.question-text {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.options {
+  margin-bottom: 15px;
+}
+
+.option-radio {
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.submit-section {
+  text-align: center;
+}
+
+.answer-explanation {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #67c23a;
+}
+
+.correct-answer {
+  margin-bottom: 10px;
+}
+
+.user-answer {
+  font-size: 12px;
+  color: #f56c6c;
+  margin-left: 8px;
+}
+
+.explanation p {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* 最终问题 */
+.final-question {
+  margin-top: 20px;
+}
+
+.structure-question {
+  border: 2px solid #409eff;
+  border-radius: 12px;
+  padding: 20px;
+  background: #f0f7ff;
+}
+
+.structure-question h3 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.structure-options {
+  margin-bottom: 20px;
+}
+
+.structure-radio {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.structure-analysis {
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+}
+
+.correct-structure {
+  margin-bottom: 15px;
+}
+
+.structure-explanation h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.logic-diagram {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e1e8ed;
+}
+
+.diagram-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.structure-type h5 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.graph-representation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.nodes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.node {
+  padding: 8px 12px;
+  background: #409eff;
+  color: white;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.transfer-node {
+  background: #67c23a;
+}
+
+.edges {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+
+.edge {
+  padding: 4px 8px;
+  background: #e6a23c;
+  color: white;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.explanation-text {
+  color: #5a6c7d;
+  line-height: 1.6;
+}
+
+.explanation-text ul {
+  margin-top: 10px;
+}
+
+/* 总结区域 */
+.summary-section {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.summary-section h3 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.summary-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.summary-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.summary-card h4 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.summary-card p {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.summary-card ul {
+  color: #5a6c7d;
+  line-height: 1.6;
+}
+
+.completion-stats {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.completion-stats h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.completion-stats p {
+  color: #67c23a;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* 响应式调整 */
+@media (max-width: 1024px) {
+  .main-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .summary-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .line-stations {
+    padding-left: 16px;
+  }
+  
+  .nodes {
+    flex-direction: column;
+  }
+  
+  .graph-representation {
+    align-items: stretch;
+  }
+}
+</style>
+

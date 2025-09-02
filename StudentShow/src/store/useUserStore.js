@@ -93,7 +93,7 @@ export const useUserStore = defineStore('user', () => {
       console.log('StudentShow useUserStore.js: 登录/注册成功，响应:', response)
       
       // 保存令牌到localStorage，用于持久化会话
-      localStorage.setItem('token', response.token)
+      localStorage.setItem('user', response.token)
       console.log('StudentShow useUserStore.js: 令牌已保存到本地存储')
       
       // 设置Socket认证令牌并连接，用于实时通信

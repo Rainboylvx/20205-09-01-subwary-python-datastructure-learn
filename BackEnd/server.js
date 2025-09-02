@@ -40,6 +40,8 @@ app.use('/api/questions', require('./routes/api/questions'));
 app.use('/api/scores', require('./routes/api/scores'));
 app.use('/api/stages', require('./routes/api/stages'));
 app.use('/api/buzzer', require('./routes/api/buzzer'));
+app.use('/api/stations', require('./routes/stations'));
+app.use('/api/dataStructure', require('./routes/api/dataStructure'));
 
 // Socket.io 配置
 require('./sockets/index')(io);

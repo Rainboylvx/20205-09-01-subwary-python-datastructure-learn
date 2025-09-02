@@ -15,10 +15,10 @@
         <!-- 小组选择 -->
         <el-form-item label="小组" prop="group">
           <el-select v-model="form.group" placeholder="请选择您的小组" style="width: 100%">
-            <el-option label="声音组" value="audio"></el-option>
-            <el-option label="视频组" value="video"></el-option>
-            <el-option label="图像组" value="image"></el-option>
-            <el-option label="文字组" value="text"></el-option>
+            <el-option label="组一" value="1"></el-option>
+            <el-option label="组二" value="2"></el-option>
+            <el-option label="组三" value="3"></el-option>
+            <el-option label="组四" value="4"></el-option>
           </el-select>
         </el-form-item>
         
@@ -116,10 +116,10 @@ const loading = computed(() => userStore.loading)
 const error = computed(() => userStore.error)
 
 const groupName = (str) => {
-  if (str === 'audio') return '声音组'
-  if (str === 'video') return '视频组'
-  if (str === 'image') return '图像组'
-  if (str === 'text') return '文字组'
+  if (str === 'audio' || str === '1' || str === 1) return '组一'
+  if (str === 'video' || str === '2' || str === 2) return '组二'
+  if (str === 'image' || str === '3' || str === 3) return '组三'
+  if (str === 'text' || str === '4' || str === 4) return '组四'
   return '未知组'
 }
 
@@ -185,12 +185,20 @@ const handleLogin = async () => {
         
         // 根据当前阶段导航到正确的页面
         const stage = stageStore.currentStage
-        if (stage === 1 || stage === 5) {
-          // 阶段一和阶段五所有组共享
+        const group = parseInt(form.group) || form.group
+        
+        if (stage === 0) {
+          // 准备阶段，所有组共享
+          router.push({ path: '/preparation' })
+        } else if (stage === 1) {
+          // 阶段一：每个小组有独立的题目
+          router.push({ path: `/group${group}/stage1` })
+        } else if (stage === 2 || stage === 3) {
+          // 阶段二、三：所有组共享
           router.push({ path: `/all/stage${stage}` })
-        } else if (form.group === 'audio') {
-          // 声音组的阶段页面
-          router.push({ path: `/audio/stage${stage}` })
+        } else {
+          // 其他阶段，导航到小组特定页面
+          router.push({ path: `/group${group}/stage${stage}` })
         }
       }
       // 如果登录失败，错误信息通过userStore.error显示

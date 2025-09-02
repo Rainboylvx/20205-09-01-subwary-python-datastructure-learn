@@ -25,9 +25,14 @@ api.interceptors.request.use(
     // 从localStorage获取JWT令牌
     const token = localStorage.getItem('token')
     // 如果令牌存在，将其添加到请求头
+    console.log('api.js token:',token)
     if (token) {
+      if(token.includes("admin")){
+        config.headers['x-teacher-client'] = 'true'
+      }
       config.headers['x-auth-token'] = token
     }
+    console.log('api.js: 请求头:', config.headers)
     return config
   },
   error => {
@@ -83,6 +88,14 @@ export const userApi = {
    * @returns {Promise} - 包含所有用户信息的响应
    */
   getAllUsers() {
+    return api.get('/users')
+  },
+
+  /**
+   * 获取用户列表（管理员使用）
+   * @returns {Promise} - 包含用户列表的响应
+   */
+  getUsers() {
     return api.get('/users')
   }
 }
@@ -140,6 +153,16 @@ export const questionApi = {
    */
   createQuestion(questionData) {
     return api.post('/questions', questionData)
+  },
+
+  /**
+   * 更新题目分数
+   * @param {string} questionId - 题目ID
+   * @param {Object} scoreData - 分数数据
+   * @returns {Promise} - 包含更新结果的响应
+   */
+  updateQuestionScore(questionId, scoreData) {
+    return api.put(`/questions/${questionId}/score`, scoreData)
   }
 }
 
@@ -171,6 +194,39 @@ export const buzzerApi = {
    */
   init(buzzerConfig) {
     return api.post('/buzzer/init', buzzerConfig)
+  }
+}
+
+
+/**
+ * 地铁站点相关API
+ */
+export const stationApi = {
+  /**
+   * 获取用户的地铁站点进度
+   * @param {Object} params - 查询参数（阶段等）
+   * @returns {Promise} - 包含站点进度的响应
+   */
+  getProgress(params) {
+    return api.get('/stations/progress', { params })
+  },
+  
+  /**
+   * 点亮地铁站点
+   * @param {Object} stationData - 站点数据
+   * @returns {Promise} - 包含点亮结果的响应
+   */
+  lightStation(stationData) {
+    return api.post('/stations/light', stationData)
+  },
+  
+  /**
+   * 获取站点统计信息
+   * @param {Object} params - 查询参数
+   * @returns {Promise} - 包含统计信息的响应
+   */
+  getStats(params) {
+    return api.get('/stations/stats', { params })
   }
 }
 

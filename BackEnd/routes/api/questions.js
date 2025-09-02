@@ -33,4 +33,9 @@ router.put('/:id/judge', auth, questionController.judgeQuestion);
 // @access  Private (仅教师)
 router.get('/:id/answer', auth, questionController.getQuestionAnswer);
 
+// @route   PUT /api/questions/:id/score
+// @desc    更新问题分数（教师端使用）
+// @access  Private (仅教师)
+router.put('/:id/score', auth, questionController.updateQuestionScore);
+
 module.exports = router; 

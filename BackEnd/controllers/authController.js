@@ -6,6 +6,7 @@ const config = require('../config/default');
 // @desc    注册/登录用户
 // @route   POST /api/auth/login
 // @access  Public
+// 需要的数据{name,group,avatar}
 exports.login = async (req, res) => {
   try {
     const { name, group, avatar } = req.body;
@@ -15,10 +16,10 @@ exports.login = async (req, res) => {
       return res.status(400).json({ msg: '请提供所有必填字段' });
     }
 
-    // 校验组名
-    if (!['audio', 'video', 'image', 'text'].includes(group)) {
-      return res.status(400).json({ msg: '无效的组名' });
-    }
+    // 不需要校验组名
+    // if (!['audio', 'video', 'image', 'text'].includes(group)) {
+    //   return res.status(400).json({ msg: '无效的组名' });
+    // }
 
     // 查找或创建用户
     let user = await User.findOne({ name, group });
@@ -79,6 +80,8 @@ exports.login = async (req, res) => {
         });
       }
     );
+    // 发送所有的数据,不需要jwt
+    // res.json(user)
   } catch (err) {
     console.error(err.message);
     res.status(500).send('服务器错误');

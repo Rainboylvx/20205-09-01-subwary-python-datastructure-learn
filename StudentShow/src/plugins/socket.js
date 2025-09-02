@@ -42,7 +42,12 @@ export const connectSocket = () => {
 
   // 设置认证信息并连接
   console.log('socket.js: 设置认证信息并开始连接')
-  socket.value.auth = { token: token.value }
+  if(token.value.includes("admin")){
+    socket.value.auth = { isTeacher :'true'}
+  }else{
+    socket.value.auth = { token: token.value }
+  }
+  // socket.value.auth = { token: token.value ,isTeacher :'true'}
   socket.value.connect()
   console.log('socket.js: 连接请求已发送')
   return true

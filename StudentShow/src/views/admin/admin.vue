@@ -1,0 +1,1454 @@
+<template>
+  <div class="admin-container">
+    <!-- 顶部控制栏 -->
+    <div class="admin-header">
+      <div class="header-left">
+        <h1 class="admin-title">
+          <i class="el-icon-operation"></i>
+          地铁站设计 - 教师管理面板
+        </h1>
+        <div class="connection-status">
+          <el-tag :type="isConnected ? 'success' : 'danger'" size="small">
+            {{ isConnected ? '已连接' : '未连接' }}
+          </el-tag>
+          <span class="online-count">在线人数: {{ onlineUserCount }}</span>
+        </div>
+      </div>
+      
+      <!-- 阶段控制按钮组 -->
+      <div class="stage-controls">
+        <h3>阶段控制</h3>
+        <div class="stage-buttons">
+          <el-button
+            v-for="stage in stages"
+            :key="stage.value"
+            :type="currentStage === stage.value ? 'primary' : 'default'"
+            :loading="settingStage === stage.value"
+            @click="setStage(stage.value)"
+            size="large"
+            class="stage-btn"
+          >
+            {{ stage.label }}
+          </el-button>
+        </div>
+        <div class="current-stage-info">
+          <el-tag type="info" size="medium">
+            当前阶段: {{ getCurrentStageLabel() }}
+          </el-tag>
+        </div>
+      </div>
+    </div>
+
+    <!-- 地铁动画展示区域 -->
+    <div class="subway-animation-section">
+      <div class="animation-header">
+        <h3>地铁网络动画展示</h3>
+        <div class="animation-stage-indicator">
+          <el-tag :type="getAnimationTagType()" size="medium">
+            {{ getAnimationDescription() }}
+          </el-tag>
+        </div>
+      </div>
+      
+      <!-- Swiper轮播组件 -->
+      <div class="subway-swiper-container">
+        <swiper
+          ref="subwaySwiper"
+          :modules="swiperModules"
+          :slides-per-view="1"
+          :space-between="20"
+          :loop="false"
+          :allow-touch-move="false"
+          :navigation="true"
+          :pagination="{ clickable: true }"
+          @swiper="onSwiperInit"
+          @slide-change="onSlideChange"
+          class="subway-swiper"
+        >
+          <!-- 阶段一：散点图 -->
+          <swiper-slide class="subway-slide">
+            <div class="slide-header">
+              <h4>阶段一：站点建立 - 散点图</h4>
+              <p>4个独立的地铁站点，展示数据类型概念</p>
+            </div>
+            <div ref="cytoscapeStage1" class="cytoscape-container stage1-container"></div>
+          </swiper-slide>
+
+          <!-- 阶段二：列表图 -->
+          <swiper-slide class="subway-slide">
+            <div class="slide-header">
+              <h4>阶段二：站点管理 - 线性列表</h4>
+              <p>4个站点连成一条线路，展示数据管理概念</p>
+            </div>
+            <div ref="cytoscapeStage2" class="cytoscape-container stage2-container"></div>
+          </swiper-slide>
+
+          <!-- 阶段三：网络图 -->
+          <swiper-slide class="subway-slide">
+            <div class="slide-header">
+              <h4>阶段三：路线管理 - 网络图</h4>
+              <p>站点间的复杂连接关系，展示图数据结构</p>
+            </div>
+            <div ref="cytoscapeStage3" class="cytoscape-container stage3-container"></div>
+          </swiper-slide>
+        </swiper>
+      </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="admin-content">
+      <!-- 左侧：分组用户显示 -->
+      <div class="left-panel">
+        <div class="panel-header">
+          <h3>学生分组状态</h3>
+          <el-button @click="refreshUsers" :loading="refreshingUsers" size="small">
+            <i class="el-icon-refresh"></i>
+            刷新
+          </el-button>
+        </div>
+        
+        <!-- 分组面板 -->
+        <div class="groups-grid">
+          <div
+            v-for="group in groups"
+            :key="group.id"
+            class="group-panel"
+            :class="{ 'active-group': selectedGroup === group.id }"
+            @click="selectGroup(group.id)"
+          >
+            <div class="group-header">
+              <h4>{{ group.name }}</h4>
+              <el-tag :type="getGroupTagType(group)" size="small">
+                {{ group.users.length }}人
+              </el-tag>
+            </div>
+            
+            <div class="group-users">
+              <div
+                v-for="user in group.users"
+                :key="user.id"
+                class="user-item"
+                :class="{ 'online': user.isOnline, 'offline': !user.isOnline }"
+                @click.stop="showUserDetail(user)"
+              >
+                <div class="user-avatar">
+                  <el-avatar :size="32" :src="user.avatar">
+                    {{ user.name?.charAt(0) }}
+                  </el-avatar>
+                  <div class="user-status" :class="{ 'online': user.isOnline }"></div>
+                </div>
+                <div class="user-info">
+                  <div class="user-name">{{ user.name }}</div>
+                  <div class="user-score">{{ user.score || 0 }}分</div>
+                </div>
+                <div class="user-progress">
+                  <el-tag 
+                    :type="getUserProgressType(user)" 
+                    size="mini"
+                  >
+                    {{ getUserProgressText(user) }}
+                  </el-tag>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：答案管理 -->
+      <div class="right-panel">
+        <div class="panel-header">
+          <h3>答案管理</h3>
+          <div class="answer-filters">
+            <el-select
+              v-model="selectedAnswerGroup"
+              placeholder="选择组别"
+              size="small"
+              style="width: 120px"
+              @change="filterAnswers"
+            >
+              <el-option label="全部" value="all"></el-option>
+              <el-option
+                v-for="group in groups"
+                :key="group.id"
+                :label="group.name"
+                :value="group.id"
+              ></el-option>
+            </el-select>
+            
+            <el-select
+              v-model="selectedAnswerStage"
+              placeholder="选择阶段"
+              size="small"
+              style="width: 120px"
+              @change="filterAnswers"
+            >
+              <el-option label="全部" value="all"></el-option>
+              <el-option
+                v-for="stage in stages"
+                :key="stage.value"
+                :label="stage.label"
+                :value="stage.value"
+              ></el-option>
+            </el-select>
+            
+            <el-button @click="refreshAnswers" :loading="refreshingAnswers" size="small">
+              <i class="el-icon-refresh"></i>
+              刷新
+            </el-button>
+          </div>
+        </div>
+
+        <!-- 答案列表 -->
+        <div class="answers-list">
+          <div
+            v-for="answer in filteredAnswers"
+            :key="answer.id"
+            class="answer-item"
+            :class="{ 'pending': !answer.isReviewed, 'reviewed': answer.isReviewed }"
+            @click="showAnswerDetail(answer)"
+          >
+            <div class="answer-header">
+              <div class="answer-title">
+                <i class="el-icon-document"></i>
+                {{ answer.title }}
+              </div>
+              <div class="answer-status">
+                <el-tag
+                  :type="answer.isReviewed ? 'success' : 'warning'"
+                  size="mini"
+                >
+                  {{ answer.isReviewed ? '已审核' : '等待审核' }}
+                </el-tag>
+              </div>
+            </div>
+            
+            <div class="answer-meta">
+              <span class="answer-user">
+                <i class="el-icon-user"></i>
+                {{ answer.userName }} ({{ getGroupName(answer.group) }})
+              </span>
+              <span class="answer-time">
+                <i class="el-icon-time"></i>
+                {{ formatTime(answer.createdAt) }}
+              </span>
+              <span v-if="answer.isReviewed" class="answer-score">
+                <i class="el-icon-star-on"></i>
+                {{ answer.score }}分
+              </span>
+            </div>
+          </div>
+          
+          <!-- 空状态 -->
+          <div v-if="filteredAnswers.length === 0" class="empty-state">
+            <el-empty description="暂无答案数据"></el-empty>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 答案详情Modal -->
+    <el-dialog
+      v-model="showAnswerModal"
+      title="答案详情审核"
+      width="60%"
+      :close-on-click-modal="false"
+    >
+      <div v-if="selectedAnswer" class="answer-detail">
+        <!-- 答案基本信息 -->
+        <div class="answer-info">
+          <div class="info-row">
+            <span class="info-label">学生:</span>
+            <span class="info-value">{{ selectedAnswer.userName }} ({{ getGroupName(selectedAnswer.group) }})</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">题目:</span>
+            <span class="info-value">{{ selectedAnswer.title }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">提交时间:</span>
+            <span class="info-value">{{ formatTime(selectedAnswer.createdAt) }}</span>
+          </div>
+        </div>
+
+        <!-- 学生答案内容 -->
+        <div class="answer-content">
+          <h4>学生答案:</h4>
+          <div class="answer-data">
+            <pre>{{ formatAnswerData(selectedAnswer.answer) }}</pre>
+          </div>
+        </div>
+
+        <!-- 评分区域 -->
+        <div class="answer-scoring">
+          <div class="score-input">
+            <span class="score-label">调整分数:</span>
+            <el-input-number
+              v-model="reviewScore"
+              :min="0"
+              :max="100"
+              :precision="0"
+              size="small"
+            />
+            <span class="score-unit">分</span>
+          </div>
+          
+          <div class="review-comment">
+            <span class="comment-label">评语:</span>
+            <el-input
+              v-model="reviewComment"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入评语..."
+              maxlength="200"
+              show-word-limit
+            />
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showAnswerModal = false">关闭</el-button>
+          <el-button type="warning" @click="requestRevision">需要修改</el-button>
+          <el-button
+            type="primary"
+            @click="confirmReview"
+            :loading="reviewingAnswer"
+          >
+            确认审核
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 用户详情Modal -->
+    <el-dialog
+      v-model="showUserModal"
+      title="用户详情"
+      width="40%"
+    >
+      <div v-if="selectedUser" class="user-detail">
+        <div class="user-basic-info">
+          <el-avatar :size="60" :src="selectedUser.avatar">
+            {{ selectedUser.name?.charAt(0) }}
+          </el-avatar>
+          <div class="user-text-info">
+            <h3>{{ selectedUser.name }}</h3>
+            <p>{{ getGroupName(selectedUser.group) }}</p>
+            <p>总分: {{ selectedUser.score || 0 }}分</p>
+            <el-tag :type="selectedUser.isOnline ? 'success' : 'info'" size="small">
+              {{ selectedUser.isOnline ? '在线' : '离线' }}
+            </el-tag>
+          </div>
+        </div>
+        
+        <div class="user-answers">
+          <h4>提交记录</h4>
+          <div v-if="selectedUser.answers && selectedUser.answers.length > 0">
+            <div
+              v-for="answer in selectedUser.answers"
+              :key="answer.id"
+              class="user-answer-item"
+            >
+              <span>{{ answer.title }}</span>
+              <el-tag
+                :type="answer.isReviewed ? 'success' : 'warning'"
+                size="mini"
+              >
+                {{ answer.isReviewed ? `${answer.score}分` : '待审核' }}
+              </el-tag>
+            </div>
+          </div>
+          <div v-else class="no-answers">
+            <el-empty description="暂无提交记录" :image-size="80"></el-empty>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showUserModal = false">关闭</el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
+import { socket, connectSocket, setAuthToken, isConnected } from '@/plugins/socket'
+import { userApi, questionApi } from '@/api'
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { Navigation, Pagination } from 'swiper/modules'
+import cytoscape from 'cytoscape'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import 'swiper/css/pagination'
+
+console.log('Admin.vue: 组件初始化')
+
+// ==================== 响应式数据 ====================
+// Swiper模块
+const swiperModules = [Navigation, Pagination]
+const currentStage = ref(0)
+const settingStage = ref(null)
+const refreshingUsers = ref(false)
+const refreshingAnswers = ref(false)
+const onlineUserCount = ref(0)
+
+// 分组数据
+const groups = ref([
+  { id: 'group1', name: '组一', users: [] },
+  { id: 'group2', name: '组二', users: [] },
+  { id: 'group3', name: '组三', users: [] },
+  { id: 'group4', name: '组四', users: [] }
+])
+
+// 阶段定义
+const stages = [
+  { value: 0, label: '准备阶段' },
+  { value: 1, label: '阶段一' },
+  { value: 2, label: '阶段二' },
+  { value: 3, label: '阶段三' }
+]
+
+// 答案管理
+const answers = ref([])
+const selectedGroup = ref('')
+const selectedAnswerGroup = ref('all')
+const selectedAnswerStage = ref('all')
+
+// Modal相关
+const showAnswerModal = ref(false)
+const showUserModal = ref(false)
+const selectedAnswer = ref(null)
+const selectedUser = ref(null)
+const reviewScore = ref(0)
+const reviewComment = ref('')
+const reviewingAnswer = ref(false)
+
+// Swiper和Cytoscape相关
+const subwaySwiper = ref(null)
+const swiperInstance = ref(null)
+const cytoscapeStage1 = ref(null)
+const cytoscapeStage2 = ref(null)
+const cytoscapeStage3 = ref(null)
+const cytoscapeInstances = ref({
+  stage1: null,
+  stage2: null,
+  stage3: null
+})
+
+// ==================== 计算属性 ====================
+const filteredAnswers = computed(() => {
+  return answers.value.filter(answer => {
+    const groupMatch = selectedAnswerGroup.value === 'all' || answer.group === selectedAnswerGroup.value
+    const stageMatch = selectedAnswerStage.value === 'all' || answer.stage === selectedAnswerStage.value
+    return groupMatch && stageMatch
+  })
+})
+
+// ==================== 方法 ====================
+const getCurrentStageLabel = () => {
+  const stage = stages.find(s => s.value === currentStage.value)
+  return stage ? stage.label : '未知阶段'
+}
+
+const getGroupName = (groupId) => {
+  const group = groups.value.find(g => g.id === groupId)
+  return group ? group.name : groupId
+}
+
+const getGroupTagType = (group) => {
+  const onlineCount = group.users.filter(u => u.isOnline).length
+  if (onlineCount === 0) return 'info'
+  if (onlineCount === group.users.length) return 'success'
+  return 'warning'
+}
+
+const getUserProgressType = (user) => {
+  if (user.currentStage === currentStage.value) return 'success'
+  if (user.currentStage < currentStage.value) return 'danger'
+  return 'info'
+}
+
+const getUserProgressText = (user) => {
+  const stage = stages.find(s => s.value === user.currentStage)
+  return stage ? stage.label : '未知'
+}
+
+const formatTime = (timestamp) => {
+  return new Date(timestamp).toLocaleString('zh-CN')
+}
+
+const formatAnswerData = (answerData) => {
+  try {
+    if (typeof answerData === 'string') {
+      return JSON.stringify(JSON.parse(answerData), null, 2)
+    }
+    return JSON.stringify(answerData, null, 2)
+  } catch (e) {
+    return answerData
+  }
+}
+
+const getAnimationTagType = () => {
+  switch (currentStage.value) {
+    case 1: return 'primary'
+    case 2: return 'success'
+    case 3: return 'warning'
+    default: return 'info'
+  }
+}
+
+const getAnimationDescription = () => {
+  switch (currentStage.value) {
+    case 1: return '散点图 - 独立站点'
+    case 2: return '列表图 - 线性连接'
+    case 3: return '网络图 - 复杂关系'
+    default: return '等待阶段选择'
+  }
+}
+
+// ==================== Swiper和Cytoscape管理 ====================
+const onSwiperInit = (swiper) => {
+  swiperInstance.value = swiper
+  console.log('Swiper initialized:', swiper)
+}
+
+const onSlideChange = (swiper) => {
+  const activeIndex = swiper.activeIndex
+  console.log('Slide changed to:', activeIndex)
+  // 可以在这里添加其他逻辑
+}
+
+const syncSwiperWithStage = () => {
+  if (swiperInstance.value && currentStage.value >= 1 && currentStage.value <= 3) {
+    const targetSlide = currentStage.value - 1 // 阶段1对应slide 0
+    swiperInstance.value.slideTo(targetSlide)
+  }
+}
+
+const initCytoscapeGraphs = async () => {
+  await nextTick()
+  
+  // 站点数据
+  const stations = [
+    { id: 'southwest', name: '西南枢纽', group: 'group1', color: '#FF6B6B' },
+    { id: 'chaoqiang', name: '超强街', group: 'group2', color: '#4ECDC4' },
+    { id: 'silicon', name: '硅谷大街', group: 'group3', color: '#45B7D1' },
+    { id: 'people', name: '人民广场', group: 'group4', color: '#96CEB4' }
+  ]
+
+  // 阶段一：散点图
+  if (cytoscapeStage1.value) {
+    cytoscapeInstances.value.stage1 = cytoscape({
+      container: cytoscapeStage1.value,
+      elements: stations.map(station => ({
+        data: { id: station.id, label: station.name, color: station.color }
+      })),
+      style: [
+        {
+          selector: 'node',
+          style: {
+            'background-color': 'data(color)',
+            'label': 'data(label)',
+            'width': 60,
+            'height': 60,
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'color': '#fff',
+            'font-size': '12px',
+            'font-weight': 'bold'
+          }
+        }
+      ],
+      layout: {
+        name: 'grid',
+        rows: 2,
+        cols: 2,
+        padding: 50
+      }
+    })
+  }
+
+  // 阶段二：列表图
+  if (cytoscapeStage2.value) {
+    const listElements = [
+      ...stations.map(station => ({
+        data: { id: station.id, label: station.name, color: station.color }
+      })),
+      { data: { id: 'edge1', source: 'southwest', target: 'chaoqiang' } },
+      { data: { id: 'edge2', source: 'chaoqiang', target: 'silicon' } },
+      { data: { id: 'edge3', source: 'silicon', target: 'people' } }
+    ]
+
+    cytoscapeInstances.value.stage2 = cytoscape({
+      container: cytoscapeStage2.value,
+      elements: listElements,
+      style: [
+        {
+          selector: 'node',
+          style: {
+            'background-color': 'data(color)',
+            'label': 'data(label)',
+            'width': 50,
+            'height': 50,
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'color': '#fff',
+            'font-size': '10px',
+            'font-weight': 'bold'
+          }
+        },
+        {
+          selector: 'edge',
+          style: {
+            'width': 4,
+            'line-color': '#1E88E5',
+            'target-arrow-color': '#1E88E5',
+            'target-arrow-shape': 'triangle',
+            'curve-style': 'bezier'
+          }
+        }
+      ],
+      layout: {
+        name: 'breadthfirst',
+        directed: true,
+        padding: 50,
+        spacingFactor: 1.5
+      }
+    })
+  }
+
+  // 阶段三：网络图
+  if (cytoscapeStage3.value) {
+    const networkElements = [
+      ...stations.map(station => ({
+        data: { id: station.id, label: station.name, color: station.color }
+      })),
+      { data: { id: 'edge1', source: 'southwest', target: 'chaoqiang' } },
+      { data: { id: 'edge2', source: 'chaoqiang', target: 'silicon' } },
+      { data: { id: 'edge3', source: 'silicon', target: 'people' } },
+      { data: { id: 'edge4', source: 'southwest', target: 'silicon' } },
+      { data: { id: 'edge5', source: 'chaoqiang', target: 'people' } },
+      { data: { id: 'edge6', source: 'southwest', target: 'people' } }
+    ]
+
+    cytoscapeInstances.value.stage3 = cytoscape({
+      container: cytoscapeStage3.value,
+      elements: networkElements,
+      style: [
+        {
+          selector: 'node',
+          style: {
+            'background-color': 'data(color)',
+            'label': 'data(label)',
+            'width': 50,
+            'height': 50,
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'color': '#fff',
+            'font-size': '10px',
+            'font-weight': 'bold'
+          }
+        },
+        {
+          selector: 'edge',
+          style: {
+            'width': 3,
+            'line-color': '#1E88E5',
+            'target-arrow-color': '#1E88E5',
+            'target-arrow-shape': 'triangle',
+            'curve-style': 'bezier',
+            'opacity': 0.7
+          }
+        }
+      ],
+      layout: {
+        name: 'circle',
+        padding: 50
+      }
+    })
+  }
+}
+
+// ==================== 阶段控制 ====================
+const setStage = async (stage) => {
+  try {
+    settingStage.value = stage
+    
+    if (!socket.value) {
+      ElMessage.error('Socket连接未建立')
+      return
+    }
+
+    // 发送阶段设置事件
+    socket.value.emit('stage:set', { stage })
+    
+    // 同步Swiper到对应阶段
+    syncSwiperWithStage()
+    
+    ElMessage.success(`正在切换到${getCurrentStageLabel()}...`)
+    
+  } catch (error) {
+    console.error('设置阶段失败:', error)
+    ElMessage.error('设置阶段失败')
+  } finally {
+    settingStage.value = null
+  }
+}
+
+// ==================== 数据获取 ====================
+const fetchUsers = async () => {
+  try {
+    refreshingUsers.value = true
+    const usersData = await userApi.getUsers()
+    
+    // 重置分组数据
+    groups.value.forEach(group => {
+      group.users = []
+    })
+    
+    let onlineCount = 0
+    
+    // 按组分配用户
+    usersData.forEach(user => {
+      const group = groups.value.find(g => g.id === user.group)
+      if (group) {
+        group.users.push(user)
+      }
+      if (user.isOnline) {
+        onlineCount++
+      }
+    })
+    
+    onlineUserCount.value = onlineCount
+    
+  } catch (error) {
+    console.error('获取用户数据失败:', error)
+    ElMessage.error('获取用户数据失败')
+  } finally {
+    refreshingUsers.value = false
+  }
+}
+
+const fetchAnswers = async () => {
+  try {
+    refreshingAnswers.value = true
+    const answersData = await questionApi.getQuestions()
+    answers.value = answersData
+    
+  } catch (error) {
+    console.error('获取答案数据失败:', error)
+    ElMessage.error('获取答案数据失败')
+  } finally {
+    refreshingAnswers.value = false
+  }
+}
+
+const refreshUsers = () => {
+  fetchUsers()
+}
+
+const refreshAnswers = () => {
+  fetchAnswers()
+}
+
+const filterAnswers = () => {
+  // 过滤逻辑已在计算属性中实现
+}
+
+// ==================== 用户交互 ====================
+const selectGroup = (groupId) => {
+  selectedGroup.value = selectedGroup.value === groupId ? '' : groupId
+}
+
+const showUserDetail = (user) => {
+  selectedUser.value = user
+  showUserModal.value = true
+}
+
+const showAnswerDetail = (answer) => {
+  selectedAnswer.value = answer
+  reviewScore.value = answer.score || 0
+  reviewComment.value = answer.comment || ''
+  showAnswerModal.value = true
+}
+
+const confirmReview = async () => {
+  try {
+    reviewingAnswer.value = true
+    
+    await questionApi.updateQuestionScore(selectedAnswer.value.id, {
+      score: reviewScore.value,
+      comment: reviewComment.value,
+      isReviewed: true
+    })
+    
+    // 更新本地数据
+    const answerIndex = answers.value.findIndex(a => a.id === selectedAnswer.value.id)
+    if (answerIndex !== -1) {
+      answers.value[answerIndex].score = reviewScore.value
+      answers.value[answerIndex].comment = reviewComment.value
+      answers.value[answerIndex].isReviewed = true
+    }
+    
+    showAnswerModal.value = false
+    ElMessage.success('审核完成')
+    
+    // 刷新用户数据以更新分数
+    fetchUsers()
+    
+  } catch (error) {
+    console.error('审核失败:', error)
+    ElMessage.error('审核失败')
+  } finally {
+    reviewingAnswer.value = false
+  }
+}
+
+const requestRevision = async () => {
+  try {
+    await ElMessageBox.confirm(
+      '确定要求学生修改这个答案吗？',
+      '确认操作',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    // 这里可以发送通知给学生要求修改
+    showAnswerModal.value = false
+    ElMessage.success('已通知学生修改')
+    
+  } catch (error) {
+    // 用户取消操作
+  }
+}
+
+// ==================== Socket事件处理 ====================
+const initSocketListeners = () => {
+  if (!socket.value) return
+
+  // 阶段变更成功
+  socket.value.on('stage:changed', (data) => {
+    currentStage.value = data.stage
+    ElNotification({
+      title: '阶段更新',
+      message: `所有学生已进入${getCurrentStageLabel()}`,
+      type: 'success'
+    })
+    // 同步Swiper到新阶段
+    syncSwiperWithStage()
+    fetchUsers() // 刷新用户状态
+  })
+
+  // 阶段设置错误
+  socket.value.on('stage:error', (error) => {
+    ElMessage.error(`阶段设置失败: ${error.message}`)
+  })
+
+  // 用户上线/离线
+  socket.value.on('user:online', () => {
+    fetchUsers()
+  })
+
+  socket.value.on('user:offline', () => {
+    fetchUsers()
+  })
+
+  // 题目数据更新
+  socket.value.on('question:update', () => {
+    fetchAnswers()
+    fetchUsers()
+  })
+}
+
+const removeSocketListeners = () => {
+  if (!socket.value) return
+  
+  socket.value.off('stage:changed')
+  socket.value.off('stage:error')
+  socket.value.off('user:online')
+  socket.value.off('user:offline')
+  socket.value.off('question:update')
+}
+
+// ==================== 生命周期 ====================
+onMounted(async () => {
+  console.log('Admin.vue: 组件挂载')
+  
+  // 设置管理员认证
+  const adminToken = 'admin_token' // admin的token是固定的,就是admin,这个是写死的,为了方便
+  setAuthToken(adminToken)
+   // 保存令牌到localStorage，用于持久化会话
+   // 这样就可以 以admin的方式调用 api 了
+   localStorage.setItem('token', adminToken)
+  
+  // 建立Socket连接
+  connectSocket()
+  
+  // 等待连接建立后初始化事件监听
+  setTimeout(() => {
+    initSocketListeners()
+  }, 1000)
+  
+  // 获取初始数据
+  // fetchUsers() admin 不需要验证
+  fetchAnswers()
+  
+  // 初始化Cytoscape图表
+  setTimeout(() => {
+    initCytoscapeGraphs()
+  }, 1500) // 等待DOM完全渲染
+})
+
+onUnmounted(() => {
+  console.log('Admin.vue: 组件卸载')
+  removeSocketListeners()
+  
+  // 清理Cytoscape实例
+  Object.values(cytoscapeInstances.value).forEach(instance => {
+    if (instance) {
+      instance.destroy()
+    }
+  })
+})
+</script>
+
+<style scoped>
+.admin-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 20px;
+}
+
+/* ==================== 顶部控制栏 ==================== */
+.admin-header {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.admin-title {
+  color: #1E88E5;
+  margin: 0 0 10px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.online-count {
+  color: #666;
+  font-size: 14px;
+}
+
+.stage-controls {
+  text-align: center;
+}
+
+.stage-controls h3 {
+  margin: 0 0 15px 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.stage-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.stage-btn {
+  min-width: 100px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.current-stage-info {
+  text-align: center;
+}
+
+/* ==================== 地铁动画展示区域 ==================== */
+.subway-animation-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.animation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.animation-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 18px;
+}
+
+.subway-swiper-container {
+  position: relative;
+  height: 300px;
+}
+
+.subway-swiper {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.subway-slide {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.slide-header h4 {
+  margin: 0 0 5px 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.slide-header p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.cytoscape-container {
+  flex: 1;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e1e8ed;
+  min-height: 200px;
+}
+
+.stage1-container {
+  border-left: 4px solid #FF6B6B;
+}
+
+.stage2-container {
+  border-left: 4px solid #4ECDC4;
+}
+
+.stage3-container {
+  border-left: 4px solid #45B7D1;
+}
+
+/* Swiper导航样式覆盖 */
+.subway-swiper :deep(.swiper-button-next),
+.subway-swiper :deep(.swiper-button-prev) {
+  color: #1E88E5;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+}
+
+.subway-swiper :deep(.swiper-button-next::after),
+.subway-swiper :deep(.swiper-button-prev::after) {
+  font-size: 14px;
+}
+
+.subway-swiper :deep(.swiper-pagination-bullet) {
+  background: #1E88E5;
+  opacity: 0.5;
+}
+
+.subway-swiper :deep(.swiper-pagination-bullet-active) {
+  opacity: 1;
+}
+
+/* ==================== 主要内容区域 ==================== */
+.admin-content {
+  display: flex;
+  gap: 20px;
+  min-height: 70vh;
+}
+
+.left-panel, .right-panel {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.left-panel {
+  flex: 1;
+}
+
+.right-panel {
+  flex: 1;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.panel-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 18px;
+}
+
+/* ==================== 分组面板 ==================== */
+.groups-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.group-panel {
+  border: 2px solid #e1e8ed;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.group-panel:hover {
+  border-color: #1E88E5;
+  box-shadow: 0 4px 12px rgba(30, 136, 229, 0.15);
+}
+
+.group-panel.active-group {
+  border-color: #1E88E5;
+  background: rgba(30, 136, 229, 0.05);
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.group-header h4 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.group-users {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.user-item:hover {
+  background: rgba(30, 136, 229, 0.08);
+}
+
+.user-item.offline {
+  opacity: 0.6;
+}
+
+.user-avatar {
+  position: relative;
+}
+
+.user-status {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ccc;
+  bottom: 0;
+  right: 0;
+  border: 2px solid white;
+}
+
+.user-status.online {
+  background: #4CAF50;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.user-score {
+  font-size: 12px;
+  color: #666;
+}
+
+/* ==================== 答案管理 ==================== */
+.answer-filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.answers-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.answer-item {
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.answer-item:hover {
+  border-color: #1E88E5;
+  box-shadow: 0 2px 8px rgba(30, 136, 229, 0.15);
+}
+
+.answer-item.pending {
+  border-left: 4px solid #FF9800;
+}
+
+.answer-item.reviewed {
+  border-left: 4px solid #4CAF50;
+}
+
+.answer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.answer-title {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.answer-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  color: #666;
+}
+
+.answer-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+}
+
+/* ==================== Modal样式 ==================== */
+.answer-detail {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.answer-info {
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.info-label {
+  width: 80px;
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.info-value {
+  color: #666;
+}
+
+.answer-content {
+  margin-bottom: 20px;
+}
+
+.answer-content h4 {
+  margin-bottom: 10px;
+  color: #2c3e50;
+}
+
+.answer-data {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 15px;
+  border: 1px solid #e1e8ed;
+}
+
+.answer-data pre {
+  margin: 0;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+.answer-scoring {
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+
+.score-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.score-label {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.score-unit {
+  color: #666;
+}
+
+.review-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-label {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.user-detail {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.user-basic-info {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.user-text-info h3 {
+  margin: 0 0 5px 0;
+  color: #2c3e50;
+}
+
+.user-text-info p {
+  margin: 0 0 5px 0;
+  color: #666;
+}
+
+.user-answers h4 {
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.user-answer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.no-answers {
+  text-align: center;
+  padding: 20px;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 1200px) {
+  .admin-content {
+    flex-direction: column;
+  }
+  
+  .groups-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-header {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .stage-buttons {
+    flex-wrap: wrap;
+  }
+  
+  .stage-btn {
+    min-width: 80px;
+  }
+  
+  .answer-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .answer-meta {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+</style>

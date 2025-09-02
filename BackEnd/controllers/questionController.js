@@ -102,6 +102,7 @@ exports.getQuestion = async (req, res) => {
 // @access  Private
 exports.answerQuestion = async (req, res) => {
   try {
+    console.log("=========================================>>>>")
     const { id } = req.params;
     const { answer } = req.body;
     const userId = req.user.id;
@@ -154,7 +155,7 @@ exports.answerQuestion = async (req, res) => {
         question: question._id,
         score: question.baseScore,
         type: 'answer',
-        stage: question.stage
+        stage: question.stage 
       });
     }
     
@@ -271,5 +272,66 @@ exports.getQuestionAnswer = async (req, res) => {
       return res.status(404).json({ msg: '问题不存在' });
     }
     res.status(500).send('服务器错误');
+  }
+};
+
+// @route   PUT /api/questions/:id/score
+// @desc    更新问题分数（教师端使用）
+// @access  Private (仅教师)
+exports.updateQuestionScore = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { score, comment, isReviewed } = req.body;
+
+    // 查找问题
+    const question = await Question.findById(id);
+    if (!question) {
+      return res.status(404).json({ error: '问题未找到' });
+    }
+
+    // 更新问题分数和审核状态
+    question.score = score;
+    question.comment = comment || '';
+    question.isReviewed = isReviewed !== undefined ? isReviewed : true;
+    question.reviewedAt = new Date();
+    question.reviewedBy = req.user.id;
+
+    await question.save();
+
+    // 更新用户总分
+    if (question.answeredBy) {
+      const user = await User.findById(question.answeredBy);
+      if (user) {
+        // 重新计算用户总分
+        const userQuestions = await Question.find({ 
+          answeredBy: user._id, 
+          isReviewed: true 
+        });
+        const totalScore = userQuestions.reduce((sum, q) => sum + (q.score || 0), 0);
+        user.score = totalScore;
+        await user.save();
+      }
+    }
+
+    // 通知前端更新
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('question:update');
+    }
+
+    res.json({
+      message: '分数更新成功',
+      question: {
+        id: question._id,
+        score: question.score,
+        comment: question.comment,
+        isReviewed: question.isReviewed,
+        reviewedAt: question.reviewedAt
+      }
+    });
+
+  } catch (error) {
+    console.error('UpdateQuestionScore error:', error);
+    res.status(500).json({ error: '服务器错误' });
   }
 }; 

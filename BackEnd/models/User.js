@@ -6,9 +6,16 @@ const UserSchema = new mongoose.Schema({
     required: true
   },
   group: {
-    type: String,
+    type: mongoose.Schema.Types.Mixed,
     required: true,
-    enum: ['audio', 'video', 'image', 'text']
+    // validate: {
+    //   validator: function(value) {
+    //     // 支持旧的字符串格式和新的数字格式
+    //     return typeof value === 'string' && ['audio', 'video', 'image', 'text'].includes(value) ||
+    //            typeof value === 'number' && [1, 2, 3, 4].includes(value);
+    //   },
+    //   message: 'Group must be either audio/video/image/text or 1/2/3/4'
+    // }
   },
   avatar: {
     type: String,

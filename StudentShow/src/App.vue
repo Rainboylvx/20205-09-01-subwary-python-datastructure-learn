@@ -48,29 +48,25 @@ onBeforeMount(() => {
 /**
  * 根据当前阶段和用户组导航到相应页面
  * @param {number} stage - 当前教学阶段
- * @param {string} group - 用户所属组
+ * @param {number} group - 用户所属组 (1-4)
  */
 const navigateBasedOnStageAndGroup = (stage, group) => {
-  if (stage === 1 || stage === 5) {
-    // 阶段一和阶段五所有组共享
+  if (stage === 0) {
+    // 准备阶段，所有组共享
+    console.log('StudentShow App.vue: 导航到准备阶段页面:', '/preparation')
+    router.push({ path: '/preparation' })
+  } else if (stage === 1) {
+    // 阶段一：每个小组有单独的题目，导航到小组特定页面
+    console.log('StudentShow App.vue: 导航到小组阶段一页面:', `/group${group}/stage1`)
+    router.push({ path: `/group${group}/stage1` })
+  } else if (stage === 2 || stage === 3) {
+    // 阶段二、三 - 数据结构学习阶段，所有组共享
     console.log('StudentShow App.vue: 导航到公共阶段页面:', `/all/stage${stage}`)
     router.push({ path: `/all/stage${stage}` })
-  } else if (group === 'audio') {
-    // 声音组
-    console.log('StudentShow App.vue: 导航到声音组阶段页面:', `/audio/stage${stage}`)
-    router.push({ path: `/audio/stage${stage}` })
-  } else if (group === 'video') {
-    // 视频组
-    console.log('StudentShow App.vue: 导航到视频组阶段页面:', `/video/stage${stage}`)
-    router.push({ path: `/video/stage${stage}` })
-  } else if (group === 'image') {
-    // 图像组
-    console.log('StudentShow App.vue: 导航到图像组阶段页面:', `/image/stage${stage}`)
-    router.push({ path: `/image/stage${stage}` })
-  } else if (group === 'text') {
-    // 文本组
-    console.log('StudentShow App.vue: 导航到文本组阶段页面:', `/text/stage${stage}`)
-    router.push({ path: `/text/stage${stage}` })
+  } else if (group >= 1 && group <= 4) {
+    // 小组特定阶段页面
+    console.log('StudentShow App.vue: 导航到小组阶段页面:', `/group${group}/stage${stage}`)
+    router.push({ path: `/group${group}/stage${stage}` })
   } else {
     // 默认回到登录页
     console.log('StudentShow App.vue: 无匹配路由，返回登录页')
