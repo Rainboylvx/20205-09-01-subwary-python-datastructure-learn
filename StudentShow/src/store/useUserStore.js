@@ -91,9 +91,10 @@ export const useUserStore = defineStore('user', () => {
       // 调用API进行登录/注册
       const response = await userApi.login(userData)
       console.log('StudentShow useUserStore.js: 登录/注册成功，响应:', response)
+      console.log('StudentShow useUserStore.js: 登录/注册成功，用户信息:', response.user)
       
       // 保存令牌到localStorage，用于持久化会话
-      localStorage.setItem('user', response.token)
+      localStorage.setItem('token', response.token)
       console.log('StudentShow useUserStore.js: 令牌已保存到本地存储')
       
       // 设置Socket认证令牌并连接，用于实时通信
@@ -103,9 +104,9 @@ export const useUserStore = defineStore('user', () => {
       connectSocket()
       
       // 更新用户信息和登录状态
+      console.log('StudentShow useUserStore.js: 用户状态已更新 - 登录状态:', isLoggedIn.value, '用户ID:', response.user.id)
       currentUser.value = response.user
       isLoggedIn.value = true
-      console.log('StudentShow useUserStore.js: 用户状态已更新 - 登录状态:', isLoggedIn.value, '用户ID:', response.user._id)
       
       
       // 获取所有用户信息

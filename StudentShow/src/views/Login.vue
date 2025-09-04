@@ -171,7 +171,7 @@ const handleLogin = async () => {
       if (success) {
         // 登录成功，保存用户信息到本地存储
         localStorage.setItem('userGroup', userStore.userGroup)
-        localStorage.setItem('userId', userStore.currentUser._id)
+        localStorage.setItem('userId', userStore.currentUser.id)
         
         // 获取当前教学阶段
         await stageStore.fetchCurrentStage()
