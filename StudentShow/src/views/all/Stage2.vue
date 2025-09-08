@@ -38,10 +38,12 @@
                 :key="option.value"
                 class="option-item"
                 :class="{ 'selected': selectedOptions.includes(option.value) }"
+                @click="handleOptionItemClick(option.value)"
               >
                 <el-checkbox 
                   :model-value="selectedOptions.includes(option.value)"
                   @change="(checked) => handleCheckboxChange(option.value, checked)"
+                  @click.stop
                   :disabled="isCompleted"
                 >
                   {{ option.label }}
@@ -257,6 +259,15 @@ const handleCheckboxChange = (value, checked) => {
       selectedOptions.value.splice(index, 1)
     }
   }
+}
+
+// 处理点击 option-item 的事件
+const handleOptionItemClick = (value) => {
+  if (isCompleted.value) return
+  
+  // 切换选中状态
+  const isCurrentlySelected = selectedOptions.value.includes(value)
+  handleCheckboxChange(value, !isCurrentlySelected)
 }
 
 const submitAnswer = async () => {
