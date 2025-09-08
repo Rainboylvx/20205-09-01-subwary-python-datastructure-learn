@@ -6,7 +6,7 @@ const config = require('../config/default');
 
 
 
-const  createQuestionApi = async ({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy,answer }) => {
+const  createQuestionApi = async ({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy,answer ,isReviewed = false }) => {
   const question = new Question({
     title,
     description,
@@ -15,7 +15,8 @@ const  createQuestionApi = async ({ title, description, group, stage, needTeache
     needTeacherCheck,
     baseScore,
     answeredBy,
-    answer: answer || '空'
+    answer: answer || '空',
+    isReviewed
   });
   await question.save();
   return question;
@@ -30,7 +31,12 @@ exports.createQuestion = async (req, res) => {
   try {
     let answeredBy = req.user.id;
     const { title, description, group, stage, needTeacherCheck, baseScore,answer } = req.body;
-    const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer});
+    let isReviewed = false;
+    if( req.body.isReviewed){
+      isReviewed = true;
+    }
+    console.log('createQuestion logs:',{ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer,isReviewed})
+    const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer,isReviewed});
 
     const io = req.app.get('io');
     // 广播到教师端，通知前端调用API获取答案

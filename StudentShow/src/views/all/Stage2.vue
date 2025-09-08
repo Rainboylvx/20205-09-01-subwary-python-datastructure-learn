@@ -289,6 +289,7 @@ const submitAnswer = async () => {
     // 使用API模块提交到后台
     const response = await questionApi.createQuestion({
       ...currentQuestion,
+      group: userStore.userGroup,
       answer: JSON.stringify(answerData),
     })
     

@@ -68,6 +68,13 @@
             </el-button>
           </div>
 
+          <!-- 分数显示区域 -->
+          <ScoreDisplay 
+            v-if="isCompleted" 
+            :currentScore="totalScore" 
+            :totalScore="50" 
+          />
+
           <!-- 正确答案展示 -->
           <div v-if="isCompleted" class="correct-answer">
             <h4>正确答案：</h4>
@@ -120,6 +127,8 @@ import { ref, computed, onMounted, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { dataTypeOptions } from '@/data/subwayStations'
 import { questionApi } from '../../api'
+import { answerCheck } from '../../api/answser_check'
+import ScoreDisplay from '@/components/ScoreDisplay.vue'
 
 console.log('Group1 Stage1.vue: 组件初始化')
 
@@ -136,6 +145,8 @@ const answers = reactive({
   id: ''
 })
 
+const totalScore = ref(0)
+
 // 当前题目
 const currentQuestion = {
   id: 'stage1_group1',
@@ -144,38 +155,44 @@ const currentQuestion = {
   stationName: '西南枢纽',
   group: 'group1',
   stage: 1,
-  needTeacherCheck: true,
+  needTeacherCheck: false,
   baseScore: 10,
   answer: '',
+  isReviewed: true,
   features: [
     {
       key: 'name',
       label: '站点名',
       correctAnswer: 'string',
-      explanation: '站点名是文本信息，应该使用字符串类型存储'
+      explanation: '站点名是文本信息，应该使用字符串类型存储',
+      baseScore: 10,
     },
     {
       key: 'distance',
       label: '距离下一站的距离（KM）',
       correctAnswer: 'float',
+      baseScore: 10,
       explanation: '距离通常包含小数，应该使用浮点型存储'
     },
     {
       key: 'isTransfer',
       label: '是否为换乘站',
       correctAnswer: 'bool',
+      baseScore: 10,
       explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
     },
     {
       key: 'capacity',
       label: '最大客流数',
       correctAnswer: 'int',
+      baseScore: 10,
       explanation: '客流数是整数，应该使用整型存储'
     },
     {
       key: 'id',
       label: '站点ID编号',
       correctAnswer: 'int',
+      baseScore: 10,
       explanation: 'ID编号通常是整数，应该使用整型存储'
     }
   ]
@@ -204,6 +221,16 @@ const submitAnswer = async () => {
   }
 
   submitting.value = true
+
+  let submitVal = answerCheck(currentQuestion.group,currentQuestion.stage,JSON.stringify(answers))
+
+  totalScore.value = 0;
+
+  for( let currentFeature of currentQuestion.features) {
+    if( answers[currentFeature.key] === currentFeature.correctAnswer) {
+      totalScore.value += currentFeature.baseScore
+    }
+  }
   
   try {
     // 准备正确答案对象
@@ -215,6 +242,8 @@ const submitAnswer = async () => {
     // 使用API模块提交到后台
     const response = await questionApi.createQuestion({
       ...currentQuestion,
+      baseScore: totalScore.value, // 基础分, 自动评分时候,就是这个问题的分数
+      isReviewed:true,
       answer: JSON.stringify(answers),
     })
     console.log(answers)

@@ -46,10 +46,13 @@
         <div class="subway-animation-section">
           <div class="animation-header">
             <h3>地铁网络动画展示</h3>
-            <div class="animation-stage-indicator">
-              <el-tag :type="getAnimationTagType()" size="medium">
-                {{ getAnimationDescription() }}
-              </el-tag>
+            <div class="animation-controls">
+              <div class="animation-stage-indicator">
+                <el-tag :type="getAnimationTagType()" size="medium">
+                  {{ getAnimationDescription() }}
+                </el-tag>
+              </div>
+              
             </div>
           </div>
           
@@ -136,9 +139,9 @@
                   @click.stop="showUserDetail(user)"
                 >
                   <div class="user-avatar">
-                    <el-avatar :size="32" :src="user.avatar">
-                      {{ user.name?.charAt(0) }}
-                    </el-avatar>
+                    
+                      {{ user.avatar }}
+                    
                     <div class="user-status" :class="{ 'online': user.isOnline }"></div>
                   </div>
                   <div class="user-info">
@@ -204,34 +207,46 @@
               :class="{ 'pending': !answer.isReviewed, 'reviewed': answer.isReviewed }"
               @click="showAnswerDetail(answer)"
             >
-              <div class="answer-header">
-                <div class="answer-title">
-                  <i class="el-icon-document"></i>
-                  {{ answer.title }}
+              <div class="answer-layout">
+                <!-- 左侧用户信息区域 -->
+                <div class="user-info-section">
+                  <div class="user-avatar">
+                    {{ answer.answeredBy.avatar }}
+                  </div>
+                  <div class="user-details">
+                    <div class="user-name">{{ answer.answeredBy.name }}</div>
+
+                  </div>
                 </div>
-                <div class="answer-status">
-                  <el-tag
-                    :type="answer.isReviewed ? 'success' : 'warning'"
-                    size="mini"
-                  >
-                    {{ answer.isReviewed ? '已审核' : '等待审核' }}
-                  </el-tag>
+                
+                <!-- 右侧答案信息区域 -->
+                <div class="answer-info-section">
+                  <div class="answer-header">
+                    <div class="answer-title">
+                      <i class="el-icon-document"></i>
+                      {{ answer.title }}
+                    </div>
+                    <div class="answer-status">
+                      <el-tag
+                        :type="answer.isReviewed ? 'success' : 'warning'"
+                        size="mini"
+                      >
+                        {{ answer.isReviewed ? '已审核' : '等待审核' }}
+                      </el-tag>
+                    </div>
+                  </div>
+                  
+                  <div class="answer-meta">
+                    <span class="answer-time">
+                      <i class="el-icon-time"></i>
+                      {{ formatTime(answer.createdAt) }}
+                    </span>
+                    <span v-if="answer.isReviewed" class="answer-score">
+                      <i class="el-icon-star-on"></i>
+                      {{ answer.baseScore }}分
+                    </span>
+                  </div>
                 </div>
-              </div>
-              
-              <div class="answer-meta">
-                <span class="answer-user">
-                  <i class="el-icon-user"></i>
-                  {{ answer.userName }} ({{ getGroupName(answer.group) }})
-                </span>
-                <span class="answer-time">
-                  <i class="el-icon-time"></i>
-                  {{ formatTime(answer.createdAt) }}
-                </span>
-                <span v-if="answer.isReviewed" class="answer-score">
-                  <i class="el-icon-star-on"></i>
-                  {{ answer.score }}分
-                </span>
               </div>
             </div>
             
@@ -522,6 +537,51 @@ const onSwiperInit = (swiper) => {
   console.log('Swiper initialized:', swiper)
 }
 
+// 节点颜色动画函数
+const animateNodeColor = (nodeId, finalColor = '#FFD700', duration = 2000) => {
+  if (!cytoscapeInstances.value.stage1) {
+    console.warn('Cytoscape Stage1 实例未初始化')
+    return
+  }
+
+  const cy = cytoscapeInstances.value.stage1
+  const node = cy.getElementById(nodeId)
+  
+  if (!node.length) {
+    console.warn(`节点 ${nodeId} 未找到`)
+    return
+  }
+
+  // 保存原始颜色
+  const originalColor = node.style('background-color')
+  
+  // 闪烁颜色序列
+  const blinkColors = ['#FF4444', '#44FF44', '#4444FF', '#FFFF44', '#FF44FF', '#44FFFF']
+  let currentColorIndex = 0
+  let blinkCount = 0
+  const maxBlinks = Math.floor(duration / 200) // 每200ms闪烁一次
+  
+  // 开始闪烁动画
+  const blinkInterval = setInterval(() => {
+    if (blinkCount >= maxBlinks) {
+      // 动画结束，设置最终颜色
+      node.style('background-color', finalColor)
+      clearInterval(blinkInterval)
+      console.log(`节点 ${nodeId} 动画完成，最终颜色: ${finalColor}`)
+      return
+    }
+    
+    // 设置闪烁颜色
+    const blinkColor = blinkColors[currentColorIndex % blinkColors.length]
+    node.style('background-color', blinkColor)
+    
+    currentColorIndex++
+    blinkCount++
+  }, 200) // 每200毫秒闪烁一次
+  
+  console.log(`开始节点 ${nodeId} 的颜色动画，持续 ${duration}ms`)
+}
+
 const onSlideChange = (swiper) => {
   const activeIndex = swiper.activeIndex
   console.log('Slide changed to:', activeIndex)
@@ -557,13 +617,15 @@ const initCytoscapeGraphs = async () => {
         {
           selector: 'node',
           style: {
-            'background-color': 'data(color)',
+            'background-color': '#fff',
+            'border-color': '#000',
+            'border-width': 2,
             'label': 'data(label)',
             'width': 60,
             'height': 60,
             'text-valign': 'center',
             'text-halign': 'center',
-            'color': '#fff',
+            'color': '#000',
             'font-size': '12px',
             'font-weight': 'bold'
           }
@@ -596,13 +658,15 @@ const initCytoscapeGraphs = async () => {
         {
           selector: 'node',
           style: {
-            'background-color': 'data(color)',
+            'background-color': '#fff',
+            'border-color': '#000',
+            'border-width': 2,
             'label': 'data(label)',
             'width': 50,
             'height': 50,
             'text-valign': 'center',
             'text-halign': 'center',
-            'color': '#fff',
+            'color': '#000',
             'font-size': '10px',
             'font-weight': 'bold'
           }
@@ -744,6 +808,28 @@ const fetchAnswers = async () => {
     refreshingAnswers.value = true
     const answersData = await questionApi.getQuestions()
     answers.value = answersData
+
+    // TODO 遍历每个答案, 对答案进行自动审核, 执行 如果答案正确后的触发事件
+    for( let answer of answersData ) {
+      console.log('Admin.vue: 答案:', answer)
+      if( answer.group == 'group1' ) {
+        if( answer.stage == 1  && answer.baseScore == 50 /*magic number */) {
+          animateNodeColor('southwest')
+        }
+        else if( answer.stage == 2  && answer.baseScore == 50 /*magic number */) {
+          animateNodeColor('chaoqiang')
+        }
+        else if( answer.stage == 3  && answer.baseScore == 50 /*magic number */) {
+          animateNodeColor('silicon')
+        }
+        else if( answer.stage == 3  && answer.baseScore == 50 /*magic number */) {
+          animateNodeColor('people')
+        }else{
+          console.log('Admin.vue: 答案:', answer)
+        }
+
+      }
+    }
     
   } catch (error) {
     console.error('获取答案数据失败:', error)
@@ -910,6 +996,7 @@ onMounted(async () => {
   setTimeout(() => {
     initCytoscapeGraphs()
   }, 1500) // 等待DOM完全渲染
+
 })
 
 onUnmounted(() => {
@@ -922,6 +1009,11 @@ onUnmounted(() => {
       instance.destroy()
     }
   })
+})
+
+// 暴露给外部使用的方法
+defineExpose({
+  animateNodeColor
 })
 </script>
 
@@ -1005,7 +1097,7 @@ onUnmounted(() => {
 .animation-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid #eee;
@@ -1015,6 +1107,19 @@ onUnmounted(() => {
   margin: 0;
   color: #2c3e50;
   font-size: 18px;
+}
+
+.animation-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.test-animation-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .subway-swiper-container {
@@ -1135,16 +1240,12 @@ onUnmounted(() => {
 
 /* 右侧上半部分和下半部分 */
 .top-section, .bottom-section {
-  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.top-section {
-  min-height: 35vh;
-}
-
 .bottom-section {
+  flex: 1; /* 占据剩余空间 */
   min-height: 35vh;
 }
 
@@ -1168,7 +1269,6 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: 1fr; /*占整行 */
   gap: 10px;
-  flex: 1;
   overflow-y: auto;
 }
 
@@ -1194,36 +1294,34 @@ onUnmounted(() => {
 
 .group-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  display: flex;
   flex-direction: column;
   background-color: #ccc;
-  justify-content: space-between;
-  height: 100%;
-
+  justify-content: center;
+  align-items: center;
+  padding: 10px 5px;
+  min-width: 60px;
 }
 
 .group-header h4 {
-  margin: 0;
+  margin: 0 0 8px 0;
   color: #2c3e50;
   font-size: 16px;
   text-orientation: upright;
   text-align: center;
-  background-color: #ccc;
-  flex:1;
+  writing-mode: vertical-rl;
 }
 
 .group-users {
-  max-height: 150px;
-  overflow-y: auto;
   display: flex;
+  flex: 1;
+  padding: 10px;
+  gap: 10px;
 }
 
 .user-item {
   display: flex;
   align-items: center;
+  flex-direction: column;
   gap: 10px;
   padding: 8px;
   border-radius: 6px;
@@ -1237,7 +1335,7 @@ onUnmounted(() => {
 }
 
 .user-item.offline {
-  opacity: 0.6;
+  /* opacity: 0.6; */
 }
 
 .user-avatar {
@@ -1284,7 +1382,7 @@ onUnmounted(() => {
 .answers-list {
   flex: 1;
   overflow-y: auto;
-  max-height: calc(35vh - 100px);
+  /* max-height: calc(35vh - 100px); */
 }
 
 .answer-item {
@@ -1294,6 +1392,63 @@ onUnmounted(() => {
   margin-bottom: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.answer-layout {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.user-info-section {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 80px;
+  background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-color: #1f0ada09;
+  flex-shrink: 0;
+}
+
+.user-avatar {
+  font-size:30px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  /* font-size: 18px; */
+  /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.user-group {
+  font-size: 12px;
+  color: #7f8c8d;
+  background: #ecf0f1;
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.answer-info-section {
+  flex: 1;
+  min-width: 0;
 }
 
 .answer-item:hover {
@@ -1332,6 +1487,35 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.answer-score {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  color: white !important;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-weight: bold;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  animation: scoreGlow 2s ease-in-out infinite alternate;
+}
+
+.answer-score i {
+  color: #FFD700;
+  font-size: 14px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+@keyframes scoreGlow {
+  0% {
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+  }
+  100% {
+    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.5);
+  }
 }
 
 .empty-state {
@@ -1533,6 +1717,20 @@ onUnmounted(() => {
   .answer-meta {
     flex-direction: column;
     gap: 5px;
+  }
+
+  .answer-layout {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .user-info-section {
+    min-width: auto;
+    justify-content: center;
+  }
+
+  .user-details {
+    text-align: center;
   }
 }
 </style>
