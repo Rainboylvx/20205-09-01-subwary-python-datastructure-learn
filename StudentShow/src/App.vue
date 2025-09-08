@@ -55,11 +55,7 @@ const navigateBasedOnStageAndGroup = (stage, group) => {
     // 准备阶段，所有组共享
     console.log('StudentShow App.vue: 导航到准备阶段页面:', '/preparation')
     router.push({ path: '/preparation' })
-  } else if (stage === 1) {
-    // 阶段一：每个小组有单独的题目，导航到小组特定页面
-    console.log('StudentShow App.vue: 导航到小组阶段一页面:', `/group${group}/stage1`)
-    router.push({ path: `/group${group}/stage1` })
-  } else if (stage === 2 || stage === 3) {
+  } else if (stage == 1 || stage === 2 || stage === 3) {
     // 阶段二、三 - 数据结构学习阶段，所有组共享
     console.log('StudentShow App.vue: 导航到公共阶段页面:', `/all/stage${stage}`)
     router.push({ path: `/all/stage${stage}` })

@@ -537,6 +537,104 @@ const onSwiperInit = (swiper) => {
   console.log('Swiper initialized:', swiper)
 }
 
+// 创建 tooltip 元素
+const createTooltip = () => {
+  let tooltip = document.getElementById('cytoscape-tooltip')
+  if (!tooltip) {
+    tooltip = document.createElement('div')
+    tooltip.id = 'cytoscape-tooltip'
+    tooltip.style.cssText = `
+      position: absolute;
+      background: transparent;
+      color: white;
+      padding: 0;
+      border-radius: 0;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      max-width: 250px;
+      line-height: 1.4;
+    `
+    document.body.appendChild(tooltip)
+  }
+  return tooltip
+}
+
+// 显示 tooltip
+const showTooltip = (event, nodeData) => {
+  const tooltip = createTooltip()
+  const info = {
+    name: nodeData.name,
+    distance: nodeData.distance,
+    isTransfer: nodeData.isTransfer,
+    capacity: nodeData.capacity,
+    id: nodeData.stationId
+  }
+  
+  const pythonDict = `{
+  "name": "${info.name}",
+  "distance": ${info.distance},
+  "isTransfer": ${info.isTransfer ? 'True' : 'False'},
+  "capacity": ${info.capacity},
+  "id": ${info.id}
+}`
+  
+  tooltip.innerHTML = `
+    <div style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+                font-size: 13px; 
+                line-height: 1.5; 
+                white-space: pre; 
+                color: #ABB2BF;
+                background: rgba(40, 44, 52, 0.95);
+                border: 1px solid #528BFF;
+                border-radius: 8px;
+                padding: 16px;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(10px);">
+<span style="color: #98C379;"># Python 字典格式</span>
+<span style="color: #E06C75;">station_data</span> <span style="color: #56B6C2;">=</span> ${pythonDict}
+    </div>
+  `
+  
+  tooltip.style.left = event.originalEvent.pageX + 10 + 'px'
+  tooltip.style.top = event.originalEvent.pageY - 10 + 'px'
+  tooltip.style.opacity = '1'
+}
+
+// 隐藏 tooltip
+const hideTooltip = () => {
+  const tooltip = document.getElementById('cytoscape-tooltip')
+  if (tooltip) {
+    tooltip.style.opacity = '0'
+  }
+}
+
+// 为节点添加悬停事件
+const addNodeHoverEvents = (cy) => {
+  if (!cy) return
+  
+  cy.on('mouseover', 'node', function(event) {
+    const node = event.target
+    const nodeData = node.data()
+    showTooltip(event, nodeData)
+  })
+  
+  cy.on('mouseout', 'node', function(event) {
+    hideTooltip()
+  })
+  
+  cy.on('mousemove', 'node', function(event) {
+    const tooltip = document.getElementById('cytoscape-tooltip')
+    if (tooltip && tooltip.style.opacity === '1') {
+      tooltip.style.left = event.originalEvent.pageX + 10 + 'px'
+      tooltip.style.top = event.originalEvent.pageY - 10 + 'px'
+    }
+  })
+}
+
 // 节点颜色动画函数
 const animateNodeColor = (nodeId, finalColor = '#FFD700', duration = 2000) => {
   if (!cytoscapeInstances.value.stage1) {
@@ -600,10 +698,46 @@ const initCytoscapeGraphs = async () => {
   
   // 站点数据
   const stations = [
-    { id: 'southwest', name: '西南枢纽', group: 'group1', color: '#FF6B6B' },
-    { id: 'chaoqiang', name: '超强街', group: 'group2', color: '#4ECDC4' },
-    { id: 'silicon', name: '硅谷大街', group: 'group3', color: '#45B7D1' },
-    { id: 'people', name: '人民广场', group: 'group4', color: '#96CEB4' }
+    { 
+      id: 'southwest', 
+      name: '西南枢纽', 
+      group: 'group1', 
+      color: '#FF6B6B',
+      distance: 1.2,
+      isTransfer: true,
+      capacity: 20,
+      stationId: 1
+    },
+    { 
+      id: 'chaoqiang', 
+      name: '超强街', 
+      group: 'group2', 
+      color: '#4ECDC4',
+      distance: 2.3,
+      isTransfer: false,
+      capacity: 15,
+      stationId: 2
+    },
+    { 
+      id: 'silicon', 
+      name: '硅谷大街', 
+      group: 'group3', 
+      color: '#45B7D1',
+      distance: 1.8,
+      isTransfer: true,
+      capacity: 25,
+      stationId: 3
+    },
+    { 
+      id: 'people', 
+      name: '人民广场', 
+      group: 'group4', 
+      color: '#96CEB4',
+      distance: 3.1,
+      isTransfer: true,
+      capacity: 30,
+      stationId: 4
+    }
   ]
 
   // 阶段一：散点图
@@ -611,7 +745,16 @@ const initCytoscapeGraphs = async () => {
     cytoscapeInstances.value.stage1 = cytoscape({
       container: cytoscapeStage1.value,
       elements: stations.map(station => ({
-        data: { id: station.id, label: station.name, color: station.color }
+        data: { 
+          id: station.id, 
+          label: station.name, 
+          color: station.color,
+          name: station.name,
+          distance: station.distance,
+          isTransfer: station.isTransfer,
+          capacity: station.capacity,
+          stationId: station.stationId
+        }
       })),
       style: [
         {
@@ -638,6 +781,9 @@ const initCytoscapeGraphs = async () => {
         padding: 50
       }
     })
+    
+    // 为阶段一添加悬停事件
+    addNodeHoverEvents(cytoscapeInstances.value.stage1)
   }
 
   // 阶段二：列表图
@@ -805,6 +951,7 @@ const fetchUsers = async () => {
 
 const fetchAnswers = async () => {
   try {
+    console.log('fetch answser --->')
     refreshingAnswers.value = true
     const answersData = await questionApi.getQuestions()
     answers.value = answersData
@@ -812,17 +959,18 @@ const fetchAnswers = async () => {
     // TODO 遍历每个答案, 对答案进行自动审核, 执行 如果答案正确后的触发事件
     for( let answer of answersData ) {
       console.log('Admin.vue: 答案:', answer)
-      if( answer.group == 'group1' ) {
-        if( answer.stage == 1  && answer.baseScore == 50 /*magic number */) {
+      if( answer.stage  == 1 ) {
+        // TODO : 会重复的点亮, 需要优化, 只点亮一次
+        if( answer.group  == "group1"  && answer.baseScore == 50 /*magic number */) {
           animateNodeColor('southwest')
         }
-        else if( answer.stage == 2  && answer.baseScore == 50 /*magic number */) {
+        else if( answer.group  == "group2"  && answer.baseScore == 50 /*magic number */) {
           animateNodeColor('chaoqiang')
         }
-        else if( answer.stage == 3  && answer.baseScore == 50 /*magic number */) {
+        else if( answer.group  == "group3"  && answer.baseScore == 50 /*magic number */) {
           animateNodeColor('silicon')
         }
-        else if( answer.stage == 3  && answer.baseScore == 50 /*magic number */) {
+        else if( answer.group  == "group4"  && answer.baseScore == 50 /*magic number */) {
           animateNodeColor('people')
         }else{
           console.log('Admin.vue: 答案:', answer)
@@ -1009,6 +1157,12 @@ onUnmounted(() => {
       instance.destroy()
     }
   })
+  
+  // 清理tooltip元素
+  const tooltip = document.getElementById('cytoscape-tooltip')
+  if (tooltip) {
+    document.body.removeChild(tooltip)
+  }
 })
 
 // 暴露给外部使用的方法
@@ -1253,8 +1407,8 @@ defineExpose({
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
+  margin-bottom: 5px;
+  padding-bottom: 2px;
   border-bottom: 1px solid #eee;
 }
 
@@ -1268,7 +1422,7 @@ defineExpose({
 .groups-grid {
   display: grid;
   grid-template-columns: 1fr; /*占整行 */
-  gap: 10px;
+  gap: 2px;
   overflow-y: auto;
 }
 
@@ -1280,6 +1434,7 @@ defineExpose({
   transition: all 0.3s ease;
   display: flex;
   overflow: hidden;
+  min-height:110px;
 }
 
 .group-panel:hover {

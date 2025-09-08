@@ -2,115 +2,116 @@
   <div class="stage1-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">阶段一：站点建立（为站点选择合适的数据类型）</h1>
+      <h1 class="stage-title">小组{{ userStore.userGroup }} - 阶段一：{{ trainStation }}站数据类型选择</h1>
       <p class="stage-description">
-        为长春地铁5号线的各个站点建立数字化模型，在计算机内存储时，需要选择合适的数据类型来描述站点的特征。
+        为5号线{{ trainStation }}建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？
       </p>
     </div>
 
     <!-- 题目展示区域 -->
-    <div class="questions-section">
-      <div class="group-questions">
-        <div 
-          v-for="group in groupQuestions" 
-          :key="group.id"
-          class="question-card"
-          :class="{ 'completed': group.completed, 'current': currentGroup === group.id }"
-        >
-          <div class="question-header">
-            <h3>{{ group.title }}</h3>
-            <div class="question-status">
-              <el-tag 
-                :type="group.completed ? 'success' : (currentGroup === group.id ? 'primary' : 'info')"
-                size="small"
+    <div class="question-section">
+      <div class="question-card">
+        <div class="question-header">
+          <h3>小组{{ userStore.userGroup }} - 阶段一：{{ trainStation }}站数据类型选择</h3>
+          <div class="question-status">
+            <el-tag 
+              :type="isCompleted ? 'success' : 'primary'"
+              size="small"
+            >
+              {{ isCompleted ? '已完成' : '当前题目' }}
+            </el-tag>
+          </div>
+        </div>
+        
+        <div class="question-content">
+          <p class="question-text"> 为5号线 {{ trainStation}}建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？ </p>
+          
+          <!-- 数据类型选择 -->
+          <div class="data-type-selection">
+            <h4>请为以下站点特征选择合适的数据类型：</h4>
+            <div class="station-features">
+              <div 
+                v-for="feature in currentQuestion.features" 
+                :key="feature.key"
+                class="feature-item"
               >
-                {{ group.completed ? '已完成' : (currentGroup === group.id ? '当前组' : '待完成') }}
-              </el-tag>
+                <span class="feature-label">{{ feature.label }}：</span>
+                <el-select 
+                  v-model="answers[feature.key]"
+                  placeholder="请选择数据类型"
+                  @change="handleAnswerChange(feature.key, $event)"
+                  :disabled="isCompleted"
+                >
+                  <el-option
+                    v-for="option in dataTypeOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  >
+                    <span>{{ option.label }}</span>
+                    <span class="option-description">{{ option.description }}</span>
+                  </el-option>
+                </el-select>
+              </div>
             </div>
           </div>
-          
-          <div class="question-content">
-            <p class="question-text">{{ group.question }}</p>
-            
-            <!-- 数据类型选择 -->
-            <div class="data-type-selection">
-              <h4>请为以下站点特征选择合适的数据类型：</h4>
-              <div class="station-features">
-                <div 
-                  v-for="feature in stationFeatures" 
-                  :key="feature.key"
-                  class="feature-item"
+
+          <!-- 提交按钮 -->
+          <div class="submit-section" v-if="!isCompleted">
+            <el-button 
+              type="primary" 
+              @click="submitAnswer"
+              :disabled="!isAnswerComplete || isCompleted"
+              :loading="submitting"
+            >
+              提交答案
+            </el-button>
+          </div>
+
+          <!-- 分数显示区域 -->
+          <ScoreDisplay 
+            v-if="isCompleted" 
+            :currentScore="totalScore" 
+            :totalScore="50" 
+          />
+
+          <!-- 正确答案展示 -->
+          <div v-if="isCompleted" class="correct-answer">
+            <h4>正确答案：</h4>
+            <div class="answer-display">
+              <div v-for="feature in currentQuestion.features" :key="feature.key" class="answer-item">
+                <span class="feature-name">{{ feature.label }}：</span>
+                <el-tag 
+                  :type="answers[feature.key] === feature.correctAnswer ? 'success' : 'danger'"
+                  size="small"
                 >
-                  <span class="feature-label">{{ feature.label }}：</span>
-                  <el-select 
-                    v-model="group.answers[feature.key]"
-                    placeholder="请选择数据类型"
-                    @change="handleAnswerChange(group.id, feature.key, $event)"
-                    :disabled="group.completed || currentGroup !== group.id"
-                  >
-                    <el-option
-                      v-for="option in dataTypeOptions"
-                      :key="option.value"
-                      :label="option.label"
-                      :value="option.value"
-                    >
-                      <span>{{ option.label }}</span>
-                      <span class="option-description">{{ option.description }}</span>
-                    </el-option>
-                  </el-select>
-                </div>
+                  {{ getDataTypeLabel(feature.correctAnswer) }}
+                </el-tag>
+                <span v-if="answers[feature.key] !== feature.correctAnswer" class="user-answer">
+                  （您的答案：{{ getDataTypeLabel(answers[feature.key]) }}）
+                </span>
+                <div class="explanation">{{ feature.explanation }}</div>
               </div>
             </div>
-
-            <!-- 提交按钮 -->
-            <div class="submit-section" v-if="currentGroup === group.id">
-              <el-button 
-                type="primary" 
-                @click="submitAnswer(group.id)"
-                :disabled="!isAnswerComplete(group.id) || group.completed"
-                :loading="submitting"
-              >
-                提交答案
-              </el-button>
-            </div>
-
-            <!-- 正确答案展示 -->
-            <div v-if="group.completed" class="correct-answer">
-              <h4>正确答案：</h4>
-              <div class="answer-display">
-                <div v-for="feature in stationFeatures" :key="feature.key" class="answer-item">
-                  <span class="feature-name">{{ feature.label }}：</span>
-                  <el-tag 
-                    :type="group.answers[feature.key] === correctAnswers[feature.key] ? 'success' : 'danger'"
-                    size="small"
-                  >
-                    {{ getDataTypeLabel(correctAnswers[feature.key]) }}
-                  </el-tag>
-                  <span v-if="group.answers[feature.key] !== correctAnswers[feature.key]" class="user-answer">
-                    （您的答案：{{ getDataTypeLabel(group.answers[feature.key]) }}）
-                  </span>
+            
+            <!-- 站点信息展示 -->
+            <div class="station-info-display">
+              <h4>{{ currentQuestion.stationName }} 站点信息：</h4>
+              <div class="info-grid">
+                <div class="info-item">
+                  <strong>站名：</strong>"{{ currentQuestion.stationName }}"
                 </div>
-              </div>
-              
-              <!-- 站点信息展示 -->
-              <div class="station-info-display">
-                <h4>{{ group.stationName }} 站点信息：</h4>
-                <div class="info-grid">
-                  <div class="info-item">
-                    <strong>站名：</strong>"{{ group.stationName }}"
-                  </div>
-                  <div class="info-item">
-                    <strong>距离下一站（KM）：</strong>{{ group.stationInfo.distanceToNext }}
-                  </div>
-                  <div class="info-item">
-                    <strong>是否换乘站：</strong>{{ group.stationInfo.isTransfer ? 'True' : 'False' }}
-                  </div>
-                  <div class="info-item">
-                    <strong>最大客流量：</strong>{{ group.stationInfo.maxCapacity.toLocaleString() }}
-                  </div>
-                  <div class="info-item">
-                    <strong>ID编号：</strong>{{ group.stationInfo.stationId }}
-                  </div>
+                <div class="info-item">
+                  <strong>距离下一站（KM）：</strong>2.3
+                </div>
+                <div class="info-item">
+                  <strong>是否换乘站：</strong>True
+                </div>
+                <div class="info-item">
+                  <strong>最大客流量：</strong>10,000
+                </div>
+                <div class="info-item">
+                  <strong>ID编号：</strong>2016001
                 </div>
               </div>
             </div>
@@ -118,147 +119,110 @@
         </div>
       </div>
     </div>
-
-    <!-- 进度指示器 -->
-    <div class="progress-section">
-      <h3>完成进度</h3>
-      <el-progress 
-        :percentage="completionPercentage" 
-        :color="progressColor"
-        :stroke-width="8"
-      />
-      <p class="progress-text">{{ completedGroups }}/{{ totalGroups }} 个小组已完成</p>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
-import { changchunLine5Stations, dataTypeOptions, stationsByGroup } from '@/data/subwayStations'
+import { dataTypeOptions } from '@/data/subwayStations'
+import { questionApi } from '../../api'
+import { answerCheck } from '../../api/answser_check'
+import ScoreDisplay from '@/components/ScoreDisplay.vue'
 import { useUserStore } from '@/store/useUserStore'
+import { celebtrate } from '@/api/confetti'
 
-console.log('Stage1.vue: 组件初始化')
+console.log('Group1 Stage1.vue: 组件初始化')
 
 const userStore = useUserStore()
-const currentGroup = computed(() => userStore.userGroup)
 
 // 响应式数据
 const submitting = ref(false)
+const isCompleted = ref(false)
 
-// 站点特征定义
-const stationFeatures = [
-  { key: 'name', label: '站点名' },
-  { key: 'distance', label: '距离下一站的距离（KM）' },
-  { key: 'isTransfer', label: '是否为换乘站' },
-  { key: 'capacity', label: '最大客流数' },
-  { key: 'id', label: '站点ID编号' }
-]
+const trainStation = computed(() => {
+  if (userStore.userGroup === '1')
+    return '“西南枢纽”'
+  if (userStore.userGroup === '2')
+    return '“超强街”'
+  if (userStore.userGroup === '3')
+    return '“硅谷广场”'
+  if (userStore.userGroup === '4')
+    return '“人民广场”'
+  return "unkown"
+})
 
-// 正确答案
-const correctAnswers = {
-  name: 'string',      // 站点名 - 字符串
-  distance: 'float',   // 距离 - 浮点数
-  isTransfer: 'bool',  // 是否换乘站 - 布尔值
-  capacity: 'int',     // 客流量 - 整数
-  id: 'int'           // ID - 整数
+// 答案数据
+const answers = reactive({
+  name: '',
+  distance: '',
+  isTransfer: '',
+  capacity: '',
+  id: ''
+})
+
+const totalScore = ref(0)
+
+// 当前题目
+const currentQuestion = {
+  id: 'stage1_group1',
+  title: '小组1：西南枢纽站数据类型选择',
+  description: '为5号线"西南枢纽"建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？',
+  stationName: '西南枢纽',
+  group: 'group1',
+  stage: 1,
+  needTeacherCheck: false,
+  baseScore: 10,
+  answer: '',
+  isReviewed: true,
+  features: [
+    {
+      key: 'name',
+      label: '站点名',
+      correctAnswer: 'string',
+      explanation: '站点名是文本信息，应该使用字符串类型存储',
+      baseScore: 10,
+    },
+    {
+      key: 'distance',
+      label: '距离下一站的距离（KM）',
+      correctAnswer: 'float',
+      baseScore: 10,
+      explanation: '距离通常包含小数，应该使用浮点型存储'
+    },
+    {
+      key: 'isTransfer',
+      label: '是否为换乘站',
+      correctAnswer: 'bool',
+      baseScore: 10,
+      explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
+    },
+    {
+      key: 'capacity',
+      label: '最大客流数',
+      correctAnswer: 'int',
+      baseScore: 10,
+      explanation: '客流数是整数，应该使用整型存储'
+    },
+    {
+      key: 'id',
+      label: '站点ID编号',
+      correctAnswer: 'int',
+      baseScore: 10,
+      explanation: 'ID编号通常是整数，应该使用整型存储'
+    }
+  ]
 }
 
-// 小组题目数据
-const groupQuestions = reactive([
-  {
-    id: 1,
-    title: '小组1：西南枢纽站',
-    stationName: '西南枢纽',
-    question: '为5号线"西南枢纽"建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？',
-    answers: {
-      name: '',
-      distance: '',
-      isTransfer: '',
-      capacity: '',
-      id: ''
-    },
-    completed: false,
-    stationInfo: changchunLine5Stations.find(s => s.name === '西南枢纽')
-  },
-  {
-    id: 2,
-    title: '小组2：超强街站',
-    stationName: '超强街',
-    question: '为5号线"超强街"建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？',
-    answers: {
-      name: '',
-      distance: '',
-      isTransfer: '',
-      capacity: '',
-      id: ''
-    },
-    completed: false,
-    stationInfo: changchunLine5Stations.find(s => s.name === '超强街')
-  },
-  {
-    id: 3,
-    title: '小组3：硅谷广场站',
-    stationName: '硅谷广场',
-    question: '为5号线"硅谷广场"建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？',
-    answers: {
-      name: '',
-      distance: '',
-      isTransfer: '',
-      capacity: '',
-      id: ''
-    },
-    completed: false,
-    stationInfo: changchunLine5Stations.find(s => s.name === '硅谷广场')
-  },
-  {
-    id: 4,
-    title: '小组4：人民广场站',
-    stationName: '人民广场',
-    question: '为5号线"人民广场"建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？',
-    answers: {
-      name: '',
-      distance: '',
-      isTransfer: '',
-      capacity: '',
-      id: ''
-    },
-    completed: false,
-    stationInfo: changchunLine5Stations.find(s => s.name === '人民广场')
-  }
-])
-
 // 计算属性
-const completedGroups = computed(() => {
-  return groupQuestions.filter(group => group.completed).length
-})
-
-const totalGroups = computed(() => groupQuestions.length)
-
-const completionPercentage = computed(() => {
-  return Math.round((completedGroups.value / totalGroups.value) * 100)
-})
-
-const progressColor = computed(() => {
-  const percentage = completionPercentage.value
-  if (percentage === 100) return '#67c23a'
-  if (percentage >= 50) return '#e6a23c'
-  return '#f56c6c'
+const isAnswerComplete = computed(() => {
+  return Object.values(answers).every(answer => answer !== '')
 })
 
 // 方法
-const handleAnswerChange = (groupId, featureKey, value) => {
-  const group = groupQuestions.find(g => g.id === groupId)
-  if (group) {
-    group.answers[featureKey] = value
-  }
-}
-
-const isAnswerComplete = (groupId) => {
-  const group = groupQuestions.find(g => g.id === groupId)
-  if (!group) return false
-  
-  return Object.values(group.answers).every(answer => answer !== '')
+const handleAnswerChange = (featureKey, value) => {
+  answers[featureKey] = value
+  console.log(answers)
 }
 
 const getDataTypeLabel = (value) => {
@@ -266,37 +230,72 @@ const getDataTypeLabel = (value) => {
   return option ? option.label : value
 }
 
-const submitAnswer = async (groupId) => {
-  const group = groupQuestions.find(g => g.id === groupId)
-  if (!group || !isAnswerComplete(groupId)) {
+const submitAnswer = async () => {
+  if (!isAnswerComplete.value) {
     ElMessage.warning('请完成所有选择后再提交')
     return
   }
 
   submitting.value = true
+
+  let submitVal = answerCheck(currentQuestion.group,currentQuestion.stage,JSON.stringify(answers))
+
+  totalScore.value = 0;
+
+  for( let currentFeature of currentQuestion.features) {
+    if( answers[currentFeature.key] === currentFeature.correctAnswer) {
+      totalScore.value += currentFeature.baseScore
+    }
+  }
   
   try {
-    // 模拟提交延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // 标记为已完成
-    group.completed = true
-    
-    // 计算得分
-    let correctCount = 0
-    Object.keys(correctAnswers).forEach(key => {
-      if (group.answers[key] === correctAnswers[key]) {
-        correctCount++
-      }
+    // 准备正确答案对象
+    const correctAnswers = {}
+    currentQuestion.features.forEach(feature => {
+      correctAnswers[feature.key] = feature.correctAnswer
     })
-    
-    const score = (correctCount / Object.keys(correctAnswers).length) * 100
-    
-    ElMessage.success(`提交成功！得分：${Math.round(score)}分，${group.stationName}站题目已完成！`)
+
+    // 使用API模块提交到后台
+    console.log('group1 stage1 post createQuestion begin ->')
+    const response = await questionApi.createQuestion({
+      ...currentQuestion,
+      baseScore: totalScore.value, // 基础分, 自动评分时候,就是这个问题的分数
+      isReviewed:true,
+      group: "group" + userStore.userGroup,
+      stage:1,
+      description: `为5号线${trainStation }建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？`,
+      answer: JSON.stringify(answers),
+    })
+    if(totalScore.value == 50) {
+      celebtrate()
+    }
+    console.log(answers)
+    console.log(response)
+    if (response) {
+      // 标记为已完成
+      isCompleted.value = true
+      
+      ElMessage.success(`提交成功！等待老师审核！`)
+      
+      console.log('提交成功:', response)
+    } else {
+      throw new Error(response.message || '提交失败')
+    }
     
   } catch (error) {
-    ElMessage.error('提交失败，请重试')
     console.error('Submit error:', error)
+    
+    if (error.response) {
+      // 服务器返回了错误响应
+      const errorMessage = error.response.data?.message || '服务器错误'
+      ElMessage.error(`提交失败：${errorMessage}`)
+    } else if (error.request) {
+      // 请求发出但没有收到响应
+      ElMessage.error('网络错误，请检查网络连接')
+    } else {
+      // 其他错误
+      ElMessage.error('提交失败，请重试')
+    }
   } finally {
     submitting.value = false
   }
@@ -305,8 +304,7 @@ const submitAnswer = async (groupId) => {
 
 
 onMounted(() => {
-  console.log('Stage1.vue: 组件已挂载')
-  console.log('当前用户组:', currentGroup.value)
+  console.log('Group1 Stage1.vue: 组件已挂载')
 })
 </script>
 
@@ -338,14 +336,8 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-.questions-section {
+.question-section {
   margin-bottom: 30px;
-}
-
-.group-questions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-  gap: 20px;
 }
 
 .question-card {
@@ -353,17 +345,7 @@ onMounted(() => {
   border-radius: 12px;
   padding: 20px;
   background: white;
-  transition: all 0.3s ease;
-}
-
-.question-card.current {
-  border-color: #409eff;
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
-}
-
-.question-card.completed {
-  border-color: #67c23a;
-  background: #f0f9ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .question-header {
@@ -448,18 +430,26 @@ onMounted(() => {
 
 .answer-item {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: white;
+  border-radius: 6px;
 }
 
 .feature-name {
-  min-width: 120px;
   font-weight: 500;
 }
 
 .user-answer {
   font-size: 12px;
   color: #f56c6c;
+}
+
+.explanation {
+  font-size: 12px;
+  color: #67c23a;
+  font-style: italic;
 }
 
 .station-info-display {
@@ -490,31 +480,8 @@ onMounted(() => {
   color: #2c3e50;
 }
 
-.progress-section {
-  text-align: center;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  margin-top: 30px;
-}
-
-.progress-section h3 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-}
-
-.progress-text {
-  margin-top: 10px;
-  color: #7f8c8d;
-  font-size: 14px;
-}
-
 /* 响应式调整 */
 @media (max-width: 768px) {
-  .group-questions {
-    grid-template-columns: 1fr;
-  }
-  
   .feature-item {
     flex-direction: column;
     align-items: stretch;

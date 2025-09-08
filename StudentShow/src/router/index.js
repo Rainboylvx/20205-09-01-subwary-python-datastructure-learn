@@ -16,25 +16,8 @@ const Stage2 = () => import('@/views/all/Stage2.vue')
 // 阶段三：路线管理（所有组共享）
 const Stage3 = () => import('@/views/all/Stage3.vue')
 
-// 小组1的页面
-const Group1Stage1 = () => import('@/views/group1/Stage1.vue')
-const Group1Stage2 = () => import('@/views/group1/Stage2.vue')
-const Group1Stage3 = () => import('@/views/group1/Stage3.vue')
-
-// 小组2的页面
-const Group2Stage1 = () => import('@/views/group2/Stage1.vue')
-const Group2Stage2 = () => import('@/views/group2/Stage2.vue')
-const Group2Stage3 = () => import('@/views/group2/Stage3.vue')
-
-// 小组3的页面
-const Group3Stage1 = () => import('@/views/group3/Stage1.vue')
-const Group3Stage2 = () => import('@/views/group3/Stage2.vue')
-const Group3Stage3 = () => import('@/views/group3/Stage3.vue')
-
-// 小组4的页面
-const Group4Stage1 = () => import('@/views/group4/Stage1.vue')
-const Group4Stage2 = () => import('@/views/group4/Stage2.vue')
-const Group4Stage3 = () => import('@/views/group4/Stage3.vue')
+// 所有小组都使用 all 目录下的 stage 文件
+// 移除了各个小组独立的 stage 文件导入
 
 // 管理员页面
 const Admin = () => import('@/views/admin/admin.vue')
@@ -82,86 +65,6 @@ const routes = [
     name: 'Stage3',
     component: Stage3,
     meta: { requiresAuth: true, stage: 3 } // 需要登录，阶段3
-  },
-  
-  // 小组1的阶段页面
-  {
-    path: '/group1/stage1',
-    name: 'Group1Stage1',
-    component: Group1Stage1,
-    meta: { requiresAuth: true, stage: 1, group: 1 } // 需要登录，阶段1，仅小组1可访问
-  },
-  {
-    path: '/group1/stage2',
-    name: 'Group1Stage2',
-    component: Group1Stage2,
-    meta: { requiresAuth: true, stage: 2, group: 1 } // 需要登录，阶段2，仅小组1可访问
-  },
-  {
-    path: '/group1/stage3',
-    name: 'Group1Stage3',
-    component: Group1Stage3,
-    meta: { requiresAuth: true, stage: 3, group: 1 } // 需要登录，阶段3，仅小组1可访问
-  },
-  
-  // 小组2的阶段页面
-  {
-    path: '/group2/stage1',
-    name: 'Group2Stage1',
-    component: Group2Stage1,
-    meta: { requiresAuth: true, stage: 1, group: 2 } // 需要登录，阶段1，仅小组2可访问
-  },
-  {
-    path: '/group2/stage2',
-    name: 'Group2Stage2',
-    component: Group2Stage2,
-    meta: { requiresAuth: true, stage: 2, group: 2 } // 需要登录，阶段2，仅小组2可访问
-  },
-  {
-    path: '/group2/stage3',
-    name: 'Group2Stage3',
-    component: Group2Stage3,
-    meta: { requiresAuth: true, stage: 3, group: 2 } // 需要登录，阶段3，仅小组2可访问
-  },
-  
-  // 小组3的阶段页面
-  {
-    path: '/group3/stage1',
-    name: 'Group3Stage1',
-    component: Group3Stage1,
-    meta: { requiresAuth: true, stage: 1, group: 3 } // 需要登录，阶段1，仅小组3可访问
-  },
-  {
-    path: '/group3/stage2',
-    name: 'Group3Stage2',
-    component: Group3Stage2,
-    meta: { requiresAuth: true, stage: 2, group: 3 } // 需要登录，阶段2，仅小组3可访问
-  },
-  {
-    path: '/group3/stage3',
-    name: 'Group3Stage3',
-    component: Group3Stage3,
-    meta: { requiresAuth: true, stage: 3, group: 3 } // 需要登录，阶段3，仅小组3可访问
-  },
-  
-  // 小组4的阶段页面
-  {
-    path: '/group4/stage1',
-    name: 'Group4Stage1',
-    component: Group4Stage1,
-    meta: { requiresAuth: true, stage: 1, group: 4 } // 需要登录，阶段1，仅小组4可访问
-  },
-  {
-    path: '/group4/stage2',
-    name: 'Group4Stage2',
-    component: Group4Stage2,
-    meta: { requiresAuth: true, stage: 2, group: 4 } // 需要登录，阶段2，仅小组4可访问
-  },
-  {
-    path: '/group4/stage3',
-    name: 'Group4Stage3',
-    component: Group4Stage3,
-    meta: { requiresAuth: true, stage: 3, group: 4 } // 需要登录，阶段3，仅小组4可访问
   },
   
   // 未匹配路径重定向到登录页
