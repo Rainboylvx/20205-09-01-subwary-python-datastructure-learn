@@ -9,7 +9,7 @@ const ScoreSchema = new mongoose.Schema({
   group: {
     type: String,
     required: true,
-    enum: ['audio', 'video', 'image', 'text']
+    // enum: ['audio', 'video', 'image', 'text']
   },
   question: {
     type: mongoose.Schema.Types.ObjectId,

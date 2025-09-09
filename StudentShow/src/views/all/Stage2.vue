@@ -2,7 +2,7 @@
   <div class="stage2-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">阶段二：站点管理</h1>
+      <h1 class="stage-title">阶段三：站点管理</h1>
       <p class="stage-description">
         要建立完整5号线的路线信息，如何将数据整合？从西南枢纽站到东大街站，需要选择合适的数据管理（组合）方式存储整个线路的所有站点信息。
       </p>
@@ -63,6 +63,13 @@
               提交答案
             </el-button>
           </div>
+
+          <!-- 分数显示区域 -->
+          <ScoreDisplay 
+            v-if="isCompleted" 
+            :currentScore="currentScore" 
+            :totalScore="50" 
+          />
 
           <!-- 答案展示 -->
           <div v-if="isCompleted" class="answer-display">
@@ -183,6 +190,8 @@ import { ElMessage } from 'element-plus'
 import { changchunLine5Stations, dataManagementOptions } from '@/data/subwayStations'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi } from '@/api'
+import { celebtrate } from '@/api/confetti'
+import ScoreDisplay from '@/components/ScoreDisplay.vue'
 
 console.log('Stage2.vue: 组件初始化')
 
@@ -193,6 +202,7 @@ const currentGroup = computed(() => userStore.userGroup)
 const submitting = ref(false)
 const isCompleted = ref(false)
 const selectedOptions = ref([])
+const currentScore = ref(0)
 
 // 动画相关
 const animationPlaying = ref(false)
@@ -210,7 +220,7 @@ const bestAnswer = 'list'
 // 当前题目信息
 const currentQuestion = {
   id: 'stage2_all_groups',
-  title: '阶段二：站点管理 - 数据管理方式选择',
+  title: '阶段三：站点管理 - 数据管理方式选择',
   description: '要建立完整5号线的路线信息，从西南枢纽站到东大街站，可以选择用什么样的数据管理（组合）方式存储整个线路的所有站点信息？',
   group: 'all',
   stage: 2,
@@ -282,17 +292,24 @@ const submitAnswer = async () => {
     // 计算得分
     let score = 0
     if (selectedOptions.value.includes(bestAnswer)) {
-      score = 100 // 选择了最佳答案
+      score = 50 // 选择了最佳答案
     } else if (selectedOptions.value.some(opt => correctOptions.includes(opt))) {
-      score = 70 // 选择了正确答案但不是最佳
+      score = 30 // 选择了正确答案但不是最佳
     } else {
-      score = 30 // 基础分
+      score = 10 // 基础分
+    }
+
+    // 保存分数到响应式变量
+    currentScore.value = score
+
+    if(score == 50) {
+      celebtrate()
     }
 
     // 准备答案数据
     const answerData = {
       selectedOptions: selectedOptions.value,
-      score: score,
+      baseScore: score,
       correctOptions: correctOptions,
       bestAnswer: bestAnswer
     }
@@ -311,7 +328,7 @@ const submitAnswer = async () => {
       // 标记为已完成
       isCompleted.value = true
       
-      ElMessage.success(`提交成功！等待老师审核！得分：${score}分`)
+      ElMessage.success(`提交成功！得分：${score}分`)
       
       console.log('提交成功:', response)
     } else {

@@ -8,7 +8,7 @@ module.exports = function(io, socket) {
       const { stage } = data;
       
       // 验证阶段值
-      if (!stage || stage < 1 || stage > 5) {
+      if ( stage < 0 || stage > 5) {
         socket.emit('stage:error', { message: '无效的阶段值' });
         return;
       }

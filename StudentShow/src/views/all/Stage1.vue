@@ -2,7 +2,7 @@
   <div class="stage1-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">小组{{ userStore.userGroup }} - 阶段一：{{ trainStation }}站数据类型选择</h1>
+      <h1 class="stage-title">小组{{ userStore.userGroup }} - 阶段二：{{ trainStation }}站数据类型选择</h1>
       <p class="stage-description">
         为5号线{{ trainStation }}建立数字站点，在计算机内存储时，可以怎样描述该站点的特征？
       </p>
@@ -12,7 +12,7 @@
     <div class="question-section">
       <div class="question-card">
         <div class="question-header">
-          <h3>小组{{ userStore.userGroup }} - 阶段一：{{ trainStation }}站数据类型选择</h3>
+          <h3>小组{{ userStore.userGroup }} - 阶段二：{{ trainStation }}站数据类型选择</h3>
           <div class="question-status">
             <el-tag 
               :type="isCompleted ? 'success' : 'primary'"

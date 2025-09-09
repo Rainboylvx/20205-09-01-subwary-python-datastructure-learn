@@ -2,7 +2,7 @@
   <div class="stage3-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">阶段三：路线管理</h1>
+      <h1 class="stage-title">阶段四：路线管理</h1>
       <p class="stage-description">
         从学校出发，在"超强街"进站：遇到以下问题，分析出行需求有何不同，在不同情况下如何梳理站点之间的逻辑联系？
       </p>
@@ -83,6 +83,14 @@
         </div>
       </div>
 
+             <!-- 交互式图可视化 -->
+             <div class="interactive-section">
+          <h3>交互式图学习</h3>
+          <p class="section-description">
+            通过下面的交互式图，你可以亲手构建地铁网络，体验图数据结构的特点：
+          </p>
+          <InteractiveGraph />
+        </div>
       <!-- 右侧：问题分析 -->
       <div class="analysis-section">
         <h3>数据结构分析</h3>
@@ -247,6 +255,8 @@
     <div v-if="allCompleted" class="summary-section">
       <h3>学习总结</h3>
       <div class="summary-content">
+ 
+
         <div class="summary-card">
           <h4>数据结构应用总结</h4>
           <p>通过分析地铁站点的出行问题，我们了解了不同数据结构的特点：</p>
@@ -264,7 +274,7 @@
             :color="progressColor"
             :stroke-width="10"
           />
-          <p>恭喜完成阶段三的所有题目！</p>
+          <p>恭喜完成阶段四的所有题目！</p>
         </div>
       </div>
     </div>
@@ -277,6 +287,7 @@ import { ElMessage } from 'element-plus'
 import { changchunLine5Stations, logicStructureOptions } from '@/data/subwayStations'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi } from '@/api'
+import InteractiveGraph from '@/components/InteractiveGraph.vue'
 
 console.log('Stage3.vue: 组件初始化')
 
@@ -399,7 +410,7 @@ const submitAnswer = async (questionId) => {
     // 准备题目数据
     const questionData = {
       id: `stage3_question_${questionId}`,
-      title: `阶段三路线分析 - ${question.title}`,
+      title: `阶段四路线分析 - ${question.title}`,
       description: question.title,
       group: 'all',
       stage: 3,
@@ -466,7 +477,7 @@ const submitStructureAnswer = async () => {
     // 准备结构类型题目数据
     const questionData = {
       id: 'stage3_structure_analysis',
-      title: '阶段三：数据结构类型分析',
+      title: '阶段四：数据结构类型分析',
       description: '分析地铁路线管理应该采用什么样的数据结构',
       group: 'all',
       stage: 3,
@@ -964,6 +975,27 @@ onMounted(() => {
   .graph-representation {
     align-items: stretch;
   }
+}
+
+/* 交互式图部分样式 */
+.interactive-section {
+  margin: 30px 0;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border-left: 4px solid #409eff;
+}
+
+.interactive-section h3 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.section-description {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  font-size: 16px;
 }
 </style>
 

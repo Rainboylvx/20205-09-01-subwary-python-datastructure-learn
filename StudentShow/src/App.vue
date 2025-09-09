@@ -51,19 +51,12 @@ onBeforeMount(() => {
  * @param {number} group - 用户所属组 (1-4)
  */
 const navigateBasedOnStageAndGroup = (stage, group) => {
-  if (stage === 0) {
-    // 准备阶段，所有组共享
-    console.log('StudentShow App.vue: 导航到准备阶段页面:', '/preparation')
-    router.push({ path: '/preparation' })
-  } else if (stage == 1 || stage === 2 || stage === 3) {
+  if (stage >=0 && stage <= 5) {
     // 阶段二、三 - 数据结构学习阶段，所有组共享
     console.log('StudentShow App.vue: 导航到公共阶段页面:', `/all/stage${stage}`)
     router.push({ path: `/all/stage${stage}` })
-  } else if (group >= 1 && group <= 4) {
-    // 小组特定阶段页面
-    console.log('StudentShow App.vue: 导航到小组阶段页面:', `/group${group}/stage${stage}`)
-    router.push({ path: `/group${group}/stage${stage}` })
-  } else {
+  } 
+  else {
     // 默认回到登录页
     console.log('StudentShow App.vue: 无匹配路由，返回登录页')
     router.push('/')

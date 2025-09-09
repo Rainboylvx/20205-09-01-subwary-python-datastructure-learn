@@ -37,6 +37,19 @@ exports.createQuestion = async (req, res) => {
     }
     console.log('createQuestion logs:',{ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer,isReviewed})
     const question = await createQuestionApi({ title, description, group, stage, needTeacherCheck, baseScore, answeredBy ,answer,isReviewed});
+    if( isReviewed ===  true) {
+      // 已经审核过了，不需要审核
+      // 那么就给对应的用户增加分数
+      const user = await Score.create({
+        user: answeredBy,
+        group: group,
+        score: baseScore,
+        type: 'answer',
+        stage: stage,
+        question: question._id // 此分数是对应哪一个问题
+      });
+      await user.save();
+    }
 
     const io = req.app.get('io');
     // 广播到教师端，通知前端调用API获取答案

@@ -7,6 +7,8 @@ const Login = () => import('@/views/Login.vue')
 // 准备阶段（所有组共享）
 const PreparationStage = () => import('@/views/all/PreparationStage.vue')
 
+const Stage0 = () => import('@/views/all/Stage0.vue')
+
 // 阶段一：站点建立（所有组共享）
 const Stage1 = () => import('@/views/all/Stage1.vue')
 
@@ -40,10 +42,10 @@ const routes = [
   },
   // 准备阶段（所有组共享）
   {
-    path: '/preparation',
-    name: 'PreparationStage',
-    component: PreparationStage,
-    meta: { requiresAuth: true, stage: 0 } // 需要登录，准备阶段
+    path: '/all/stage0',
+    name: 'Stage0',
+    component: Stage0,
+    meta: { requiresAuth: true, stage: 0 } // 需要登录，阶段1
   },
   // 阶段一：站点建立（所有组共享）
   {

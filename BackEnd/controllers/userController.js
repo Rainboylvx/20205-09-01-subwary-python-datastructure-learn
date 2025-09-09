@@ -28,7 +28,17 @@ exports.getCurrentUser = async (req, res) => {
  */
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select('-password');
+    const users = await User.find()
+      .select('-password')
+      .populate({
+        path: 'scores',
+        options: { sort: { createdAt: -1 } } // 按创建时间倒序排列
+      });
+    
+      //计算每一个用户的总分
+      users.forEach(user => {
+        user.score = user.scores.reduce((sum, score) => sum + score.score, 0)
+      })
     res.json(users);
   } catch (err) {
     console.error(`获取所有用户失败: ${err.message}`);

@@ -71,31 +71,33 @@
               @slide-change="onSlideChange"
               class="subway-swiper"
             >
-              <!-- 阶段一：散点图 -->
+              <!-- 阶段二：散点图 -->
               <swiper-slide class="subway-slide">
                 <div class="slide-header">
-                  <h4>阶段一：站点建立 - 散点图</h4>
+                  <h4>阶段二：站点建立 - 散点图</h4>
                   <p>4个独立的地铁站点，展示数据类型概念</p>
                 </div>
                 <div ref="cytoscapeStage1" class="cytoscape-container stage1-container"></div>
               </swiper-slide>
 
-              <!-- 阶段二：列表图 -->
+              <!-- 阶段三：列表图 -->
               <swiper-slide class="subway-slide">
                 <div class="slide-header">
-                  <h4>阶段二：站点管理 - 线性列表</h4>
+                  <h4>阶段三：站点管理 - 线性列表</h4>
                   <p>4个站点连成一条线路，展示数据管理概念</p>
                 </div>
                 <div ref="cytoscapeStage2" class="cytoscape-container stage2-container"></div>
               </swiper-slide>
 
-              <!-- 阶段三：网络图 -->
+              <!-- 阶段四：网络图 -->
               <swiper-slide class="subway-slide">
                 <div class="slide-header">
-                  <h4>阶段三：路线管理 - 网络图</h4>
-                  <p>站点间的复杂连接关系，展示图数据结构</p>
+                  <h4>阶段四：路线管理 - 交互式网络图</h4>
+                  <p>点击站点创建连线，点击连线删除，体验图数据结构的交互操作</p>
                 </div>
-                <div ref="cytoscapeStage3" class="cytoscape-container stage3-container"></div>
+                <div class="interactive-graph-wrapper">
+                  <InteractiveGraph />
+                </div>
               </swiper-slide>
             </swiper>
           </div>
@@ -395,6 +397,7 @@ import { userApi, questionApi } from '@/api'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Navigation, Pagination } from 'swiper/modules'
 import cytoscape from 'cytoscape'
+import InteractiveGraph from '@/components/InteractiveGraph.vue'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
@@ -410,6 +413,10 @@ const refreshingUsers = ref(false)
 const refreshingAnswers = ref(false)
 const onlineUserCount = ref(0)
 
+const  user_total_score = function(user) {
+  return user.scores.reduce((sum, score) => sum + score.score, 0)
+}
+
 // 分组数据
 const groups = ref([
   { id: '1', name: '组一', users: [] },
@@ -420,10 +427,10 @@ const groups = ref([
 
 // 阶段定义
 const stages = [
-  { value: 0, label: '准备阶段' },
-  { value: 1, label: '阶段一' },
-  { value: 2, label: '阶段二' },
-  { value: 3, label: '阶段三' }
+  { value: 0, label: '阶段一' },
+  { value: 1, label: '阶段二' },
+  { value: 2, label: '阶段三' },
+  { value: 3, label: '阶段四' }
 ]
 
 // 答案管理
@@ -446,11 +453,9 @@ const subwaySwiper = ref(null)
 const swiperInstance = ref(null)
 const cytoscapeStage1 = ref(null)
 const cytoscapeStage2 = ref(null)
-const cytoscapeStage3 = ref(null)
 const cytoscapeInstances = ref({
   stage1: null,
-  stage2: null,
-  stage3: null
+  stage2: null
 })
 
 // ==================== 计算属性 ====================
@@ -837,56 +842,7 @@ const initCytoscapeGraphs = async () => {
     })
   }
 
-  // 阶段三：网络图
-  if (cytoscapeStage3.value) {
-    const networkElements = [
-      ...stations.map(station => ({
-        data: { id: station.id, label: station.name, color: station.color }
-      })),
-      { data: { id: 'edge1', source: 'southwest', target: 'chaoqiang' } },
-      { data: { id: 'edge2', source: 'chaoqiang', target: 'silicon' } },
-      { data: { id: 'edge3', source: 'silicon', target: 'people' } },
-      { data: { id: 'edge4', source: 'southwest', target: 'silicon' } },
-      { data: { id: 'edge5', source: 'chaoqiang', target: 'people' } },
-      { data: { id: 'edge6', source: 'southwest', target: 'people' } }
-    ]
-
-    cytoscapeInstances.value.stage3 = cytoscape({
-      container: cytoscapeStage3.value,
-      elements: networkElements,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': 'data(color)',
-            'label': 'data(label)',
-            'width': 50,
-            'height': 50,
-            'text-valign': 'center',
-            'text-halign': 'center',
-            'color': '#fff',
-            'font-size': '10px',
-            'font-weight': 'bold'
-          }
-        },
-        {
-          selector: 'edge',
-          style: {
-            'width': 3,
-            'line-color': '#1E88E5',
-            'target-arrow-color': '#1E88E5',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier',
-            'opacity': 0.7
-          }
-        }
-      ],
-      layout: {
-        name: 'circle',
-        padding: 50
-      }
-    })
-  }
+  // 阶段三现在使用 InteractiveGraph 组件，不需要手动初始化
 }
 
 // ==================== 阶段控制 ====================
@@ -920,6 +876,7 @@ const fetchUsers = async () => {
   try {
     refreshingUsers.value = true
     const usersData = await userApi.getUsers()
+    console.log('Admin.vue: 获取用户数据:', usersData)
     
     // 重置分组数据
     groups.value.forEach(group => {
@@ -992,6 +949,7 @@ const refreshUsers = () => {
 }
 
 const refreshAnswers = () => {
+  refreshUsers()
   fetchAnswers()
 }
 
@@ -1332,6 +1290,15 @@ defineExpose({
 
 .stage3-container {
   border-left: 4px solid #45B7D1;
+}
+
+.interactive-graph-wrapper {
+  flex: 1;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e1e8ed;
+  min-height: 200px;
+  overflow: hidden;
 }
 
 /* Swiper导航样式覆盖 */

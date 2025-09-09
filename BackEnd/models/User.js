@@ -42,4 +42,15 @@ const UserSchema = new mongoose.Schema({
   }
 });
 
+// 虚拟字段：关联用户的所有分数记录
+UserSchema.virtual('scores', {
+  ref: 'Score',
+  localField: '_id',
+  foreignField: 'user'
+});
+
+// 确保虚拟字段在JSON序列化时被包含
+UserSchema.set('toJSON', { virtuals: true });
+UserSchema.set('toObject', { virtuals: true });
+
 module.exports = mongoose.model('User', UserSchema); 
