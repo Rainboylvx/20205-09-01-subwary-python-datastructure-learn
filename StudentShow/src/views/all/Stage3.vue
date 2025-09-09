@@ -8,6 +8,94 @@
       </p>
     </div>
 
+    <!-- 探究问题区域 -->
+    <div class="exploration-section">
+      <div class="exploration-card">
+        <h3 class="exploration-title">探究问题四：</h3>
+        <div class="exploration-content">
+          <p class="exploration-question">
+            不同路线查询需求下所需要的导航数据信息有何不同，如何分类？
+          </p>
+          
+          <!-- 三种导航需求 -->
+          <div class="navigation-needs">
+            <!-- 导航需求一 -->
+            <div class="navigation-need">
+              <h4>导航需求一：</h4>
+              <p class="need-description">
+                在导航中查询整条线路的所有站点，需要怎样管理站点数据？
+              </p>
+              <div class="video-section">
+                <div class="video-container">
+                  <video 
+                    controls 
+                    width="100%" 
+                    height="300"
+                    preload="metadata"
+                    class="navigation-video"
+                  >
+                    <source src="/整条线路驱动.mp4" type="video/mp4">
+                    您的浏览器不支持视频播放。
+                  </video>
+                  <p class="video-caption">查询整条线路视频演示</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 导航需求二 -->
+            <div class="navigation-need">
+              <h4>导航需求二：</h4>
+              <p class="need-description">
+                在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？
+              </p>
+              <div class="video-section">
+                <div class="video-container">
+                  <video 
+                    controls 
+                    width="100%" 
+                    height="300"
+                    preload="metadata"
+                    class="navigation-video"
+                  >
+                    <source src="/树形结构驱动.mp4" type="video/mp4">
+                    您的浏览器不支持视频播放。
+                  </video>
+                  <p class="video-caption">树形结构视频演示</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 导航需求三 -->
+            <div class="navigation-need">
+              <h4>导航需求三：</h4>
+              <p class="need-description">
+                在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？
+              </p>
+              <div class="video-section">
+                <div class="video-container">
+                  <video 
+                    controls 
+                    width="100%" 
+                    height="300"
+                    preload="metadata"
+                    class="navigation-video"
+                  >
+                    <source src="/站点之间可行路线驱动.mp4" type="video/mp4">
+                    您的浏览器不支持视频播放。
+                  </video>
+                  <p class="video-caption">可行路线视频演示</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="analysis-prompt">
+            <p><strong>请利用工具分析数据的逻辑结构，对比不同。</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 主要内容区域 -->
     <div class="main-content">
       <!-- 左侧：长春地铁地图 -->
@@ -557,6 +645,104 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+/* 探究问题区域 */
+.exploration-section {
+  margin-bottom: 30px;
+}
+
+.exploration-card {
+  border: 2px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 25px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.exploration-title {
+  color: #2c3e50;
+  font-size: 22px;
+  margin-bottom: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.exploration-content {
+  line-height: 1.6;
+}
+
+.exploration-question {
+  color: #34495e;
+  font-size: 18px;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-left: 4px solid #3498db;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.navigation-needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.navigation-need {
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 20px;
+  background: #fafbfc;
+}
+
+.navigation-need h4 {
+  color: #2c3e50;
+  font-size: 16px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.need-description {
+  color: #5a6c7d;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.video-section {
+  margin-top: 15px;
+}
+
+.navigation-video {
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.video-caption {
+  text-align: center;
+  color: #7f8c8d;
+  font-size: 12px;
+  margin-top: 8px;
+  font-style: italic;
+}
+
+.analysis-prompt {
+  margin-top: 25px;
+  padding: 15px;
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.analysis-prompt p {
+  color: #856404;
+  font-size: 16px;
+  margin: 0;
+}
+
 
 
 .stage-header {
@@ -1049,6 +1235,35 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
+  .exploration-title {
+    font-size: 18px;
+  }
+  
+  .exploration-question {
+    font-size: 16px;
+    padding: 12px;
+  }
+  
+  .navigation-needs {
+    grid-template-columns: 1fr;
+  }
+  
+  .navigation-need {
+    padding: 15px;
+  }
+  
+  .navigation-need h4 {
+    font-size: 14px;
+  }
+  
+  .need-description {
+    font-size: 13px;
+  }
+  
+  .analysis-prompt p {
+    font-size: 14px;
+  }
+  
   .line-stations {
     padding-left: 16px;
   }
