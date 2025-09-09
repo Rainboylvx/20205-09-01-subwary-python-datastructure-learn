@@ -79,11 +79,7 @@
               title="思考完成！"
               sub-title="您已成功完成准备阶段的思考，准备进入下一阶段的学习吧！"
             >
-              <template #extra>
-                <el-button type="primary" @click="goToNextStage">
-                  进入阶段一
-                </el-button>
-              </template>
+          
             </el-result>
           </div>
         </div>

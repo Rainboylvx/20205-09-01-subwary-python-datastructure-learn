@@ -43,10 +43,10 @@ const UserSchema = new mongoose.Schema({
 });
 
 // 虚拟字段：关联用户的所有分数记录
-UserSchema.virtual('scores', {
-  ref: 'Score',
+UserSchema.virtual('questions', {
+  ref: 'Question',
   localField: '_id',
-  foreignField: 'user'
+  foreignField: 'answeredBy'
 });
 
 // 确保虚拟字段在JSON序列化时被包含

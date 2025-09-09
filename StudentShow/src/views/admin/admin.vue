@@ -231,7 +231,7 @@
                     <div class="answer-status">
                       <el-tag
                         :type="answer.isReviewed ? 'success' : 'warning'"
-                        size="mini"
+                        size="small"
                       >
                         {{ answer.isReviewed ? '已审核' : '等待审核' }}
                       </el-tag>
@@ -368,7 +368,7 @@
               <span>{{ answer.title }}</span>
               <el-tag
                 :type="answer.isReviewed ? 'success' : 'warning'"
-                size="mini"
+                size="small"
               >
                 {{ answer.isReviewed ? `${answer.score}分` : '待审核' }}
               </el-tag>
@@ -969,6 +969,7 @@ const showUserDetail = (user) => {
 
 const showAnswerDetail = (answer) => {
   selectedAnswer.value = answer
+  console.log(selectedAnswer.value)
   reviewScore.value = answer.score || 0
   reviewComment.value = answer.comment || ''
   showAnswerModal.value = true
@@ -978,21 +979,14 @@ const confirmReview = async () => {
   try {
     reviewingAnswer.value = true
     
-    await questionApi.updateQuestionScore(selectedAnswer.value.id, {
+    await questionApi.updateQuestionScore(selectedAnswer.value._id, {
       score: reviewScore.value,
       comment: reviewComment.value,
       isReviewed: true
     })
     
-    // 更新本地数据
-    const answerIndex = answers.value.findIndex(a => a.id === selectedAnswer.value.id)
-    if (answerIndex !== -1) {
-      answers.value[answerIndex].score = reviewScore.value
-      answers.value[answerIndex].comment = reviewComment.value
-      answers.value[answerIndex].isReviewed = true
-    }
     
-    showAnswerModal.value = false
+    
     ElMessage.success('审核完成')
     
     // 刷新用户数据以更新分数
@@ -1456,9 +1450,6 @@ defineExpose({
   background: rgba(30, 136, 229, 0.08);
 }
 
-.user-item.offline {
-  /* opacity: 0.6; */
-}
 
 .user-avatar {
   position: relative;

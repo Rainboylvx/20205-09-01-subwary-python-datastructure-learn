@@ -80,10 +80,10 @@ const QuestionSchema = new mongoose.Schema({
   reviewedAt: {
     type: Date // 审核时间
   },
-  reviewedBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User' // 审核教师
-  },
+  // reviewedBy: {
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: 'User' // 审核教师
+  // },
   createdAt: {
     type: Date,
     default: Date.now

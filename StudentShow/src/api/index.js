@@ -155,6 +155,11 @@ export const questionApi = {
     return api.post('/questions', questionData)
   },
 
+  // 没有stage0.vue 单独创建了提交,它的作用是当有用户已经
+  createQuestion_for_stage0(questionData) {
+    return api.post('/questions/stage0', questionData)
+  },
+
   /**
    * 更新题目分数
    * @param {string} questionId - 题目ID
