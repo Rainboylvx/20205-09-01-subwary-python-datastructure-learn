@@ -133,19 +133,8 @@
                 </el-radio-group>
               </div>
               
-              <div class="submit-section" v-if="!question.completed && question.selectedAnswer">
-                <el-button 
-                  type="primary" 
-                  size="small"
-                  @click="submitAnswer(question.id)"
-                  :loading="submitting === question.id"
-                >
-                  提交答案
-                </el-button>
-              </div>
-              
               <!-- 答案解析 -->
-              <div v-if="question.completed" class="answer-explanation">
+              <div v-if="allQuestionsCompleted" class="answer-explanation">
                 <div class="correct-answer">
                   <strong>正确答案：</strong>
                   <el-tag 
@@ -187,18 +176,8 @@
               </el-radio-group>
             </div>
             
-            <div class="submit-section" v-if="!structureCompleted && structureAnswer">
-              <el-button 
-                type="primary"
-                @click="submitStructureAnswer"
-                :loading="structureSubmitting"
-              >
-                提交答案
-              </el-button>
-            </div>
-            
             <!-- 结构分析结果 -->
-            <div v-if="structureCompleted" class="structure-analysis">
+            <div v-if="allQuestionsCompleted" class="structure-analysis">
               <div class="correct-structure">
                 <strong>正确答案：</strong>
                 <el-tag 
@@ -248,6 +227,43 @@
             </div>
           </div>
         </div>
+
+        <!-- 统一
+         按钮 -->
+        <div class="unified-submit-section" v-if="!allQuestionsCompleted">
+          <div class="submit-info">
+            <p>请完成所有{{ totalQuestions + 1 }}个问题后提交：</p>
+            <div class="progress-info">
+              <span>已完成：{{ answeredQuestionsCount }}/{{ totalQuestions + 1 }}</span>
+              <el-progress 
+                :percentage="answerProgressPercentage" 
+                :stroke-width="6"
+                :show-text="false"
+              />
+            </div>
+          </div>
+          <el-button 
+            type="primary" 
+            size="large"
+            @click="submitAllAnswers"
+            :disabled="!allAnswersComplete"
+            :loading="submitting"
+          >
+            提交所有答案
+          </el-button>
+        </div>
+
+        <!-- 分数显示区域 -->
+        <div v-if="allQuestionsCompleted" class="score-section">
+          <div class="score-display">
+            <h4>总得分：{{ totalScore }}/{{ maxScore }}</h4>
+            <el-progress 
+              :percentage="Math.round((totalScore / maxScore) * 100)" 
+              :stroke-width="10"
+              :color="scoreColor"
+            />
+          </div>
+        </div>
       </div>
     </div>
 
@@ -295,10 +311,10 @@ const userStore = useUserStore()
 const currentGroup = computed(() => userStore.userGroup)
 
 // 响应式数据
-const submitting = ref(null)
+const submitting = ref(false)
 const structureAnswer = ref('')
-const structureCompleted = ref(false)
-const structureSubmitting = ref(false)
+const allQuestionsCompleted = ref(false)
+const totalScore = ref(0)
 
 // 问题数据
 const questions = reactive([
@@ -314,7 +330,7 @@ const questions = reactive([
     ],
     selectedAnswer: '',
     correctAnswer: 'A',
-    completed: false,
+    baseScore: 10,
     explanation: '从超强街到东大街，需要按照5号线的站点顺序依次经过：越达路→安新路→硅谷广场→工农大路→人民广场→大经路→东大街。这体现了线性数据结构的顺序访问特性。'
   },
   {
@@ -329,7 +345,7 @@ const questions = reactive([
     ],
     selectedAnswer: '',
     correctAnswer: 'A',
-    completed: false,
+    baseScore: 10,
     explanation: '超强街站位于西南枢纽和越达路之间，可以向两个方向行驶：向西到西南枢纽，向东到越达路。这体现了图结构中节点的多方向连接特性。'
   },
   {
@@ -344,7 +360,7 @@ const questions = reactive([
     ],
     selectedAnswer: '',
     correctAnswer: 'B',
-    completed: false,
+    baseScore: 10,
     explanation: '卫星广场站在1号线上，从5号线的超强街站出发，需要先到达人民广场站（5号线和1号线的换乘站），然后换乘1号线到达卫星广场。这体现了图结构中的路径搜索和换乘算法。'
   }
 ])
@@ -352,32 +368,52 @@ const questions = reactive([
 // 结构类型选择
 const structureOptions = logicStructureOptions
 const correctStructureAnswer = 'graph'
+const structureBaseScore = 10
+const maxScore = 40 // 总分：10+10+10+10
 
 // 计算属性
-const completedQuestions = computed(() => {
-  return questions.filter(q => q.completed).length
-})
-
 const totalQuestions = computed(() => questions.length)
 
-const questionsCompleted = computed(() => {
-  return completedQuestions.value === totalQuestions.value
+// 计算已回答问题数量（包括结构问题）
+const answeredQuestionsCount = computed(() => {
+  const questionsAnswered = questions.filter(q => q.selectedAnswer !== '').length
+  const structureAnswered = structureAnswer.value !== '' ? 1 : 0
+  return questionsAnswered + structureAnswered
 })
 
+// 检查所有答案是否完成
+const allAnswersComplete = computed(() => {
+  const allQuestionsAnswered = questions.every(q => q.selectedAnswer !== '')
+  return allQuestionsAnswered && structureAnswer.value !== ''
+})
+
+// 答题进度百分比
+const answerProgressPercentage = computed(() => {
+  const total = totalQuestions.value + 1
+  return Math.round((answeredQuestionsCount.value / total) * 100)
+})
+
+// 所有任务完成（包括提交）
 const allCompleted = computed(() => {
-  return questionsCompleted.value && structureCompleted.value
+  return allQuestionsCompleted.value
 })
 
 const completionPercentage = computed(() => {
-  const total = totalQuestions.value + 1 // +1 for structure question
-  const completed = completedQuestions.value + (structureCompleted.value ? 1 : 0)
-  return Math.round((completed / total) * 100)
+  return allQuestionsCompleted.value ? 100 : answerProgressPercentage.value
 })
 
 const progressColor = computed(() => {
   const percentage = completionPercentage.value
   if (percentage === 100) return '#67c23a'
   if (percentage >= 50) return '#e6a23c'
+  return '#f56c6c'
+})
+
+// 分数相关计算属性
+const scoreColor = computed(() => {
+  const percentage = Math.round((totalScore.value / maxScore) * 100)
+  if (percentage >= 80) return '#67c23a'
+  if (percentage >= 60) return '#e6a23c'
   return '#f56c6c'
 })
 
@@ -396,112 +432,96 @@ const handleAnswerChange = (questionId) => {
   console.log('答案变化:', questionId)
 }
 
-const submitAnswer = async (questionId) => {
-  const question = questions.find(q => q.id === questionId)
-  if (!question || !question.selectedAnswer) return
-
-  submitting.value = questionId
-  
-  try {
-    // 计算得分
-    const isCorrect = question.selectedAnswer === question.correctAnswer
-    const score = isCorrect ? 100 : 50
-    
-    // 准备题目数据
-    const questionData = {
-      id: `stage3_question_${questionId}`,
-      title: `阶段四路线分析 - ${question.title}`,
-      description: question.title,
-      group: 'all',
-      stage: 3,
-      needTeacherCheck: true,
-      baseScore: 10,
-      questionType: 'route_analysis',
-      answer: JSON.stringify({
-        questionId: questionId,
-        selectedAnswer: question.selectedAnswer,
-        correctAnswer: question.correctAnswer,
-        isCorrect: isCorrect,
-        score: score
-      })
-    }
-
-    // 使用API模块提交到后台
-    const response = await questionApi.createQuestion(questionData)
-    
-    console.log('提交的题目:', questionId, question.selectedAnswer)
-    console.log('提交响应:', response)
-    
-    if (response) {
-      question.completed = true
-      
-      ElMessage.success(`提交成功！等待老师审核！得分：${score}分`)
-      
-      // 如果所有题目完成
-      if (questionsCompleted.value) {
-        ElMessage.info('所有分析题目已完成，请继续回答结构类型问题')
-      }
-    } else {
-      throw new Error('提交失败')
-    }
-    
-  } catch (error) {
-    console.error('Submit error:', error)
-    
-    if (error.response) {
-      const errorMessage = error.response.data?.message || '服务器错误'
-      ElMessage.error(`提交失败：${errorMessage}`)
-    } else if (error.request) {
-      ElMessage.error('网络错误，请检查网络连接')
-    } else {
-      ElMessage.error('提交失败，请重试')
-    }
-  } finally {
-    submitting.value = null
-  }
-}
-
 const handleStructureAnswerChange = () => {
   console.log('结构答案变化:', structureAnswer.value)
 }
 
-const submitStructureAnswer = async () => {
-  if (!structureAnswer.value) return
+// 统一提交所有答案
+const submitAllAnswers = async () => {
+  if (!allAnswersComplete.value) {
+    ElMessage.warning('请完成所有问题后再提交')
+    return
+  }
 
-  structureSubmitting.value = true
+  submitting.value = true
   
   try {
-    const isCorrect = structureAnswer.value === correctStructureAnswer
-    const score = isCorrect ? 100 : 60
+    // 计算每个问题的得分
+    let currentScore = 0
+    const answerDetails = []
+
+    // 处理3个常规问题
+    questions.forEach(question => {
+      const isCorrect = question.selectedAnswer === question.correctAnswer
+      const questionScore = isCorrect ? question.baseScore : 0
+      currentScore += questionScore
+      
+      answerDetails.push({
+        questionId: question.id,
+        title: question.title,
+        selectedAnswer: question.selectedAnswer,
+        correctAnswer: question.correctAnswer,
+        isCorrect: isCorrect,
+        baseScore: question.baseScore,
+        actualScore: questionScore
+      })
+    })
+
+    // 处理结构类型问题
+    const isStructureCorrect = structureAnswer.value === correctStructureAnswer
+    const structureScore = isStructureCorrect ? structureBaseScore : 0
+    currentScore += structureScore
     
-    // 准备结构类型题目数据
+    answerDetails.push({
+      questionId: 'structure',
+      title: '数据结构类型分析',
+      selectedAnswer: structureAnswer.value,
+      correctAnswer: correctStructureAnswer,
+      isCorrect: isStructureCorrect,
+      baseScore: structureBaseScore,
+      actualScore: structureScore
+    })
+
+    // 保存总分
+    totalScore.value = currentScore
+
+    // 准备提交数据
     const questionData = {
-      id: 'stage3_structure_analysis',
-      title: '阶段四：数据结构类型分析',
-      description: '分析地铁路线管理应该采用什么样的数据结构',
-      group: 'all',
+      id: 'stage3_route_management',
+      title: '阶段四：路线管理综合分析',
+      description: '地铁路线管理的数据结构分析和应用',
+      group: userStore.userGroup,
       stage: 3,
       needTeacherCheck: true,
-      baseScore: 15,
-      questionType: 'structure_analysis',
-      answer: JSON.stringify({
-        selectedAnswer: structureAnswer.value,
-        correctAnswer: correctStructureAnswer,
-        isCorrect: isCorrect,
-        score: score
-      })
+      baseScore: currentScore,
+      isReviewed: true,
+      questionType: 'route_management_comprehensive',
+      answer: JSON.stringify(
+        answerDetails
+      )
     }
 
     // 使用API模块提交到后台
     const response = await questionApi.createQuestion(questionData)
     
-    console.log('提交的结构答案:', structureAnswer.value)
+    console.log('提交的所有答案:', answerDetails)
+    console.log('总分:', currentScore)
     console.log('提交响应:', response)
     
     if (response) {
-      structureCompleted.value = true
+      // 标记所有问题为已完成
+      allQuestionsCompleted.value = true
       
-      ElMessage.success(`提交成功！等待老师审核！得分：${score}分，所有题目已完成！`)
+      // 庆祝动画
+      if (currentScore === maxScore) {
+        // 导入庆祝函数并调用
+        import('@/api/confetti').then(({ celebtrate }) => {
+          celebtrate()
+        })
+      }
+      
+      ElMessage.success(`提交成功！总得分：${currentScore}/${maxScore}分`)
+      
     } else {
       throw new Error('提交失败')
     }
@@ -518,7 +538,7 @@ const submitStructureAnswer = async () => {
       ElMessage.error('提交失败，请重试')
     }
   } finally {
-    structureSubmitting.value = false
+    submitting.value = false
   }
 }
 
@@ -753,6 +773,71 @@ onMounted(() => {
   text-align: center;
 }
 
+/* 统一提交按钮区域 */
+.unified-submit-section {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f0f7ff;
+  border-radius: 12px;
+  border: 2px solid #409eff;
+  text-align: center;
+}
+
+.submit-info {
+  margin-bottom: 20px;
+}
+
+.submit-info p {
+  color: #2c3e50;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.progress-info span {
+  color: #5a6c7d;
+  font-size: 14px;
+}
+
+.unified-submit-section .el-progress {
+  width: 300px;
+}
+
+.unified-submit-section .el-button {
+  padding: 12px 30px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* 分数显示区域 */
+.score-section {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f0f9ff;
+  border-radius: 12px;
+  border: 2px solid #67c23a;
+  text-align: center;
+}
+
+.score-display h4 {
+  color: #2c3e50;
+  font-size: 20px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.score-section .el-progress {
+  width: 300px;
+  margin: 0 auto;
+}
+
 .answer-explanation {
   margin-top: 15px;
   padding: 15px;
@@ -974,6 +1059,19 @@ onMounted(() => {
   
   .graph-representation {
     align-items: stretch;
+  }
+  
+  .unified-submit-section .el-progress {
+    width: 250px;
+  }
+  
+  .score-section .el-progress {
+    width: 250px;
+  }
+  
+  .unified-submit-section .el-button {
+    padding: 10px 20px;
+    font-size: 14px;
   }
 }
 

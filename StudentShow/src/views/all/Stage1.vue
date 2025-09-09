@@ -8,6 +8,38 @@
       </p>
     </div>
 
+    <!-- 探究问题区域 -->
+    <div class="exploration-section">
+      <div class="exploration-card">
+        <h3 class="exploration-title">探究问题二：</h3>
+        <div class="exploration-content">
+          <p class="exploration-question">
+            "以'硅谷大街站'为例，我们需要告诉计算机关于这个站点的哪些信息？（忽略外观、颜色等）哪些是计算机导航时必需的核心信息？"用何种数据类型来表示这些属性呢？"
+          </p>
+          <p class="exploration-description">
+            地铁站点的特征在计算机内如何表述，用什么方式表述？
+          </p>
+          
+          <!-- 微课视频 -->
+          <div class="micro-course-section">
+            <h4>微课</h4>
+            <div class="video-container">
+              <video 
+                controls 
+                width="100%" 
+                height="400"
+                preload="metadata"
+                class="micro-course-video"
+              >
+                <source src="/stage1.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+              </video>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 题目展示区域 -->
     <div class="question-section">
       <div class="question-card">
@@ -336,6 +368,71 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+.exploration-section {
+  margin-bottom: 30px;
+}
+
+.exploration-card {
+  border: 2px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.exploration-title {
+  color: #2c3e50;
+  font-size: 20px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.exploration-content {
+  line-height: 1.6;
+}
+
+.exploration-question {
+  color: #34495e;
+  font-size: 16px;
+  margin-bottom: 15px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-left: 4px solid #3498db;
+  border-radius: 6px;
+}
+
+.exploration-description {
+  color: #5a6c7d;
+  font-size: 15px;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.micro-course-section {
+  margin-top: 20px;
+}
+
+.micro-course-section h4 {
+  color: #2c3e50;
+  font-size: 18px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.video-container {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.micro-course-video {
+  border-radius: 6px;
+  max-width: 100%;
+  height: auto;
+}
+
 .question-section {
   margin-bottom: 30px;
 }
@@ -482,6 +579,31 @@ onMounted(() => {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
+  .stage-title {
+    font-size: 22px;
+  }
+  
+  .exploration-title {
+    font-size: 18px;
+  }
+  
+  .exploration-question {
+    font-size: 14px;
+    padding: 12px;
+  }
+  
+  .exploration-description {
+    font-size: 14px;
+  }
+  
+  .micro-course-section h4 {
+    font-size: 16px;
+  }
+  
+  .video-container {
+    padding: 8px;
+  }
+  
   .feature-item {
     flex-direction: column;
     align-items: stretch;

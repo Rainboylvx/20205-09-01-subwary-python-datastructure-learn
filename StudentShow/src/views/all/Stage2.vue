@@ -8,6 +8,72 @@
       </p>
     </div>
 
+    <!-- 探究问题区域 -->
+    <div class="exploration-section">
+      <div class="exploration-card">
+        <h3 class="exploration-title">探究问题三：</h3>
+        <div class="exploration-content">
+          <p class="exploration-question">
+            "现在我们用四个独立的变量表示了一个站点的不同特征属性。但这样管理分散，不方便。Python有没有一种方式，可以把一个事物的多个属性'打包'在一起管理？"
+          </p>
+          <p class="exploration-description">
+            在计算机中如何管理地铁站点的属性和5号线的全部站点之间的联系？
+          </p>
+          
+          <!-- 图片展示 -->
+          <div class="image-section">
+            <div class="image-container">
+              <img 
+                src="/stage2.png" 
+                alt="数据管理方式示意图"
+                class="stage-image"
+              />
+            </div>
+          </div>
+          
+          <!-- 微课视频 -->
+          <div class="micro-course-section">
+            <h4>微课</h4>
+            <div class="video-container">
+              <video 
+                controls 
+                width="100%" 
+                height="400"
+                preload="metadata"
+                class="micro-course-video"
+              >
+                <source src="/stage2.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+              </video>
+            </div>
+          </div>
+          
+          <!-- 数据管理方式说明 -->
+          <div class="data-types-explanation">
+            <h4>四种数据管理方式：</h4>
+            <div class="data-types-grid">
+              <div class="data-type-card">
+                <h5>List：</h5>
+                <p>有序集合，适合顺序访问</p>
+              </div>
+              <div class="data-type-card">
+                <h5>Tuple：</h5>
+                <p>不可变序列，适合固定数据</p>
+              </div>
+              <div class="data-type-card">
+                <h5>Set：</h5>
+                <p>无序不重复集合，快速查找</p>
+              </div>
+              <div class="data-type-card">
+                <h5>Dictionary：</h5>
+                <p>键值对映射，直接访问</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 题目区域 -->
     <div class="question-section">
       <div class="question-card">
@@ -400,6 +466,136 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+.exploration-section {
+  margin-bottom: 30px;
+}
+
+.exploration-card {
+  border: 2px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.exploration-title {
+  color: #2c3e50;
+  font-size: 20px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.exploration-content {
+  line-height: 1.6;
+}
+
+.exploration-question {
+  color: #34495e;
+  font-size: 16px;
+  margin-bottom: 15px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-left: 4px solid #3498db;
+  border-radius: 6px;
+}
+
+.exploration-description {
+  color: #5a6c7d;
+  font-size: 15px;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.image-section {
+  margin: 20px 0;
+}
+
+.image-container {
+  text-align: center;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stage-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.micro-course-section {
+  margin: 20px 0;
+}
+
+.micro-course-section h4 {
+  color: #2c3e50;
+  font-size: 18px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.video-container {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.micro-course-video {
+  border-radius: 6px;
+  max-width: 100%;
+  height: auto;
+}
+
+.data-types-explanation {
+  margin-top: 20px;
+}
+
+.data-types-explanation h4 {
+  color: #2c3e50;
+  font-size: 18px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.data-types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.data-type-card {
+  padding: 15px;
+  background: #fff;
+  border: 2px solid #e1e8ed;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.data-type-card:hover {
+  border-color: #409eff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.data-type-card h5 {
+  color: #409eff;
+  font-size: 16px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.data-type-card p {
+  color: #5a6c7d;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.4;
+}
+
 
 
 .stage-header {
@@ -670,6 +866,43 @@ onMounted(() => {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
+  .stage-title {
+    font-size: 22px;
+  }
+  
+  .exploration-title {
+    font-size: 18px;
+  }
+  
+  .exploration-question {
+    font-size: 14px;
+    padding: 12px;
+  }
+  
+  .exploration-description {
+    font-size: 14px;
+  }
+  
+  .micro-course-section h4 {
+    font-size: 16px;
+  }
+  
+  .data-types-explanation h4 {
+    font-size: 16px;
+  }
+  
+  .data-types-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .video-container {
+    padding: 8px;
+  }
+  
+  .image-container {
+    padding: 10px;
+  }
+  
   .options-grid {
     grid-template-columns: 1fr;
   }
