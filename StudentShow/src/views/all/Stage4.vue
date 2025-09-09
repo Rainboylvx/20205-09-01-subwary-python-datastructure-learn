@@ -136,8 +136,8 @@
             
             <div class="word-count-info">
               <span class="word-count">字数：{{ studentSummary.length }}/2000</span>
-              <span class="min-words" :class="{ 'met': studentSummary.length >= 200 }">
-                (建议至少200字)
+              <span class="min-words" :class="{ 'met': studentSummary.length >= 25 }">
+                (建议至少100字)
               </span>
             </div>
             

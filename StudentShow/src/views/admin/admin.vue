@@ -430,7 +430,8 @@ const stages = [
   { value: 0, label: '阶段一' },
   { value: 1, label: '阶段二' },
   { value: 2, label: '阶段三' },
-  { value: 3, label: '阶段四' }
+  { value: 3, label: '阶段四' },
+  { value: 4, label: '阶段五' }
 ]
 
 // 答案管理
@@ -970,7 +971,7 @@ const showUserDetail = (user) => {
 const showAnswerDetail = (answer) => {
   selectedAnswer.value = answer
   console.log(selectedAnswer.value)
-  reviewScore.value = answer.score || 0
+  reviewScore.value = answer.baseScore || 0
   reviewComment.value = answer.comment || ''
   showAnswerModal.value = true
 }
@@ -980,7 +981,7 @@ const confirmReview = async () => {
     reviewingAnswer.value = true
     
     await questionApi.updateQuestionScore(selectedAnswer.value._id, {
-      score: reviewScore.value,
+      baseScore: reviewScore.value,
       comment: reviewComment.value,
       isReviewed: true
     })

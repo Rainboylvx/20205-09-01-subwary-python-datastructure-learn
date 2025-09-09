@@ -4,8 +4,6 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 // 登录页
 const Login = () => import('@/views/Login.vue')
 
-// 准备阶段（所有组共享）
-const PreparationStage = () => import('@/views/all/PreparationStage.vue')
 
 const Stage0 = () => import('@/views/all/Stage0.vue')
 
@@ -17,6 +15,8 @@ const Stage2 = () => import('@/views/all/Stage2.vue')
 
 // 阶段三：路线管理（所有组共享）
 const Stage3 = () => import('@/views/all/Stage3.vue')
+
+const Stage4 = () => import('@/views/all/Stage4.vue')
 
 // 所有小组都使用 all 目录下的 stage 文件
 // 移除了各个小组独立的 stage 文件导入
@@ -45,7 +45,7 @@ const routes = [
     path: '/all/stage0',
     name: 'Stage0',
     component: Stage0,
-    meta: { requiresAuth: true, stage: 0 } // 需要登录，阶段1
+    meta: { requiresAuth: true, stage: 0 } // 需要登录，阶段0
   },
   // 阶段一：站点建立（所有组共享）
   {
@@ -68,7 +68,12 @@ const routes = [
     component: Stage3,
     meta: { requiresAuth: true, stage: 3 } // 需要登录，阶段3
   },
-  
+  {
+    path: '/all/stage4',
+    name: 'stage4',
+    component: Stage4,
+    meta: { requiresAuth: true, stage: 4 } // 需要登录，阶段4
+  },
   // 未匹配路径重定向到登录页
   {
     path: '/:pathMatch(.*)*',

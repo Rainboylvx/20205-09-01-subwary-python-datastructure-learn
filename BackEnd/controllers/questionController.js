@@ -300,7 +300,7 @@ exports.getQuestionAnswer = async (req, res) => {
 exports.updateQuestionScore = async (req, res) => {
   try {
     const { id } = req.params;
-    const { score, comment, isReviewed } = req.body;
+    const { baseScore, comment, isReviewed } = req.body;
 
     // 查找问题
     const question = await Question.findById(id);
@@ -309,7 +309,7 @@ exports.updateQuestionScore = async (req, res) => {
     }
 
     // 更新问题分数和审核状态
-    question.score = score;
+    question.baseScore = baseScore;
     question.comment = comment || '';
     question.isReviewed = isReviewed !== undefined ? isReviewed : true;
     question.reviewedAt = new Date();
