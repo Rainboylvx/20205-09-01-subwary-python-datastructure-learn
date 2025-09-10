@@ -1,8 +1,34 @@
 <template>
   <div class="login-container">
+    <!-- 课程介绍区域 -->
+    <div class="course-intro">
+      <div class="intro-content">
+        <h1 class="intro-title">🏙️ 智慧城市导航系统数据建设</h1>
+        <div class="intro-text">
+          <p>在座的各位都是未来的城市智慧工程师。</p>
+          <p>今天，我们的任务是化身'数据建模师'，为即将开通的<strong>长春地铁5号线</strong>构建数据模型，为5号线加入智慧导航系统中做好充分地准备，并最终让我们的程序能进行简单的路线查询模拟。</p>
+          <p class="highlight">让我们开启这场智慧城市导航系统的数据建设之旅吧！</p>
+        </div>
+        <div class="intro-features">
+          <div class="feature-item">
+            <span class="feature-icon">🚇</span>
+            <span class="feature-text">地铁数据建模</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🗺️</span>
+            <span class="feature-text">智慧导航系统</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">💡</span>
+            <span class="feature-text">路线查询模拟</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="login-box">
       <!-- 标题区域 -->
-      <h2 class="login-title">信息编码教学系统</h2>
+      
       <p class="login-subtitle">学生登录</p>
 
       <!-- 登录表单 -->
@@ -208,6 +234,85 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
+/* 课程介绍区域样式 */
+.course-intro {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 20px;
+  margin-bottom: 30px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.intro-content {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.intro-title {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 25px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.intro-text {
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.intro-text p {
+  margin-bottom: 12px;
+}
+
+.intro-text strong {
+  color: #FFE082;
+  font-weight: bold;
+}
+
+.highlight {
+  font-size: 18px;
+  font-weight: bold;
+  color: #FFE082;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.intro-features {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.feature-icon {
+  font-size: 32px;
+}
+
+.feature-text {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* 标题样式 */
 .login-title {
   text-align: center;
@@ -249,5 +354,60 @@ const handleLogin = async () => {
 .avatar-option.active {
   border-color: #409eff;
   background-color: #ecf5ff;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .course-intro {
+    padding: 30px 15px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+  }
+  
+  .intro-title {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  
+  .intro-text {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  
+  .highlight {
+    font-size: 16px;
+  }
+  
+  .intro-features {
+    gap: 20px;
+  }
+  
+  .feature-item {
+    padding: 15px;
+    min-width: 120px;
+  }
+  
+  .feature-icon {
+    font-size: 28px;
+  }
+  
+  .feature-text {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .intro-features {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .feature-item {
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+    max-width: 200px;
+  }
 }
 </style> 

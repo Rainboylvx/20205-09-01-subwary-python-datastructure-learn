@@ -44,9 +44,11 @@ html, body {
 
 .login-container {
   display: flex;
+  flex-direction: column;
+  margin-top:-20px;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  // height: 100vh;
   background-color: #f5f7fa;
 }
 
