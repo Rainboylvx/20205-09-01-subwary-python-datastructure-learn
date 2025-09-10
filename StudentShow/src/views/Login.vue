@@ -210,22 +210,12 @@ const handleLogin = async () => {
         ElMessage.success('登录成功！')
         
         // 根据当前阶段导航到正确的页面
-        const stage = stageStore.currentStage
+        const stage = stageStore.currentStage || 0
         const group = parseInt(form.group) || form.group
         
-        if (stage === 0) {
-          // 准备阶段，所有组共享
-          router.push({ path: '/preparation' })
-        } else if (stage === 1) {
-          // 阶段一：每个小组有独立的题目
-          router.push({ path: `/group${group}/stage1` })
-        } else if (stage === 2 || stage === 3) {
-          // 阶段二、三：所有组共享
-          router.push({ path: `/all/stage${stage}` })
-        } else {
-          // 其他阶段，导航到小组特定页面
-          router.push({ path: `/group${group}/stage${stage}` })
-        }
+      
+        router.push({ path: `/all/stage${stage}` })
+     
       }
       // 如果登录失败，错误信息通过userStore.error显示
     }
