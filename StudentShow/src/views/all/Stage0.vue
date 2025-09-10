@@ -27,22 +27,45 @@
           <div class="question-text">
             <h4>智慧交通路线的最小组建单元是什么？如何转变为导航中的数据？</h4>
             <p class="question-description">
-              请观察下方的地铁路线图，思考地铁系统中最基本的组成单元是什么，
+              请观察下方的地铁路线图和演示视频，思考地铁系统中最基本的组成单元是什么，
               以及这些单元如何在计算机中以数据的形式存储和表示。
             </p>
           </div>
           
-          <!-- 图片展示区域 -->
-          <div class="image-section">
-            <div class="image-container">
+          <!-- 图片和视频展示区域 -->
+          <div class="media-section">
+            <!-- 图片展示区域 -->
+            <div class="image-section">
+              <div class="image-container">
               <img 
                 src="/stage0.png" 
                 alt="地铁路线图" 
-                class="question-image"
+                class="question-image clickable-image"
                 @error="handleImageError"
+                @click="openImageModal"
+                title="点击查看大图"
               />
-              <div class="image-caption">
-                长春地铁5号线路线示意图
+                <div class="image-caption">
+                  长春地铁5号线路线示意图
+                </div>
+              </div>
+            </div>
+
+            <!-- 视频展示区域 -->
+            <div class="video-section">
+              <div class="video-container">
+                <video 
+                  controls 
+                  class="question-video"
+                  @error="handleVideoError"
+                  preload="metadata"
+                >
+                  <source src="/stage0.mp4" type="video/mp4">
+                  您的浏览器不支持视频播放功能。
+                </video>
+                <div class="video-caption">
+                  智慧交通系统演示视频
+                </div>
               </div>
             </div>
           </div>
@@ -106,11 +129,39 @@
         </div>
       </div>
     </div>
+
+    <!-- 图片放大模态框 -->
+    <div v-if="showImageModal" class="image-modal" @click="closeImageModal">
+      <div class="modal-content" @click.stop>
+        <button class="modal-close" @click="closeImageModal">×</button>
+        <div class="image-viewer">
+          <img 
+            src="/stage0.png" 
+            alt="地铁路线图" 
+            class="modal-image"
+            :style="{
+              transform: `scale(${imageScale}) translate(${imageTranslateX}px, ${imageTranslateY}px)`
+            }"
+            @wheel="handleImageWheel"
+            @mousedown="startDrag"
+            @mousemove="handleDrag"
+            @mouseup="endDrag"
+            @mouseleave="endDrag"
+            @dragstart.prevent
+          />
+        </div>
+        <div class="image-controls">
+          <button @click="resetImageView" class="control-btn">重置</button>
+          <button @click="zoomIn" class="control-btn">放大</button>
+          <button @click="zoomOut" class="control-btn">缩小</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/useUserStore'
@@ -124,6 +175,17 @@ const userStore = useUserStore()
 // 响应式数据
 const submitting = ref(false)
 const isCompleted = ref(false)
+
+// 图片模态框相关数据
+const showImageModal = ref(false)
+const imageScale = ref(1)
+const imageTranslateX = ref(0)
+const imageTranslateY = ref(0)
+const isDragging = ref(false)
+const dragStartX = ref(0)
+const dragStartY = ref(0)
+const lastTranslateX = ref(0)
+const lastTranslateY = ref(0)
 
 // 当前题目信息
 const currentQuestion = {
@@ -142,6 +204,70 @@ const currentQuestion = {
 const handleImageError = (event) => {
   console.error('图片加载失败:', event)
   ElMessage.warning('图片加载失败，请检查网络连接')
+}
+
+const handleVideoError = (event) => {
+  console.error('视频加载失败:', event)
+  ElMessage.warning('视频加载失败，请检查网络连接')
+}
+
+// 图片模态框相关方法
+const openImageModal = () => {
+  showImageModal.value = true
+  resetImageView()
+}
+
+const closeImageModal = () => {
+  showImageModal.value = false
+  resetImageView()
+}
+
+const resetImageView = () => {
+  imageScale.value = 1
+  imageTranslateX.value = 0
+  imageTranslateY.value = 0
+  isDragging.value = false
+}
+
+const handleImageWheel = (event) => {
+  event.preventDefault()
+  const delta = event.deltaY > 0 ? -0.1 : 0.1
+  const newScale = Math.max(0.5, Math.min(5, imageScale.value + delta))
+  imageScale.value = newScale
+}
+
+const zoomIn = () => {
+  imageScale.value = Math.min(5, imageScale.value + 0.2)
+}
+
+const zoomOut = () => {
+  imageScale.value = Math.max(0.5, imageScale.value - 0.2)
+}
+
+const startDrag = (event) => {
+  if (imageScale.value <= 1) return
+  
+  isDragging.value = true
+  dragStartX.value = event.clientX
+  dragStartY.value = event.clientY
+  lastTranslateX.value = imageTranslateX.value
+  lastTranslateY.value = imageTranslateY.value
+  
+  event.preventDefault()
+}
+
+const handleDrag = (event) => {
+  if (!isDragging.value || imageScale.value <= 1) return
+  
+  const deltaX = event.clientX - dragStartX.value
+  const deltaY = event.clientY - dragStartY.value
+  
+  imageTranslateX.value = lastTranslateX.value + deltaX / imageScale.value
+  imageTranslateY.value = lastTranslateY.value + deltaY / imageScale.value
+}
+
+const endDrag = () => {
+  isDragging.value = false
 }
 
 const submitThinking = async () => {
@@ -204,6 +330,22 @@ const goToNextStage = () => {
     ElMessage.warning('请先登录')
   }
 }
+
+// 键盘事件处理
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && showImageModal.value) {
+    closeImageModal()
+  }
+}
+
+// 生命周期钩子
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <style scoped>
@@ -274,18 +416,34 @@ const goToNextStage = () => {
   font-size: 15px;
 }
 
-.image-section {
+.media-section {
   margin: 30px 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.image-section {
+  flex: 1;
   text-align: center;
+  display: flex;
+  flex-direction: column;
 }
 
 .image-container {
-  display: inline-block;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   background: white;
   padding: 15px;
+  width: fit-content;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 450px;
 }
 
 .question-image {
@@ -293,10 +451,59 @@ const goToNextStage = () => {
   max-height: 400px;
   border-radius: 8px;
   display: block;
-  margin: 0 auto;
+  width: auto;
+  height: auto;
+}
+
+.clickable-image {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.clickable-image:hover {
+  transform: scale(1.02);
 }
 
 .image-caption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
+}
+
+.video-section {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.video-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 15px;
+  width: fit-content;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 450px;
+}
+
+.question-video {
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 8px;
+  display: block;
+  background: #000;
+  width: auto;
+  height: auto;
+}
+
+.video-caption {
   margin-top: 10px;
   font-size: 14px;
   color: #666;
@@ -418,13 +625,145 @@ const goToNextStage = () => {
     grid-template-columns: 1fr;
   }
   
+  .media-section {
+    flex-direction: column;
+    gap: 30px;
+  }
+  
   .image-container {
     padding: 10px;
+    min-height: 300px;
+  }
+  
+  .video-container {
+    padding: 10px;
+    min-height: 300px;
+  }
+  
+  .question-video {
+    max-height: 250px;
   }
   
   .submit-btn {
     width: 100%;
     max-width: 300px;
+  }
+}
+
+/* 图片模态框样式 */
+.image-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  max-width: 95vw;
+  max-height: 95vh;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+.image-viewer {
+  width: 100%;
+  height: 80vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f9fa;
+}
+
+.modal-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.1s ease;
+  cursor: grab;
+}
+
+.modal-image:active {
+  cursor: grabbing;
+}
+
+.image-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: white;
+  border-top: 1px solid #eee;
+}
+
+.control-btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+  background: #f0f0f0;
+  border-color: #ccc;
+}
+
+.control-btn:active {
+  background: #e0e0e0;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .modal-content {
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .image-viewer {
+    height: calc(100vh - 80px);
+  }
+  
+  .control-btn {
+    padding: 10px 12px;
+    font-size: 12px;
   }
 }
 </style>/
