@@ -273,7 +273,7 @@
         <div class="answer-info">
           <div class="info-row">
             <span class="info-label">学生:</span>
-            <span class="info-value">{{ selectedAnswer.userName }} ({{ getGroupName(selectedAnswer.group) }})</span>
+            <span class="info-value">{{ selectedAnswer.answeredBy.avatar }}  {{ selectedAnswer.answeredBy.name }} ({{ getGroupName(selectedAnswer.group) }})</span>
           </div>
           <div class="info-row">
             <span class="info-label">题目:</span>
@@ -289,7 +289,7 @@
         <div class="answer-content">
           <h4>学生答案:</h4>
           <div class="answer-data">
-            <pre>{{ formatAnswerData(selectedAnswer.answer) }}</pre>
+            <pre>{{ formatAnswerData(selectedAnswer) }}</pre>
           </div>
         </div>
 
@@ -509,13 +509,53 @@ const formatTime = (timestamp) => {
 }
 
 const formatAnswerData = (answerData) => {
-  try {
-    if (typeof answerData === 'string') {
-      return JSON.stringify(JSON.parse(answerData), null, 2)
+  console.log('formatAnswerData', answerData)
+  let {stage,answer} = answerData 
+  if( answer[0] == '{') answer = JSON.parse(answer)
+  if( stage == 0 ){
+    return answer.message
+  }
+  else if ( stage == 1){
+   let {name,distance,isTransfer,capacity,id} = answer
+   return `站点名：${name}
+距离下一站的距离（KM）：${distance}
+是否为换乘站：${isTransfer}
+最大客流数：${capacity}
+站点ID编号:${id}
+`
+
+  }
+  else if ( stage == 2 ){
+    let {selectedOptions} = answer
+    let name_dict = {
+      "list": "列表",
+      "dict": "字典",
+      "tuple": "元组",
+      "int": "整型",
+      "float": "浮点型",
+      "bool": "布尔型",
+      "null": "空值",
+      "string": "字符串"
     }
-    return JSON.stringify(answerData, null, 2)
-  } catch (e) {
-    return answerData
+    return `选择的管理方式：${selectedOptions.map(option => `${name_dict[option]}(${option})`).join(',')}`
+
+  }
+  else if ( stage == 3) {
+    return `TODO`
+
+  }
+  else if ( stage == 4) {
+      return `TODO`
+  }
+  else {
+    try {
+      if (typeof answer === 'string') {
+        return JSON.stringify(JSON.parse(answer), null, 2)
+      }
+      return JSON.stringify(answer, null, 2)
+    } catch (e) {
+      return answer
+    }
   }
 }
 
