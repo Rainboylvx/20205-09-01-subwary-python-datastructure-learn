@@ -2,7 +2,7 @@
   <div class="stage3-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">阶段四：路线管理</h1>
+      <h1 class="stage-title">阶段三：路线管理</h1>
       <p class="stage-description">
         从学校出发，在"超强街"进站：遇到以下问题，分析出行需求有何不同，在不同情况下如何梳理站点之间的逻辑联系？
       </p>
@@ -19,79 +19,158 @@
           
           <!-- 三种导航需求 -->
           <div class="navigation-needs">
-            <!-- 导航需求一 -->
-            <div class="navigation-need">
-              <h4>导航需求一：</h4>
-              <p class="need-description">
-                在导航中查询整条线路的所有站点，需要怎样管理站点数据？
-              </p>
-              <div class="video-section">
-                <div class="video-container">
-                  <video 
-                    controls 
-                    width="100%" 
-                    height="300"
-                    preload="metadata"
-                    class="navigation-video"
-                  >
-                    <source src="/整条线路驱动.mp4" type="video/mp4">
-                    您的浏览器不支持视频播放。
-                  </video>
-                  <p class="video-caption">查询整条线路视频演示</p>
-                </div>
-              </div>
-            </div>
+            
+            
 
-            <!-- 导航需求二 -->
-            <div class="navigation-need">
-              <h4>导航需求二：</h4>
-              <p class="need-description">
-                在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？
-              </p>
-              <div class="video-section">
-                <div class="video-container">
-                  <video 
-                    controls 
-                    width="100%" 
-                    height="300"
-                    preload="metadata"
-                    class="navigation-video"
-                  >
-                    <source src="/树形结构驱动.mp4" type="video/mp4">
-                    您的浏览器不支持视频播放。
-                  </video>
-                  <p class="video-caption">树形结构视频演示</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 导航需求三 -->
-            <div class="navigation-need">
-              <h4>导航需求三：</h4>
-              <p class="need-description">
-                在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？
-              </p>
-              <div class="video-section">
-                <div class="video-container">
-                  <video 
-                    controls 
-                    width="100%" 
-                    height="300"
-                    preload="metadata"
-                    class="navigation-video"
-                  >
-                    <source src="/站点之间可行路线驱动.mp4" type="video/mp4">
-                    您的浏览器不支持视频播放。
-                  </video>
-                  <p class="video-caption">可行路线视频演示</p>
-                </div>
-              </div>
-            </div>
+    
           </div>
           
-          <div class="analysis-prompt">
-            <p><strong>请利用工具分析数据的逻辑结构，对比不同。</strong></p>
-          </div>
+            <div class="analysis-prompt">
+              <p><strong>请利用工具分析数据的逻辑结构，对比不同。</strong></p>
+              <a 
+                href="https://csacademy.com/app/graph_editor/" 
+                target="_blank"
+                style="
+                  color: #409eff;
+                  text-decoration: none;
+                  padding: 8px 16px;
+                  background: #ecf5ff;
+                  border-radius: 4px;
+                  border: 1px solid #b3d8ff;
+                  display: inline-block;
+                  transition: all 0.3s;
+                  cursor: pointer;
+                  font-weight: 500;
+                "
+                onmouseover="this.style.background='#409eff';this.style.color='#fff'"
+                onmouseout="this.style.background='#ecf5ff';this.style.color='#409eff'"
+              >
+                👉 点击使用在线绘图工具
+              </a>
+            </div>
+
+            <!-- 分组题目区域 -->
+            <div class="group-question-section">
+              <div class="question-card">
+                <div class="question-header">
+                  <h3>{{ currentQuestionData.title }}</h3>
+                  <div class="question-status">
+                    <el-tag 
+                      :type="isCompleted ? 'success' : 'primary'"
+                      size="small"
+                    >
+                      {{ isCompleted ? '已完成' : '进行中' }}
+                    </el-tag>
+                  </div>
+                </div>
+                
+                <div class="question-content">
+                  <div class="question-text">
+                    <p>{{ currentQuestionData.question }}</p>
+                  </div>
+                  
+                  <!-- 视频和图片展示区域 - 左右布局 -->
+                  <div class="media-section">
+                    <!-- 题目视频 - 左侧 -->
+                    <div class="video-section" v-if="currentQuestionData.video">
+                      <div class="video-container">
+                        <video 
+                          controls 
+                          width="100%" 
+                          height="300"
+                          preload="metadata"
+                          class="question-video"
+                        >
+                          <source :src="`/${currentQuestionData.video}`" type="video/mp4">
+                          您的浏览器不支持视频播放。
+                        </video>
+                        <p class="video-caption">{{ currentQuestionData.title }}演示视频</p>
+                      </div>
+                    </div>
+                    
+                    <!-- 题目图片 - 右侧 -->
+                    <div class="image-section" v-if="currentQuestionData.image">
+                      <div class="image-container">
+                        <img 
+                          :src="`/${currentQuestionData.image}`" 
+                          :alt="currentQuestionData.title" 
+                          class="question-image clickable-image"
+                          @error="handleImageError"
+                          @click="openImageModal"
+                          title="点击查看大图"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- 选项区域 -->
+                  <div class="options-section">
+                    <h4>请选择正确答案：</h4>
+                    <div class="options-list">
+                      <div 
+                        v-for="option in currentQuestionData.options" 
+                        :key="option.value"
+                        class="option-item"
+                        :class="{ 'selected': selectedOption === option.value }"
+                        @click="handleOptionClick(option.value)"
+                      >
+                        <el-radio 
+                          :model-value="selectedOption"
+                          :label="option.value"
+                          @change="handleRadioChange"
+                          :disabled="isCompleted"
+                        >
+                          {{ option.label }}
+                        </el-radio>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 提交按钮 -->
+                  <div class="submit-section" v-if="!isCompleted">
+                    <el-button 
+                      type="primary" 
+                      @click="submitSingleAnswer"
+                      :disabled="!selectedOption"
+                      :loading="submitting"
+                    >
+                      提交答案
+                    </el-button>
+                  </div>
+
+                  <!-- 分数显示区域 -->
+                  <ScoreDisplay 
+                    v-if="isCompleted" 
+                    :currentScore="currentScore" 
+                    :totalScore="10" 
+                  />
+
+                  <!-- 答案展示 -->
+                  <div v-if="isCompleted" class="answer-display">
+                    <h4>正确答案解析：</h4>
+                    <div class="correct-answer">
+                      <p><strong>正确答案：</strong> {{ currentQuestionData.correctAnswer }}</p>
+                      <div class="explanation">
+                        <h5>解析：</h5>
+                        <p>{{ currentQuestionData.explanation }}</p>
+                      </div>
+                      
+                      <div class="your-answer">
+                        <h5>您的答案：</h5>
+                        <el-tag 
+                          :type="selectedOption === currentQuestionData.correctAnswer ? 'success' : 'danger'"
+                          size="large"
+                        >
+                          {{ getSelectedOptionLabel() }}
+                        </el-tag>
+                        <span v-if="selectedOption === currentQuestionData.correctAnswer" class="correct-icon">✓ 回答正确！</span>
+                        <span v-else class="incorrect-icon">✗ 回答错误</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
         </div>
       </div>
     </div>
@@ -171,214 +250,151 @@
         </div>
       </div>
 
-             <!-- 交互式图可视化 -->
-             <div class="interactive-section">
-          <h3>交互式图学习</h3>
-          <p class="section-description">
-            通过下面的交互式图，你可以亲手构建地铁网络，体验图数据结构的特点：
-          </p>
-          <InteractiveGraph />
-        </div>
-      <!-- 右侧：问题分析 -->
-      <div class="analysis-section">
-        <h3>数据结构分析</h3>
-        
-        <!-- 题目列表 -->
-        <div class="questions-list">
-          <div 
-            v-for="question in questions" 
-            :key="question.id"
-            class="question-item"
-            :class="{ 'completed': question.completed }"
-          >
-            <div class="question-header">
-              <h4>{{ question.title }}</h4>
+
+      <!-- 分组题目区域 -->
+      <div class="group-question-section">
+        <div class="question-card">
+          <div class="question-header">
+            <h3>{{ currentQuestionData.title }}</h3>
+            <div class="question-status">
               <el-tag 
-                :type="question.completed ? 'success' : 'primary'"
+                :type="isCompleted ? 'success' : 'primary'"
                 size="small"
               >
-                {{ question.completed ? '已完成' : '待完成' }}
+                {{ isCompleted ? '已完成' : '进行中' }}
               </el-tag>
             </div>
+          </div>
+          
+          <div class="question-content">
+            <div class="question-text">
+              <p>{{ currentQuestionData.question }}</p>
+            </div>
             
-            <div class="question-content">
-              <p class="question-text">{{ question.text }}</p>
-              
-              <div class="options">
-                <el-radio-group 
-                  v-model="question.selectedAnswer"
-                  @change="handleAnswerChange(question.id)"
-                  :disabled="question.completed"
+            <!-- 题目视频 -->
+            <div class="question-video-section" v-if="currentQuestionData.video">
+              <div class="video-container">
+                <video 
+                  controls 
+                  width="100%" 
+                  height="300"
+                  preload="metadata"
+                  class="question-video"
+                >
+                  <source :src="`/${currentQuestionData.video}`" type="video/mp4">
+                  您的浏览器不支持视频播放。
+                </video>
+                <p class="video-caption">{{ currentQuestionData.title }}演示视频</p>
+              </div>
+            </div>
+            
+            <!-- 题目图片 -->
+            <div class="question-image-section" v-if="currentQuestionData.image">
+              <div class="image-container">
+                <img 
+                  :src="`/${currentQuestionData.image}`" 
+                  :alt="currentQuestionData.title" 
+                  class="question-image clickable-image"
+                  @error="handleImageError"
+                  @click="openImageModal"
+                  title="点击查看大图"
+                />
+              </div>
+            </div>
+            
+            <!-- 选项区域 -->
+            <div class="options-section">
+              <h4>请选择正确答案：</h4>
+              <div class="options-list">
+                <div 
+                  v-for="option in currentQuestionData.options" 
+                  :key="option.value"
+                  class="option-item"
+                  :class="{ 'selected': selectedOption === option.value }"
+                  @click="handleOptionClick(option.value)"
                 >
                   <el-radio 
-                    v-for="option in question.options"
-                    :key="option.value"
+                    :model-value="selectedOption"
                     :label="option.value"
-                    class="option-radio"
+                    @change="handleRadioChange"
+                    :disabled="isCompleted"
                   >
                     {{ option.label }}
                   </el-radio>
-                </el-radio-group>
-              </div>
-              
-              <!-- 答案解析 -->
-              <div v-if="allQuestionsCompleted" class="answer-explanation">
-                <div class="correct-answer">
-                  <strong>正确答案：</strong>
-                  <el-tag 
-                    :type="question.selectedAnswer === question.correctAnswer ? 'success' : 'danger'"
-                    size="small"
-                  >
-                    {{ getOptionLabel(question.options, question.correctAnswer) }}
-                  </el-tag>
-                  <span v-if="question.selectedAnswer !== question.correctAnswer" class="user-answer">
-                    （您的答案：{{ getOptionLabel(question.options, question.selectedAnswer) }}）
-                  </span>
                 </div>
+              </div>
+            </div>
+
+            <!-- 答案展示 -->
+            <div v-if="isCompleted" class="answer-display">
+              <h4>正确答案解析：</h4>
+              <div class="correct-answer">
+                <p><strong>正确答案：</strong> {{ currentQuestionData.correctAnswer }}</p>
                 <div class="explanation">
-                  <p><strong>解析：</strong>{{ question.explanation }}</p>
+                  <h5>解析：</h5>
+                  <p>{{ currentQuestionData.explanation }}</p>
+                </div>
+                
+                <div class="your-answer">
+                  <h5>您的答案：</h5>
+                  <el-tag 
+                    :type="selectedOption === currentQuestionData.correctAnswer ? 'success' : 'danger'"
+                    size="large"
+                  >
+                    {{ getSelectedOptionLabel() }}
+                  </el-tag>
+                  <span v-if="selectedOption === currentQuestionData.correctAnswer" class="correct-icon">✓ 回答正确！</span>
+                  <span v-else class="incorrect-icon">✗ 回答错误</span>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- 最终问题：逻辑结构类型 -->
-        <div class="final-question">
-          <div class="question-card structure-question">
-            <h3>站点之间的逻辑联系属于那种结构？</h3>
-            <div class="structure-options">
-              <el-radio-group 
-                v-model="structureAnswer"
-                @change="handleStructureAnswerChange"
-                :disabled="structureCompleted"
-              >
-                <el-radio 
-                  v-for="option in structureOptions"
-                  :key="option.value"
-                  :label="option.value"
-                  class="structure-radio"
-                >
-                  {{ option.label }}
-                </el-radio>
-              </el-radio-group>
-            </div>
-            
-            <!-- 结构分析结果 -->
-            <div v-if="allQuestionsCompleted" class="structure-analysis">
-              <div class="correct-structure">
-                <strong>正确答案：</strong>
-                <el-tag 
-                  :type="structureAnswer === correctStructureAnswer ? 'success' : 'danger'"
-                >
-                  {{ getStructureLabel(correctStructureAnswer) }}
-                </el-tag>
-                <span v-if="structureAnswer !== correctStructureAnswer" class="user-answer">
-                  （您的答案：{{ getStructureLabel(structureAnswer) }}）
-                </span>
-              </div>
-              
-              <div class="structure-explanation">
-                <h4>逻辑关系图：</h4>
-                <div class="logic-diagram">
-                  <div class="diagram-content">
-                    <div class="structure-type">
-                      <h5>图形结构 (Graph Structure)</h5>
-                      <div class="graph-representation">
-                        <div class="nodes">
-                          <div class="node">超强街</div>
-                          <div class="node">工农大路</div>
-                          <div class="node transfer-node">人民广场</div>
-                          <div class="node">东大街</div>
-                          <div class="node">卫星广场</div>
-                        </div>
-                        <div class="edges">
-                          <div class="edge horizontal">5号线</div>
-                          <div class="edge vertical">1号线</div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div class="explanation-text">
-                      <p><strong>为什么是图形结构？</strong></p>
-                      <ul>
-                        <li>地铁网络中存在多条线路</li>
-                        <li>站点之间有复杂的连接关系</li>
-                        <li>存在换乘站（如人民广场）</li>
-                        <li>可以有多种路径到达同一目的地</li>
-                        <li>不是简单的线性关系，而是网状结构</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 统一
-         按钮 -->
-        <div class="unified-submit-section" v-if="!allQuestionsCompleted">
-          <div class="submit-info">
-            <p>请完成所有{{ totalQuestions + 1 }}个问题后提交：</p>
-            <div class="progress-info">
-              <span>已完成：{{ answeredQuestionsCount }}/{{ totalQuestions + 1 }}</span>
-              <el-progress 
-                :percentage="answerProgressPercentage" 
-                :stroke-width="6"
-                :show-text="false"
-              />
-            </div>
-          </div>
-          <el-button 
-            type="primary" 
-            size="large"
-            @click="submitAllAnswers"
-            :disabled="!allAnswersComplete"
-            :loading="submitting"
-          >
-            提交所有答案
-          </el-button>
-        </div>
-
-        <!-- 分数显示区域 -->
-        <div v-if="allQuestionsCompleted" class="score-section">
-          <div class="score-display">
-            <h4>总得分：{{ totalScore }}/{{ maxScore }}</h4>
-            <el-progress 
-              :percentage="Math.round((totalScore / maxScore) * 100)" 
-              :stroke-width="10"
-              :color="scoreColor"
-            />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 总结区域 -->
-    <div v-if="allCompleted" class="summary-section">
-      <h3>学习总结</h3>
-      <div class="summary-content">
- 
-
-        <div class="summary-card">
-          <h4>数据结构应用总结</h4>
-          <p>通过分析地铁站点的出行问题，我们了解了不同数据结构的特点：</p>
-          <ul>
-            <li><strong>线性结构：</strong>适用于单条地铁线路的站点管理</li>
-            <li><strong>图形结构：</strong>适用于复杂的地铁网络分析</li>
-            <li><strong>树形结构：</strong>适用于分层的换乘路径规划</li>
-          </ul>
-        </div>
-        
-        <div class="completion-stats">
-          <h4>完成情况</h4>
-          <el-progress 
-            :percentage="completionPercentage" 
-            :color="progressColor"
-            :stroke-width="10"
+    <!-- 右侧：问题分析 -->
+    <div class="analysis-section">
+        <!-- 分数显示区域 -->
+        <div v-if="allQuestionsCompleted" class="score-section">
+          <ScoreDisplay 
+            :currentScore="totalScore" 
+            :totalScore="maxScore" 
           />
-          <p>恭喜完成阶段四的所有题目！</p>
+          <el-progress 
+            :percentage="Math.round((totalScore / maxScore) * 100)" 
+            :stroke-width="10"
+            :color="scoreColor"
+          />
+        </div>
+      </div>
+
+
+
+    <!-- 图片放大模态框 -->
+    <div v-if="showImageModal" class="image-modal" @click="closeImageModal">
+      <div class="modal-content" @click.stop>
+        <button class="modal-close" @click="closeImageModal">×</button>
+        <div class="image-viewer">
+          <img 
+            :src="`/${currentQuestionData.image}`" 
+            :alt="currentQuestionData.title" 
+            class="modal-image"
+            :style="{
+              transform: `scale(${imageScale}) translate(${imageTranslateX}px, ${imageTranslateY}px)`
+            }"
+            @wheel="handleImageWheel"
+            @mousedown="startDrag"
+            @mousemove="handleDrag"
+            @mouseup="endDrag"
+            @mouseleave="endDrag"
+            @dragstart.prevent
+          />
+        </div>
+        <div class="image-controls">
+          <button @click="resetImageView" class="control-btn">重置</button>
+          <button @click="zoomIn" class="control-btn">放大</button>
+          <button @click="zoomOut" class="control-btn">缩小</button>
         </div>
       </div>
     </div>
@@ -386,98 +402,149 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { changchunLine5Stations, logicStructureOptions } from '@/data/subwayStations'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi } from '@/api'
 import InteractiveGraph from '@/components/InteractiveGraph.vue'
+import ScoreDisplay from '@/components/ScoreDisplay.vue'
 
 console.log('Stage3.vue: 组件初始化')
 
 const userStore = useUserStore()
 const currentGroup = computed(() => userStore.userGroup)
 
+// 题目数据
+const questionData = {
+  1: {
+    title: "地铁线路关系定义",
+    description: "在地铁导航中查询长春地铁已开通了哪些线路，如何定义线路之间的关系？",
+    question: "导航需求一：在地铁导航中查询长春地铁已开通了哪些线路，如何定义线路之间的关系？",
+    video: "集合视频.mp4",
+    image: "stage4-1.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 线性", label: "B 线性" },
+      { value: "C 树形", label: "C 树形" },
+      { value: "D 图形", label: "D 图形" }
+    ],
+    correctAnswer: "A 集合",
+    explanation: "集合结构最适合表示地铁线路之间的关系，因为各条线路之间是独立的、无重复的，且不需要保持特定顺序。"
+  },
+  2: {
+    title: "整条线路站点管理",
+    description: "在导航中查询整条线路的所有站点，需要怎样管理站点数据？",
+    question: "导航需求一：在导航中查询整条线路的所有站点，需要怎样管理站点数据？",
+    video: "查询整条线路视频.mp4",
+    image: "stage4-1.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 线性", label: "B 线性" },
+      { value: "C 树形", label: "C 树形" },
+      { value: "D 图形", label: "D 图形" }
+    ],
+    correctAnswer: "B 线性",
+    explanation: "线性结构最适合管理整条线路的站点数据，因为地铁线路是顺序排列的，站点之间有明确的前后关系。"
+  },
+  3: {
+    title: "地域划分数据管理",
+    description: "在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？",
+    question: "导航需求二：在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？",
+    video: "树形结构视频.mp4",
+    image: "stage4-1.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 线性", label: "B 线性" },
+      { value: "C 树形", label: "C 树形" },
+      { value: "D 图形", label: "D 图形" }
+    ],
+    correctAnswer: "C 树形",
+    explanation: "树形结构最适合管理地域划分数据，因为省份-城市-乡镇之间是分层的包含关系，形成典型的树形层级结构。"
+  },
+  4: {
+    title: "可行路线数据管理",
+    description: "在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？",
+    question: "导航需求三：在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？",
+    video: "可行路线视频.mp4",
+    image: "stage4-1.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 线性", label: "B 线性" },
+      { value: "C 树形", label: "C 树形" },
+      { value: "D 图形", label: "D 图形" }
+    ],
+    correctAnswer: "D 图形",
+    explanation: "图形结构最适合管理站点和路线数据，因为站点之间存在复杂的连接关系，可能有多条路径到达目标站点。"
+  }
+}
+
 // 响应式数据
 const submitting = ref(false)
+const selectedOption = ref('')
+const isCompleted = ref(false)
+const currentScore = ref(0)
 const structureAnswer = ref('')
 const allQuestionsCompleted = ref(false)
 const totalScore = ref(0)
 
-// 问题数据
-const questions = reactive([
-  {
-    id: 1,
-    title: '问题1：目的地查询',
-    text: '在"超强街"进站，乘坐5号线往"东大街"方向，会经过哪些站点？',
-    options: [
-      { value: 'A', label: '越达路→安新路→硅谷广场→工农大路→人民广场→大经路→东大街' },
-      { value: 'B', label: '超强街→工农大路→人民广场→东大街' },
-      { value: 'C', label: '越达路→硅谷广场→人民广场→东大街' },
-      { value: 'D', label: '安新路→工农大路→大经路→东大街' }
-    ],
-    selectedAnswer: '',
-    correctAnswer: 'A',
-    baseScore: 10,
-    explanation: '从超强街到东大街，需要按照5号线的站点顺序依次经过：越达路→安新路→硅谷广场→工农大路→人民广场→大经路→东大街。这体现了线性数据结构的顺序访问特性。'
-  },
-  {
-    id: 2,
-    title: '问题2：相邻站点查询',
-    text: '在"超强街"进站，乘坐5号线可能去往的下一站是？',
-    options: [
-      { value: 'A', label: '西南枢纽 或 越达路' },
-      { value: 'B', label: '只能是越达路' },
-      { value: 'C', label: '只能是西南枢纽' },
-      { value: 'D', label: '人民广场 或 工农大路' }
-    ],
-    selectedAnswer: '',
-    correctAnswer: 'A',
-    baseScore: 10,
-    explanation: '超强街站位于西南枢纽和越达路之间，可以向两个方向行驶：向西到西南枢纽，向东到越达路。这体现了图结构中节点的多方向连接特性。'
-  },
-  {
-    id: 3,
-    title: '问题3：可达性分析',
-    text: '在"超强街"进站，乘坐5号线能否到达"卫星广场"站？',
-    options: [
-      { value: 'A', label: '可以直达' },
-      { value: 'B', label: '需要在人民广场换乘1号线' },
-      { value: 'C', label: '无法到达' },
-      { value: 'D', label: '需要换乘两次' }
-    ],
-    selectedAnswer: '',
-    correctAnswer: 'B',
-    baseScore: 10,
-    explanation: '卫星广场站在1号线上，从5号线的超强街站出发，需要先到达人民广场站（5号线和1号线的换乘站），然后换乘1号线到达卫星广场。这体现了图结构中的路径搜索和换乘算法。'
-  }
-])
+// 图片模态框相关数据
+const showImageModal = ref(false)
+const imageScale = ref(1)
+const imageTranslateX = ref(0)
+const imageTranslateY = ref(0)
+const isDragging = ref(false)
+const dragStartX = ref(0)
+const dragStartY = ref(0)
+const lastTranslateX = ref(0)
+const lastTranslateY = ref(0)
+
 
 // 结构类型选择
 const structureOptions = logicStructureOptions
 const correctStructureAnswer = 'graph'
 const structureBaseScore = 10
-const maxScore = 40 // 总分：10+10+10+10
+const maxScore = 20 // 总分：10（主题目）+ 10（结构问题）
 
 // 计算属性
-const totalQuestions = computed(() => questions.length)
+const currentQuestionData = computed(() => {
+  const group = currentGroup.value || 1
+  return questionData[group] || questionData[1]
+})
+
+const currentQuestion = computed(() => ({
+  id: `stage3_group${currentGroup.value}`,
+  title: `阶段三：路线管理 - ${currentQuestionData.value.title}`,
+  description: currentQuestionData.value.description,
+  group: currentGroup.value,
+  stage: 3,
+  needTeacherCheck: true,
+  baseScore: 10,
+  answer: selectedOption.value,
+  questionType: 'navigation_structure'
+}))
+
+const getSelectedOptionLabel = () => {
+  if (!selectedOption.value) return ''
+  const option = currentQuestionData.value.options.find(opt => opt.value === selectedOption.value)
+  return option ? option.label : selectedOption.value
+}
 
 // 计算已回答问题数量（包括结构问题）
 const answeredQuestionsCount = computed(() => {
-  const questionsAnswered = questions.filter(q => q.selectedAnswer !== '').length
+  const mainQuestionAnswered = selectedOption.value !== '' ? 1 : 0
   const structureAnswered = structureAnswer.value !== '' ? 1 : 0
-  return questionsAnswered + structureAnswered
+  return mainQuestionAnswered + structureAnswered
 })
 
 // 检查所有答案是否完成
 const allAnswersComplete = computed(() => {
-  const allQuestionsAnswered = questions.every(q => q.selectedAnswer !== '')
-  return allQuestionsAnswered && structureAnswer.value !== ''
+  return selectedOption.value !== '' && structureAnswer.value !== ''
 })
 
 // 答题进度百分比
 const answerProgressPercentage = computed(() => {
-  const total = totalQuestions.value + 1
+  const total = 2 // 主题目 + 结构问题
   return Math.round((answeredQuestionsCount.value / total) * 100)
 })
 
@@ -506,6 +573,80 @@ const scoreColor = computed(() => {
 })
 
 // 方法
+const handleOptionClick = (value) => {
+  if (isCompleted.value) return
+  selectedOption.value = value
+}
+
+const handleRadioChange = (value) => {
+  if (isCompleted.value) return
+  selectedOption.value = value
+}
+
+const handleImageError = (event) => {
+  console.error('图片加载失败:', event)
+  ElMessage.warning('图片加载失败，请检查网络连接')
+}
+
+// 图片模态框相关方法
+const openImageModal = () => {
+  showImageModal.value = true
+  resetImageView()
+}
+
+const closeImageModal = () => {
+  showImageModal.value = false
+  resetImageView()
+}
+
+const resetImageView = () => {
+  imageScale.value = 1
+  imageTranslateX.value = 0
+  imageTranslateY.value = 0
+  isDragging.value = false
+}
+
+const handleImageWheel = (event) => {
+  event.preventDefault()
+  const delta = event.deltaY > 0 ? -0.1 : 0.1
+  const newScale = Math.max(0.5, Math.min(5, imageScale.value + delta))
+  imageScale.value = newScale
+}
+
+const zoomIn = () => {
+  imageScale.value = Math.min(5, imageScale.value + 0.2)
+}
+
+const zoomOut = () => {
+  imageScale.value = Math.max(0.5, imageScale.value - 0.2)
+}
+
+const startDrag = (event) => {
+  if (imageScale.value <= 1) return
+  
+  isDragging.value = true
+  dragStartX.value = event.clientX
+  dragStartY.value = event.clientY
+  lastTranslateX.value = imageTranslateX.value
+  lastTranslateY.value = imageTranslateY.value
+  
+  event.preventDefault()
+}
+
+const handleDrag = (event) => {
+  if (!isDragging.value || imageScale.value <= 1) return
+  
+  const deltaX = event.clientX - dragStartX.value
+  const deltaY = event.clientY - dragStartY.value
+  
+  imageTranslateX.value = lastTranslateX.value + deltaX / imageScale.value
+  imageTranslateY.value = lastTranslateY.value + deltaY / imageScale.value
+}
+
+const endDrag = () => {
+  isDragging.value = false
+}
+
 const getOptionLabel = (options, value) => {
   const option = options.find(opt => opt.value === value)
   return option ? option.label : value
@@ -524,6 +665,78 @@ const handleStructureAnswerChange = () => {
   console.log('结构答案变化:', structureAnswer.value)
 }
 
+// 单独提交分组题目答案
+const submitSingleAnswer = async () => {
+  if (!selectedOption.value) {
+    ElMessage.warning('请选择一个答案')
+    return
+  }
+
+  submitting.value = true
+  
+  try {
+    // 计算得分
+    const isCorrect = selectedOption.value === currentQuestionData.value.correctAnswer
+    const score = isCorrect ? 10 : 0
+    currentScore.value = score
+
+    if (isCorrect) {
+      import('@/api/confetti').then(({ celebtrate }) => {
+        celebtrate()
+      })
+    }
+
+    // 准备答案数据
+    const answerData = {
+      question: currentQuestionData.value.question,
+      selectedOption: selectedOption.value,
+      isCorrect: isCorrect,
+      score: score,
+      correctAnswer: currentQuestionData.value.correctAnswer
+    }
+
+    // 使用API模块提交到后台
+    const response = await questionApi.createQuestion({
+      ...currentQuestion.value,
+      isReviewed: true,
+      baseScore: score,
+      answer: JSON.stringify(answerData),
+    })
+    
+    console.log('选择的答案:', selectedOption.value)
+    console.log('提交响应:', response)
+    
+    if (response) {
+      // 标记为已完成
+      isCompleted.value = true
+      
+      if (isCorrect) {
+        ElMessage.success(`答案正确！得分：${score}分`)
+      } else {
+        ElMessage.info(`答案错误，得分：${score}分`)
+      }
+      
+      console.log('提交成功:', response)
+    } else {
+      throw new Error('提交失败')
+    }
+    
+  } catch (error) {
+    console.error('Submit error:', error)
+    
+    if (error.response) {
+      const errorMessage = error.response.data?.message || '服务器错误'
+      ElMessage.error(`提交失败：${errorMessage}`)
+    } else if (error.request) {
+      ElMessage.error('网络错误，请检查网络连接')
+    } else {
+      ElMessage.error('提交失败，请重试')
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+
 // 统一提交所有答案
 const submitAllAnswers = async () => {
   if (!allAnswersComplete.value) {
@@ -535,30 +748,31 @@ const submitAllAnswers = async () => {
   
   try {
     // 计算每个问题的得分
-    let currentScore = 0
+    let currentTotalScore = 0
     const answerDetails = []
 
-    // 处理3个常规问题
-    questions.forEach(question => {
-      const isCorrect = question.selectedAnswer === question.correctAnswer
-      const questionScore = isCorrect ? question.baseScore : 0
-      currentScore += questionScore
-      
-      answerDetails.push({
-        questionId: question.id,
-        title: question.title,
-        selectedAnswer: question.selectedAnswer,
-        correctAnswer: question.correctAnswer,
-        isCorrect: isCorrect,
-        baseScore: question.baseScore,
-        actualScore: questionScore
-      })
+    // 处理主题目
+    const isMainCorrect = selectedOption.value === currentQuestionData.value.correctAnswer
+    const mainScore = isMainCorrect ? 10 : 0
+    currentTotalScore += mainScore
+    currentScore.value = mainScore
+    isCompleted.value = true
+    
+    answerDetails.push({
+      questionId: 'main_question',
+      title: currentQuestionData.value.title,
+      question: currentQuestionData.value.question,
+      selectedAnswer: selectedOption.value,
+      correctAnswer: currentQuestionData.value.correctAnswer,
+      isCorrect: isMainCorrect,
+      baseScore: 10,
+      actualScore: mainScore
     })
 
     // 处理结构类型问题
     const isStructureCorrect = structureAnswer.value === correctStructureAnswer
     const structureScore = isStructureCorrect ? structureBaseScore : 0
-    currentScore += structureScore
+    currentTotalScore += structureScore
     
     answerDetails.push({
       questionId: 'structure',
@@ -571,29 +785,27 @@ const submitAllAnswers = async () => {
     })
 
     // 保存总分
-    totalScore.value = currentScore
+    totalScore.value = currentTotalScore
 
     // 准备提交数据
-    const questionData = {
-      id: 'stage3_route_management',
-      title: '阶段四：路线管理综合分析',
-      description: '地铁路线管理的数据结构分析和应用',
+    const submissionData = {
+      id: `stage3_group${currentGroup.value}`,
+      title: `阶段三：路线管理 - ${currentQuestionData.value.title}`,
+      description: currentQuestionData.value.description,
       group: userStore.userGroup,
       stage: 3,
       needTeacherCheck: true,
-      baseScore: currentScore,
+      baseScore: currentTotalScore,
       isReviewed: true,
       questionType: 'route_management_comprehensive',
-      answer: JSON.stringify(
-        answerDetails
-      )
+      answer: JSON.stringify(answerDetails)
     }
 
     // 使用API模块提交到后台
-    const response = await questionApi.createQuestion(questionData)
+    const response = await questionApi.createQuestion(submissionData)
     
     console.log('提交的所有答案:', answerDetails)
-    console.log('总分:', currentScore)
+    console.log('总分:', currentTotalScore)
     console.log('提交响应:', response)
     
     if (response) {
@@ -601,14 +813,14 @@ const submitAllAnswers = async () => {
       allQuestionsCompleted.value = true
       
       // 庆祝动画
-      if (currentScore === maxScore) {
+      if (currentTotalScore === maxScore) {
         // 导入庆祝函数并调用
         import('@/api/confetti').then(({ celebtrate }) => {
           celebtrate()
         })
       }
       
-      ElMessage.success(`提交成功！总得分：${currentScore}/${maxScore}分`)
+      ElMessage.success(`提交成功！总得分：${currentTotalScore}/${maxScore}分`)
       
     } else {
       throw new Error('提交失败')
@@ -632,9 +844,22 @@ const submitAllAnswers = async () => {
 
 
 
+// 键盘事件处理
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && showImageModal.value) {
+    closeImageModal()
+  }
+}
+
 onMounted(() => {
   console.log('Stage3.vue: 组件已挂载')
   console.log('当前用户组:', currentGroup.value)
+  console.log('当前题目数据:', currentQuestionData.value)
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
@@ -766,7 +991,7 @@ onMounted(() => {
 
 .main-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 30px;
   margin-bottom: 30px;
 }
@@ -1309,6 +1534,351 @@ onMounted(() => {
   line-height: 1.6;
   margin-bottom: 20px;
   font-size: 16px;
+}
+
+/* 分组题目区域样式 */
+.group-question-section {
+  margin: 30px 0;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
+}
+
+/* 媒体区域左右布局 */
+.media-section {
+  margin: 30px 0;
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.video-section {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-section {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.group-question-section .question-card {
+  /* border: 2px solid #e1e8ed; */
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+}
+
+.group-question-section .question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.group-question-section .question-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 18px;
+}
+
+.group-question-section .question-text {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* 视频容器样式 */
+.video-container {
+  background: #f5f5f5;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 350px;
+}
+
+.question-video {
+  border-radius: 8px;
+  max-width: 100%;
+  max-height: 300px;
+  width: auto;
+  height: auto;
+}
+
+.video-caption {
+  text-align: center;
+  color: #7f8c8d;
+  font-size: 14px;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/* 图片容器样式 */
+.image-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 15px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 350px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.question-image {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  display: block;
+  width: auto;
+  height: auto;
+}
+
+.clickable-image {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.clickable-image:hover {
+  transform: scale(1.02);
+}
+
+.options-section {
+  margin: 20px 0;
+}
+
+.options-section h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.option-item {
+  padding: 15px;
+  border: 2px solid #e1e8ed;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.option-item:hover {
+  border-color: #409eff;
+  background: #f0f7ff;
+}
+
+.option-item.selected {
+  border-color: #409eff;
+  background: #e7f4ff;
+}
+
+.submit-section {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.answer-display {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #67c23a;
+}
+
+.answer-display h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.correct-answer {
+  margin-bottom: 20px;
+}
+
+.explanation {
+  margin-top: 10px;
+}
+
+.explanation h5 {
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.your-answer h5 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.correct-icon {
+  color: #67c23a;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.incorrect-icon {
+  color: #f56c6c;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+/* 图片模态框样式 */
+.image-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  max-width: 95vw;
+  max-height: 95vh;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+.image-viewer {
+  width: 100%;
+  height: 80vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f9fa;
+}
+
+.modal-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.1s ease;
+  cursor: grab;
+}
+
+.modal-image:active {
+  cursor: grabbing;
+}
+
+.image-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: white;
+  border-top: 1px solid #eee;
+}
+
+.control-btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+  background: #f0f0f0;
+  border-color: #ccc;
+}
+
+.control-btn:active {
+  background: #e0e0e0;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .modal-content {
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .image-viewer {
+    height: calc(100vh - 80px);
+  }
+  
+  .control-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  
+  .media-section {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .video-container {
+    padding: 10px;
+    min-height: 250px;
+  }
+  
+  .image-container {
+    padding: 10px;
+    min-height: 250px;
+  }
+  
+  .question-video {
+    max-height: 200px;
+  }
+  
+  .question-image {
+    max-height: 200px;
+  }
 }
 </style>
 

@@ -2,9 +2,9 @@
   <div class="stage2-container">
     <!-- 标题区域 -->
     <div class="stage-header">
-      <h1 class="stage-title">阶段三：站点管理</h1>
+      <h1 class="stage-title">阶段二：数据类型选择</h1>
       <p class="stage-description">
-        要建立完整5号线的路线信息，如何将数据整合？从西南枢纽站到东大街站，需要选择合适的数据管理（组合）方式存储整个线路的所有站点信息。
+        {{ currentQuestionData.description }}
       </p>
     </div>
 
@@ -20,16 +20,6 @@
             在计算机中如何管理地铁站点的属性和5号线的全部站点之间的联系？
           </p>
           
-          <!-- 图片展示 -->
-          <div class="image-section">
-            <div class="image-container">
-              <img 
-                src="/stage2.png" 
-                alt="数据管理方式示意图"
-                class="stage-image"
-              />
-            </div>
-          </div>
           
           <!-- 微课视频 -->
           <div class="micro-course-section">
@@ -78,7 +68,7 @@
     <div class="question-section">
       <div class="question-card">
         <div class="question-header">
-          <h3>数据管理方式选择</h3>
+          <h3>{{ currentQuestionData.title }}</h3>
           <div class="question-status">
             <el-tag 
               :type="isCompleted ? 'success' : 'primary'"
@@ -91,29 +81,42 @@
         
         <div class="question-content">
           <div class="question-text">
-            <p>要建立完整5号线的路线信息，从西南枢纽站到东大街站，可以选择用什么样的数据管理（组合）方式存储整个线路的所有站点信息？</p>
-            <p class="hint">请从数据类型和数据管理方式中选择一个或多个：</p>
+            <p>{{ currentQuestionData.question }}</p>
+          </div>
+          
+          <!-- 题目图片 -->
+          <div class="question-image-section" v-if="currentQuestionData.image">
+            <div class="image-container">
+              <img 
+                :src="`/${currentQuestionData.image}`" 
+                :alt="currentQuestionData.title" 
+                class="question-image clickable-image"
+                @error="handleImageError"
+                @click="openImageModal"
+                title="点击查看大图"
+              />
+            </div>
           </div>
           
           <!-- 选项区域 -->
           <div class="options-section">
-            <h4>请选择合适的数据管理方式：</h4>
-            <div class="options-grid">
+            <h4>请选择正确答案：</h4>
+            <div class="options-list">
               <div 
-                v-for="option in dataManagementOptions" 
+                v-for="option in currentQuestionData.options" 
                 :key="option.value"
                 class="option-item"
-                :class="{ 'selected': selectedOptions.includes(option.value) }"
-                @click="handleOptionItemClick(option.value)"
+                :class="{ 'selected': selectedOption === option.value }"
+                @click="handleOptionClick(option.value)"
               >
-                <el-checkbox 
-                  :model-value="selectedOptions.includes(option.value)"
-                  @change="(checked) => handleCheckboxChange(option.value, checked)"
-                  @click.stop
+                <el-radio 
+                  :model-value="selectedOption"
+                  :label="option.value"
+                  @change="handleRadioChange"
                   :disabled="isCompleted"
                 >
                   {{ option.label }}
-                </el-checkbox>
+                </el-radio>
               </div>
             </div>
           </div>
@@ -123,7 +126,7 @@
             <el-button 
               type="primary" 
               @click="submitAnswer"
-              :disabled="selectedOptions.length === 0"
+              :disabled="!selectedOption"
               :loading="submitting"
             >
               提交答案
@@ -134,41 +137,29 @@
           <ScoreDisplay 
             v-if="isCompleted" 
             :currentScore="currentScore" 
-            :totalScore="50" 
+            :totalScore="10" 
           />
 
           <!-- 答案展示 -->
           <div v-if="isCompleted" class="answer-display">
             <h4>正确答案解析：</h4>
             <div class="correct-answer">
-              <p><strong>最佳答案：</strong> H 列表 （List）</p>
+              <p><strong>正确答案：</strong> {{ currentQuestionData.correctAnswerLabel }}</p>
               <div class="explanation">
                 <h5>解析：</h5>
-                <ul>
-                  <li><strong>列表（List）</strong>是存储地铁站点信息的最佳选择，因为：
-                    <ul>
-                      <li>站点有固定的顺序关系（从起点到终点）</li>
-                      <li>支持按索引访问特定站点</li>
-                      <li>可以动态增加或删除站点</li>
-                      <li>保持数据的顺序性和连续性</li>
-                    </ul>
-                  </li>
-                  <li><strong>字典（Dict）</strong>也可以作为辅助结构，用于根据站点名快速查找站点信息</li>
-                </ul>
+                <p>{{ currentQuestionData.explanation }}</p>
               </div>
               
               <div class="your-answer">
                 <h5>您的答案：</h5>
-                <div class="selected-options">
-                  <el-tag 
-                    v-for="option in selectedOptions" 
-                    :key="option"
-                    :type="isCorrectOption(option) ? 'success' : 'warning'"
-                    style="margin-right: 8px; margin-bottom: 8px;"
-                  >
-                    {{ getOptionLabel(option) }}
-                  </el-tag>
-                </div>
+                <el-tag 
+                  :type="selectedOption === currentQuestionData.correctAnswer ? 'success' : 'danger'"
+                  size="large"
+                >
+                  {{ getSelectedOptionLabel() }}
+                </el-tag>
+                <span v-if="selectedOption === currentQuestionData.correctAnswer" class="correct-icon">✓ 回答正确！</span>
+                <span v-else class="incorrect-icon">✗ 回答错误</span>
               </div>
             </div>
           </div>
@@ -247,13 +238,41 @@
         </div>
       </div>
     </div>
+
+    <!-- 图片放大模态框 -->
+    <div v-if="showImageModal" class="image-modal" @click="closeImageModal">
+      <div class="modal-content" @click.stop>
+        <button class="modal-close" @click="closeImageModal">×</button>
+        <div class="image-viewer">
+          <img 
+            :src="`/${currentQuestionData.image}`" 
+            :alt="currentQuestionData.title" 
+            class="modal-image"
+            :style="{
+              transform: `scale(${imageScale}) translate(${imageTranslateX}px, ${imageTranslateY}px)`
+            }"
+            @wheel="handleImageWheel"
+            @mousedown="startDrag"
+            @mousemove="handleDrag"
+            @mouseup="endDrag"
+            @mouseleave="endDrag"
+            @dragstart.prevent
+          />
+        </div>
+        <div class="image-controls">
+          <button @click="resetImageView" class="control-btn">重置</button>
+          <button @click="zoomIn" class="control-btn">放大</button>
+          <button @click="zoomOut" class="control-btn">缩小</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { changchunLine5Stations, dataManagementOptions } from '@/data/subwayStations'
+import { changchunLine5Stations } from '@/data/subwayStations'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
@@ -264,11 +283,86 @@ console.log('Stage2.vue: 组件初始化')
 const userStore = useUserStore()
 const currentGroup = computed(() => userStore.userGroup)
 
+// 题目数据
+const questionData = {
+  1: {
+    title: "长春地铁线路管理",
+    description: "长春地铁目前正在运营的线路有：1号线,2号线,3号线,4号线,6号线,8号线，这些线路之间的管理最适合用什么数据集管理类型？",
+    question: "长春地铁目前正在运营的线路有：1号线,2号线,3号线,4号线,6号线,8号线，这些线路之间的管理最适合用什么数据集管理类型？",
+    image: "stage2-group1.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 列表", label: "B 列表" },
+      { value: "C 元组", label: "C 元组" },
+      { value: "D 字典", label: "D 字典" }
+    ],
+    correctAnswer: "A",
+    correctAnswerLabel: "A 集合",
+    explanation: "集合（Set）最适合管理地铁线路，因为线路之间没有重复，且不需要保持特定顺序，集合提供了高效的查找和去重功能。"
+  },
+  2: {
+    title: "站点特征数据整合",
+    description: "\"西南枢纽\"站有多个特征，如\"name\"的值为\"西南枢纽\"，\"id_number\"的值为501，\"to_next_distance\"的值为2.8，\"is_transfer\"的属性为False，如果要把这个站点的所有特征进行数据整合，最适合用什么数据集管理类型？",
+    question: "\"西南枢纽\"站有多个特征，如\"name\"的值为\"西南枢纽\"，\"id_number\"的值为501，\"to_next_distance\"的值为2.8，\"is_transfer\"的属性为False，如果要把这个站点的所有特征进行数据整合，最适合用什么数据集管理类型？",
+    image: "stage2-group2.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 列表", label: "B 列表" },
+      { value: "C 元组", label: "C 元组" },
+      { value: "D 字典", label: "D 字典" }
+    ],
+    correctAnswer: "D",
+    correctAnswerLabel: "D 字典",
+    explanation: "字典（Dict）最适合存储站点的多个特征，因为它使用键值对的形式，可以通过特征名（如'name'、'id_number'）直接访问对应的值，结构清晰，便于管理和查找。"
+  },
+  3: {
+    title: "地铁线路站点顺序",
+    description: "地铁5号线总共有18个站，从起点西南枢纽到终点东大街依次经过的站点的数据，最适合用什么数据集管理类型？",
+    question: "地铁5号线总共有18个站，从起点西南枢纽到终点东大街依次经过的站点的数据，最适合用什么数据集管理类型？",
+    image: "stage2-group3.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 列表", label: "B 列表" },
+      { value: "C 元组", label: "C 元组" },
+      { value: "D 字典", label: "D 字典" }
+    ],
+    correctAnswer: "B",
+    correctAnswerLabel: "B 列表",
+    explanation: "列表（List）最适合存储地铁线路的站点顺序，因为站点有明确的先后顺序关系，列表保持元素的插入顺序，支持按索引访问，便于表示从起点到终点的线性路径。"
+  },
+  4: {
+    title: "站点位置坐标记录",
+    description: "如果在导航中，要为超强街站加入一个特征\"position\"，记录该站点的经纬度，实际位置为东经125.23，北纬43.80，现在需要记录的数据有\"东经\"，125.23，\"北纬\"，43.80，这些数据内容和顺序位置都不能更改，最适合用什么数据集管理类型？",
+    question: "如果在导航中，要为超强街站加入一个特征\"position\"，记录该站点的经纬度，实际位置为东经125.23，北纬43.80，现在需要记录的数据有\"东经\"，125.23，\"北纬\"，43.80，这些数据内容和顺序位置都不能更改，最适合用什么数据集管理类型？",
+    image: "stage2-group4.png",
+    options: [
+      { value: "A 集合", label: "A 集合" },
+      { value: "B 列表", label: "B 列表" },
+      { value: "C 元组", label: "C 元组" },
+      { value: "D 字典", label: "D 字典" }
+    ],
+    correctAnswer: "C",
+    correctAnswerLabel: "C 元组",
+    explanation: "元组（Tuple）最适合记录经纬度坐标，因为坐标数据是固定不变的，元组的不可变性确保数据不会被意外修改，同时保持了顺序（东经在前，北纬在后），符合坐标表示的标准格式。"
+  }
+}
+
 // 响应式数据
 const submitting = ref(false)
 const isCompleted = ref(false)
-const selectedOptions = ref([])
+const selectedOption = ref('')
 const currentScore = ref(0)
+
+// 图片模态框相关数据
+const showImageModal = ref(false)
+const imageScale = ref(1)
+const imageTranslateX = ref(0)
+const imageTranslateY = ref(0)
+const isDragging = ref(false)
+const dragStartX = ref(0)
+const dragStartY = ref(0)
+const lastTranslateX = ref(0)
+const lastTranslateY = ref(0)
 
 // 动画相关
 const animationPlaying = ref(false)
@@ -279,76 +373,108 @@ const animationProgress = ref(0)
 // 所有站点数据
 const allStations = changchunLine5Stations
 
-// 正确答案（最佳答案是列表，字典也可以作为辅助）
-const correctOptions = ['list', 'dict']
-const bestAnswer = 'list'
+// 计算属性
+const currentQuestionData = computed(() => {
+  const group = currentGroup.value || 1
+  return questionData[group] || questionData[1]
+})
 
-// 当前题目信息
-const currentQuestion = {
-  id: 'stage2_all_groups',
-  title: '阶段三：站点管理 - 数据管理方式选择',
-  description: '要建立完整5号线的路线信息，从西南枢纽站到东大街站，可以选择用什么样的数据管理（组合）方式存储整个线路的所有站点信息？',
-  group: 'all',
+const currentQuestion = computed(() => ({
+  id: `stage2_group${currentGroup.value}`,
+  title: `阶段二：数据类型选择 - ${currentQuestionData.value.title}`,
+  description: currentQuestionData.value.description,
+  group: currentGroup.value,
   stage: 2,
   needTeacherCheck: true,
-  baseScore: 10,
-  answer: '',
-  questionType: 'data_management_selection'
-}
+  baseScore: 50,
+  answer: selectedOption.value,
+  questionType: 'single_choice'
+}))
 
-// 计算属性
-const isCorrectOption = (option) => {
-  return correctOptions.includes(option)
-}
-
-const getOptionLabel = (value) => {
-  const option = dataManagementOptions.find(opt => opt.value === value)
-  return option ? option.label : value
+const getSelectedOptionLabel = () => {
+  if (!selectedOption.value) return ''
+  const option = currentQuestionData.value.options.find(opt => opt.value === selectedOption.value)
+  return option ? option.label : selectedOption.value
 }
 
 // 方法
-const toggleOption = (value) => {
+const handleOptionClick = (value) => {
   if (isCompleted.value) return
-  
-  const index = selectedOptions.value.indexOf(value)
-  if (index > -1) {
-    selectedOptions.value.splice(index, 1)
-  } else {
-    selectedOptions.value.push(value)
-  }
+  selectedOption.value = value
 }
 
-const handleCheckboxChange = (value, checked) => {
+const handleRadioChange = (value) => {
   if (isCompleted.value) return
-  
-  console.log('Checkbox change:', value, checked)
-  
-  if (checked) {
-    // 如果勾选且不在列表中，添加
-    if (!selectedOptions.value.includes(value)) {
-      selectedOptions.value.push(value)
-    }
-  } else {
-    // 如果取消勾选且在列表中，移除
-    const index = selectedOptions.value.indexOf(value)
-    if (index > -1) {
-      selectedOptions.value.splice(index, 1)
-    }
-  }
+  selectedOption.value = value
 }
 
-// 处理点击 option-item 的事件
-const handleOptionItemClick = (value) => {
-  if (isCompleted.value) return
+const handleImageError = (event) => {
+  console.error('图片加载失败:', event)
+  ElMessage.warning('图片加载失败，请检查网络连接')
+}
+
+// 图片模态框相关方法
+const openImageModal = () => {
+  showImageModal.value = true
+  resetImageView()
+}
+
+const closeImageModal = () => {
+  showImageModal.value = false
+  resetImageView()
+}
+
+const resetImageView = () => {
+  imageScale.value = 1
+  imageTranslateX.value = 0
+  imageTranslateY.value = 0
+  isDragging.value = false
+}
+
+const handleImageWheel = (event) => {
+  event.preventDefault()
+  const delta = event.deltaY > 0 ? -0.1 : 0.1
+  const newScale = Math.max(0.5, Math.min(5, imageScale.value + delta))
+  imageScale.value = newScale
+}
+
+const zoomIn = () => {
+  imageScale.value = Math.min(5, imageScale.value + 0.2)
+}
+
+const zoomOut = () => {
+  imageScale.value = Math.max(0.5, imageScale.value - 0.2)
+}
+
+const startDrag = (event) => {
+  if (imageScale.value <= 1) return
   
-  // 切换选中状态
-  const isCurrentlySelected = selectedOptions.value.includes(value)
-  handleCheckboxChange(value, !isCurrentlySelected)
+  isDragging.value = true
+  dragStartX.value = event.clientX
+  dragStartY.value = event.clientY
+  lastTranslateX.value = imageTranslateX.value
+  lastTranslateY.value = imageTranslateY.value
+  
+  event.preventDefault()
+}
+
+const handleDrag = (event) => {
+  if (!isDragging.value || imageScale.value <= 1) return
+  
+  const deltaX = event.clientX - dragStartX.value
+  const deltaY = event.clientY - dragStartY.value
+  
+  imageTranslateX.value = lastTranslateX.value + deltaX / imageScale.value
+  imageTranslateY.value = lastTranslateY.value + deltaY / imageScale.value
+}
+
+const endDrag = () => {
+  isDragging.value = false
 }
 
 const submitAnswer = async () => {
-  if (selectedOptions.value.length === 0) {
-    ElMessage.warning('请至少选择一个选项')
+  if (!selectedOption.value) {
+    ElMessage.warning('请选择一个答案')
     return
   }
 
@@ -356,45 +482,43 @@ const submitAnswer = async () => {
   
   try {
     // 计算得分
-    let score = 0
-    if (selectedOptions.value.includes(bestAnswer)) {
-      score = 50 // 选择了最佳答案
-    } else if (selectedOptions.value.some(opt => correctOptions.includes(opt))) {
-      score = 30 // 选择了正确答案但不是最佳
-    } else {
-      score = 10 // 基础分
-    }
-
-    // 保存分数到响应式变量
+    const isCorrect = selectedOption.value === currentQuestionData.value.correctAnswerLabel
+    const score = isCorrect ? 10 : 0
     currentScore.value = score
 
-    if(score == 50) {
+    if (isCorrect) {
       celebtrate()
     }
 
     // 准备答案数据
     const answerData = {
-      selectedOptions: selectedOptions.value,
-      baseScore: score,
-      correctOptions: correctOptions,
-      bestAnswer: bestAnswer
+      question: currentQuestionData.value.question,
+      selectedOption: selectedOption.value,
+      isCorrect: isCorrect,
+      score: score,
+      correctAnswer: currentQuestionData.value.correctAnswerLabel
     }
 
     // 使用API模块提交到后台
     const response = await questionApi.createQuestion({
-      ...currentQuestion,
-      group: userStore.userGroup,
+      ...currentQuestion.value,
+      isReviewed: true,
+      baseScore: score,
       answer: JSON.stringify(answerData),
     })
     
-    console.log('选择的选项:', selectedOptions.value)
+    console.log('选择的答案:', selectedOption.value)
     console.log('提交响应:', response)
     
     if (response) {
       // 标记为已完成
       isCompleted.value = true
       
-      ElMessage.success(`提交成功！得分：${score}分`)
+      if (isCorrect) {
+        ElMessage.success(`答案正确！得分：${score}分`)
+      } else {
+        ElMessage.info(`答案错误，得分：${score}分`)
+      }
       
       console.log('提交成功:', response)
     } else {
@@ -453,9 +577,22 @@ const resetAnimation = () => {
 
 
 
+// 键盘事件处理
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && showImageModal.value) {
+    closeImageModal()
+  }
+}
+
 onMounted(() => {
   console.log('Stage2.vue: 组件已挂载')
   console.log('当前用户组:', currentGroup.value)
+  console.log('当前题目数据:', currentQuestionData.value)
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
@@ -654,14 +791,47 @@ onMounted(() => {
   color: #409eff;
 }
 
+/* 题目图片样式 */
+.question-image-section {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.question-image-section .image-container {
+  display: inline-block;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 15px;
+}
+
+.question-image {
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 8px;
+  display: block;
+  width: auto;
+  height: auto;
+}
+
+.clickable-image {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.clickable-image:hover {
+  transform: scale(1.02);
+}
+
 .options-section h4 {
   color: #2c3e50;
   margin-bottom: 15px;
 }
 
-.options-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+.options-list {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -723,6 +893,18 @@ onMounted(() => {
 .your-answer h5 {
   color: #2c3e50;
   margin-bottom: 10px;
+}
+
+.correct-icon {
+  color: #67c23a;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.incorrect-icon {
+  color: #f56c6c;
+  font-weight: bold;
+  margin-left: 10px;
 }
 
 .animation-section {
@@ -919,6 +1101,123 @@ onMounted(() => {
   
   .knowledge-cards {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 图片模态框样式 */
+.image-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  max-width: 95vw;
+  max-height: 95vh;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: rgba(0, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+.image-viewer {
+  width: 100%;
+  height: 80vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f9fa;
+}
+
+.modal-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.1s ease;
+  cursor: grab;
+}
+
+.modal-image:active {
+  cursor: grabbing;
+}
+
+.image-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: white;
+  border-top: 1px solid #eee;
+}
+
+.control-btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+  background: #f0f0f0;
+  border-color: #ccc;
+}
+
+.control-btn:active {
+  background: #e0e0e0;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .modal-content {
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .image-viewer {
+    height: calc(100vh - 80px);
+  }
+  
+  .control-btn {
+    padding: 10px 12px;
+    font-size: 12px;
   }
 }
 </style>

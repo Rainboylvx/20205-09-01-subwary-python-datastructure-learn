@@ -11,7 +11,6 @@
           <el-tag :type="isConnected ? 'success' : 'danger'" size="small">
             {{ isConnected ? '已连接' : '未连接' }}
           </el-tag>
-          <span class="online-count">在线人数: {{ onlineUserCount }}</span>
         </div>
       </div>
 
@@ -24,6 +23,13 @@
             @click="setStage(stage.value)" size="large" class="stage-btn">
             {{ stage.label }}
           </el-button>
+          <el-button @click="showRankingModal" :loading="refreshingUsers" size="small" type="success">
+            <i class="el-icon-trophy"></i>
+            显示排名
+          </el-button>
+          <!-- <el-button @click="() => showRanking = true" size="small" type="warning">
+            测试模态框
+          </el-button> -->
         </div>
         <div class="current-stage-info">
           <el-tag type="info" size="medium">
@@ -136,6 +142,9 @@
                 <h4 style="writing-mode: vertical-rl;">{{ group.name }}</h4>
                 <el-tag :type="getGroupTagType(group)" size="small">
                   {{ group.users.length }}人
+                </el-tag>
+                <el-tag :type="getGroupTagType(group)" size="small" class="total-score-tag">
+                  总分: <span style="font-weight: bold; font-size: 1.1em; color: #409EFF">{{ group.totalScore }}</span> 分
                 </el-tag>
               </div>
 
@@ -261,7 +270,7 @@
         <div class="answer-content">
           <h4>学生答案:</h4>
           <div class="answer-data">
-            <pre>{{ formatAnswerData(selectedAnswer) }}</pre>
+            <div v-html="formatAnswerData(selectedAnswer)"></div>
           </div>
         </div>
 
@@ -331,6 +340,108 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 排名模态框 -->
+    <el-dialog
+      v-model="showRanking"
+      title=""
+      width="90%"
+      :before-close="handleRankingClose"
+      class="ranking-modal"
+      :show-close="false"
+      center
+      style="margin-top:10px !important;"
+    >
+      <div class="ranking-container">
+        <!-- 标题区域 -->
+        <div class="ranking-header">
+          <div class="celebration-icon">🏆</div>
+          <h1 class="ranking-title">教学系统总结</h1>
+          <p class="ranking-subtitle">恭喜所有同学完成地铁站设计课程！</p>
+        </div>
+
+        <div class="ranking-content">
+          <!-- 小组排名 -->
+          <div class="group-ranking-section">
+            <h2 class="section-title">
+              <i class="el-icon-s-flag"></i>
+              小组排名
+            </h2>
+            <div class="ranking-list">
+              <div 
+                v-for="(group, index) in groupRankings" 
+                :key="group.name"
+                class="ranking-item group-item"
+                :class="{
+                  'first-place': index === 0,
+                  'second-place': index === 1,
+                  'third-place': index === 2
+                }"
+              >
+                <div class="rank-number">
+                  <span class="rank-badge">{{ index + 1 }}</span>
+                  <span class="rank-emoji">
+                    {{ index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅' }}
+                  </span>
+                </div>
+                <div class="item-info">
+                  <h3 class="item-name">{{ getGroupDisplayName(group.name) }}</h3>
+                  <p class="member-count">{{ group.memberCount }} 名成员</p>
+                </div>
+                <div class="score-info">
+                  <div class="total-score">{{ group.totalScore }}</div>
+                  <div class="score-label">总分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 个人排名 -->
+          <div class="user-ranking-section">
+            <h2 class="section-title">
+              <i class="el-icon-user"></i>
+              个人排名(前十名)
+            </h2>
+            <div class="ranking-list">
+              <div 
+                v-for="(user, index) in userRankings.slice(0, 10)"
+                :key="user.id"
+                class="ranking-item"
+                :class="{
+                  'first-place': index === 0,
+                  'second-place': index === 1,
+                  'third-place': index === 2
+                }"
+              >
+                <div class="rank-number">
+                  <span class="rank-badge">{{ index + 1 }}</span>
+                  <span class="rank-emoji">
+                    {{ index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅' }}
+                  </span>
+                </div>
+                <div class="item-info">
+                  <h3 class="item-name">{{ user.name || `用户${user.id}` }}</h3>
+                  <p class="group-info">{{ getGroupDisplayName(user.group) }}</p>
+                </div>
+                <div class="score-info">
+                  <div class="total-score">{{ user.score }}</div>
+                  <div class="score-label">总分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部按钮 -->
+        <div class="ranking-footer">
+          <el-button size="large" @click="handleRankingClose">关闭</el-button>
+          <el-button type="primary" size="large" @click="exportRanking">
+            <i class="el-icon-download"></i>
+            导出排名
+          </el-button>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -364,10 +475,10 @@ const  user_total_score = function(user) {
 
 // 分组数据
 const groups = ref([
-  { id: '1', name: '组一', users: [] },
-  { id: '2', name: '组二', users: [] },
-  { id: '3', name: '组三', users: [] },
-  { id: '4', name: '组四', users: [] }
+  { id: '1', name: '组一', users: [] ,totalScore : 0 },
+  { id: '2', name: '组二', users: [] ,totalScore : 0 },
+  { id: '3', name: '组三', users: [] ,totalScore : 0 },
+  { id: '4', name: '组四', users: [] ,totalScore : 0 }
 ])
 
 // 阶段定义
@@ -383,6 +494,9 @@ const stages = [
 const answers = ref([])
 const selectedGroup = ref('')
 const selectedAnswerGroup = ref('all')
+
+// 排名相关状态
+const showRanking = ref(false)
 const selectedAnswerStage = ref('all')
 
 // Modal相关
@@ -413,6 +527,57 @@ const filteredAnswers = computed(() => {
   })
 })
 
+// 小组排名计算
+const groupRankings = computed(() => {
+  const groupStats = {}
+  
+  // 初始化小组数据
+  const groupNames = ['组一', '组二', '组三', '组四']
+  groupNames.forEach(name => {
+    groupStats[name] = {
+      name,
+      totalScore: 0,
+      memberCount: 0,
+      members: []
+    }
+  })
+  
+  // 统计每个小组的总分和成员数
+  groups.value.forEach(group => {
+    group.users.forEach(user => {
+      const groupName = user.group || 'text' // 默认分组
+      
+        groupStats[group.name].totalScore += user.score || 0
+        groupStats[group.name].memberCount += 1
+        groupStats[group.name].members.push(user)
+      
+    })
+  })
+  
+  console.log('groupRankings: ', groups.value)
+  
+  // 转换为数组并按总分排序
+  return Object.values(groupStats).sort((a, b) => b.totalScore - a.totalScore)
+})
+
+// 个人排名计算
+const userRankings = computed(() => {
+  const allUsers = []
+  
+  // 收集所有用户
+  groups.value.forEach(group => {
+    group.users.forEach(user => {
+      allUsers.push({
+        ...user,
+        score: user.score || 0
+      })
+    })
+  })
+  
+  // 按分数排序
+  return allUsers.sort((a, b) => b.score - a.score)
+})
+
 // ==================== 方法 ====================
 const getCurrentStageLabel = () => {
   const stage = stages.find(s => s.value === currentStage.value)
@@ -422,6 +587,10 @@ const getCurrentStageLabel = () => {
 const getGroupName = (groupId) => {
   const group = groups.value.find(g => g.id === groupId)
   return group ? group.name : groupId
+}
+
+const getGroupDisplayName = (groupName) => {
+  return   groupName || '未知组'
 }
 
 const getTopThreeUsers = (users) => {
@@ -470,19 +639,20 @@ const formatAnswerData = (answerData) => {
 `
 
   }
-  else if ( stage == 2 ){
-    let {selectedOptions} = answer
-    let name_dict = {
-      "list": "列表",
-      "dict": "字典",
-      "tuple": "元组",
-      "int": "整型",
-      "float": "浮点型",
-      "bool": "布尔型",
-      "null": "空值",
-      "string": "字符串"
-    }
-    return `选择的管理方式：${selectedOptions.map(option => `${name_dict[option]}(${option})`).join(',')}`
+  else if ( stage == 2 || stage == 3){
+    let {question,selectedOption,correctAnswer} = answer
+    console.log('formatAnswerData', answer)
+    return `
+      <div style="font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); background: #fff;">
+        <h2 style="color: #1a73e8; font-size: 22px; margin-bottom: 16px; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px;">问题详情</h2>
+        <p style="margin: 12px 0; font-size: 16px; color: #202124; background: #f8f9fa; padding: 12px; border-radius: 6px;">${question}</p>
+        <h2 style="color: #188038; font-size: 20px; margin: 20px 0 12px;">已选答案</h2>
+        <p style="margin: 12px 0; font-size: 16px; color: #202124; background: #e6f4ea; padding: 12px; border-radius: 6px; border-left: 4px solid #34a853;">${selectedOption}</p>
+        <h2 style="color: #c5221f; font-size: 20px; margin: 20px 0 12px;">参考答案</h2>
+        <p style="margin: 12px 0; font-size: 16px; color: #202124; background: #fce8e6; padding: 12px; border-radius: 6px; border-left: 4px solid #ea4335;">${correctAnswer}</p>
+      </div>
+    `
+    
 
   }
   else if ( stage == 3) {
@@ -875,6 +1045,7 @@ const fetchUsers = async () => {
     // 重置分组数据
     groups.value.forEach(group => {
       group.users = []
+      group.totalScore = 0
     })
     
     let onlineCount = 0
@@ -884,6 +1055,7 @@ const fetchUsers = async () => {
       const group = groups.value.find(g => g.id === user.group)
       if (group) {
         group.users.push(user)
+        group.totalScore += user.score || 0
       }
       if (user.isOnline) {
         onlineCount++
@@ -940,6 +1112,129 @@ const fetchAnswers = async () => {
 
 const refreshUsers = () => {
   fetchUsers()
+}
+
+// 显示排名模态框
+const showRankingModal = async () => {
+  console.log('showRankingModal: 开始显示排名模态框')
+  refreshingUsers.value = true
+  try {
+    // 先刷新用户数据
+    console.log('showRankingModal: 正在获取用户数据')
+    await fetchUsers()
+    console.log('showRankingModal: 用户数据获取完成:', groups.value)
+    
+    // 显示模态框
+    console.log('showRankingModal: 设置 showRanking = true')
+    showRanking.value = true
+    console.log('showRankingModal: showRanking 当前值:', showRanking.value)
+    
+    // 激活庆祝动画
+    setTimeout(() => {
+      console.log('showRankingModal: 激活庆祝动画')
+      
+      // 动态导入confetti库并创建自定义canvas
+      import('canvas-confetti').then((confetti) => {
+        // 创建一个自定义的canvas元素
+        const canvas = document.createElement('canvas')
+        canvas.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          pointer-events: none;
+          z-index: 10000;
+        `
+        canvas.width = window.innerWidth
+        canvas.height = window.innerHeight
+        document.body.appendChild(canvas)
+        
+        // 创建confetti实例
+        const myConfetti = confetti.default.create(canvas, {
+          resize: true,
+          useWorker: true
+        })
+        
+        // 触发多次彩带效果
+        const fireConfetti = () => {
+          myConfetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          })
+          
+          // 从左右两侧发射
+          myConfetti({
+            particleCount: 50,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 }
+          })
+          
+          myConfetti({
+            particleCount: 50,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 }
+          })
+        }
+        
+        // 立即触发
+        fireConfetti()
+        
+        // 延迟再次触发
+        setTimeout(fireConfetti, 500)
+        setTimeout(fireConfetti, 1000)
+        
+        // 5秒后清理canvas
+        setTimeout(() => {
+          if (canvas && canvas.parentNode) {
+            document.body.removeChild(canvas)
+          }
+        }, 5000)
+      })
+    }, 500)
+    
+  } catch (error) {
+    console.error('获取排名数据失败:', error)
+    ElMessage.error('获取排名数据失败')
+  } finally {
+    refreshingUsers.value = false
+  }
+}
+
+// 关闭排名模态框
+const handleRankingClose = () => {
+  showRanking.value = false
+}
+
+// 导出排名数据
+const exportRanking = () => {
+  try {
+    const rankingData = {
+      timestamp: new Date().toISOString(),
+      groupRankings: groupRankings.value,
+      userRankings: userRankings.value.slice(0, 20) // 只导出前20名
+    }
+    
+    const dataStr = JSON.stringify(rankingData, null, 2)
+    const dataBlob = new Blob([dataStr], { type: 'application/json' })
+    const url = URL.createObjectURL(dataBlob)
+    
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `地铁站设计课程排名_${new Date().toLocaleDateString()}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    
+    ElMessage.success('排名数据导出成功！')
+  } catch (error) {
+    console.error('导出失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 const refreshAnswers = () => {
@@ -1411,7 +1706,7 @@ defineExpose({
   justify-content: center;
   align-items: center;
   padding: 10px 5px;
-  min-width: 60px;
+  min-width: 110px;
 }
 
 .group-header h4 {
@@ -1840,6 +2135,332 @@ defineExpose({
 
   .user-details {
     text-align: center;
+  }
+}
+
+/* 排名模态框样式 */
+.ranking-modal :deep(.el-dialog) {
+  margin-top:10px !important;
+  border-radius: 20px;
+  overflow: hidden;
+  z-index: 1000 !important;
+}
+
+.ranking-modal :deep(.el-overlay) {
+  z-index: 999 !important;
+}
+
+.ranking-modal :deep(.el-dialog__body) {
+  padding: 0;
+}
+
+.ranking-container {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 80vh;
+  color: white;
+}
+
+.ranking-header {
+  text-align: center;
+  padding: 40px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.celebration-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-20px);
+  }
+  60% {
+    transform: translateY(-10px);
+  }
+}
+
+.ranking-title {
+  font-size: 48px;
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffd700, #ffed4e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ranking-subtitle {
+  font-size: 20px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.ranking-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  padding: 40px;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 30px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.section-title i {
+  font-size: 32px;
+}
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  min-height: 100px;
+  margin-bottom: 10px;
+}
+
+.ranking-item.user-item {
+  padding: 15px 20px;
+  min-height: 80px;
+}
+
+.ranking-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.ranking-item.first-place {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #333;
+  border-color: #ffd700;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.ranking-item.second-place {
+  background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+  color: #333;
+  border-color: #c0c0c0;
+  box-shadow: 0 0 20px rgba(192, 192, 192, 0.5);
+}
+
+.ranking-item.third-place {
+  background: linear-gradient(135deg, #cd7f32 0%, #daa520 100%);
+  color: #fff;
+  border-color: #cd7f32;
+  box-shadow: 0 0 20px rgba(205, 127, 50, 0.5);
+}
+
+.rank-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 20px;
+  min-width: 80px;
+}
+
+.user-item .rank-number {
+  min-width: 60px;
+  margin-right: 15px;
+}
+
+.rank-badge {
+  font-size: 24px;
+  font-weight: bold;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  margin-bottom: 5px;
+}
+
+.user-item .rank-badge {
+  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 3px;
+}
+
+.first-place .rank-badge {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.second-place .rank-badge {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.third-place .rank-badge {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.rank-emoji {
+  font-size: 20px;
+}
+
+.user-item .rank-emoji {
+  font-size: 16px;
+}
+
+.item-info {
+  flex: 1;
+  margin-right: 20px;
+}
+
+.item-name {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 0 0 5px 0;
+}
+
+.user-item .item-name {
+  font-size: 18px;
+  margin: 0 0 3px 0;
+}
+
+.member-count,
+.group-info {
+  font-size: 14px;
+  opacity: 0.8;
+  margin: 0;
+}
+
+.user-item .group-info {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.score-info {
+  text-align: center;
+  min-width: 100px;
+}
+
+.user-item .score-info {
+  min-width: 80px;
+}
+
+.total-score {
+  font-size: 32px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.user-item .total-score {
+  font-size: 24px;
+}
+
+.score-label {
+  font-size: 12px;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.user-item .score-label {
+  font-size: 10px;
+}
+
+.ranking-footer {
+  padding: 30px 40px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.ranking-footer .el-button {
+  padding: 15px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 25px;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.ranking-footer .el-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .ranking-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  
+  .ranking-title {
+    font-size: 36px;
+  }
+  
+  .section-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ranking-header {
+    padding: 30px 15px;
+  }
+  
+  .celebration-icon {
+    font-size: 60px;
+  }
+  
+  .ranking-title {
+    font-size: 28px;
+  }
+  
+  .ranking-subtitle {
+    font-size: 16px;
+  }
+  
+  .ranking-content {
+    padding: 20px;
+    gap: 20px;
+  }
+  
+  .ranking-item {
+    padding: 15px;
+  }
+  
+  .item-name {
+    font-size: 18px;
+  }
+  
+  .total-score {
+    font-size: 24px;
+  }
+  
+  .ranking-footer {
+    padding: 20px;
+    flex-direction: column;
   }
 }
 </style>
