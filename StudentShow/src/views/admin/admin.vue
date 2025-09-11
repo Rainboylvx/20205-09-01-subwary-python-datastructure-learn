@@ -51,7 +51,7 @@
           </div>
 
           <!-- Swiper轮播组件 -->
-          <div class="subway-swiper-container">
+          <div class="subway-swiper-container" style="">
             <swiper ref="subwaySwiper" :modules="swiperModules" :slides-per-view="1" :space-between="20" :loop="false"
               :allow-touch-move="false" :navigation="true" :pagination="{ clickable: true }" @swiper="onSwiperInit"
               @slide-change="onSlideChange" class="subway-swiper">
@@ -61,8 +61,9 @@
                 <div class="slide-header">
                   <h4>阶段一：准备阶段：智慧交通路线探究</h4>
                   <p>空</p>
+
                 </div>
-                
+                <div style="max-height: 100px;"></div>
               </swiper-slide>
 
 
@@ -90,7 +91,7 @@
                   <h4>阶段四：路线管理 - 交互式网络图</h4>
                   <p>点击站点创建连线，点击连线删除，体验图数据结构的交互操作</p>
                 </div>
-                <div class="interactive-graph-wrapper">
+                <div class="interactive-graph-wrapper" style="">
                   <InteractiveGraph />
                 </div>
               </swiper-slide>
@@ -696,7 +697,9 @@ const initCytoscapeGraphs = async () => {
       distance: 1.2,
       isTransfer: true,
       capacity: 20,
-      stationId: 1
+      stationId: 1,
+      position: { x: 50, y: 50 },
+
     },
     { 
       id: 'chaoqiang', 
@@ -706,7 +709,9 @@ const initCytoscapeGraphs = async () => {
       distance: 2.3,
       isTransfer: false,
       capacity: 15,
-      stationId: 2
+      stationId: 2,
+      position: { x: 150, y: 100 },
+
     },
     { 
       id: 'silicon', 
@@ -716,7 +721,9 @@ const initCytoscapeGraphs = async () => {
       distance: 1.8,
       isTransfer: true,
       capacity: 25,
-      stationId: 3
+      stationId: 3,
+      position: { x: 300, y: 250 },
+
     },
     { 
       id: 'people', 
@@ -726,7 +733,9 @@ const initCytoscapeGraphs = async () => {
       distance: 3.1,
       isTransfer: true,
       capacity: 30,
-      stationId: 4
+      stationId: 4,
+      position: { x: 400, y: 280 },
+
     }
   ]
 
@@ -743,8 +752,9 @@ const initCytoscapeGraphs = async () => {
           distance: station.distance,
           isTransfer: station.isTransfer,
           capacity: station.capacity,
-          stationId: station.stationId
-        }
+          stationId: station.stationId,
+        },
+        position: station.position
       })),
       style: [
         {
@@ -765,10 +775,8 @@ const initCytoscapeGraphs = async () => {
         }
       ],
       layout: {
-        name: 'grid',
-        rows: 2,
-        cols: 2,
-        padding: 50
+        name: 'preset',
+        // positions: stations.map(station => ({ x: station.x, y: station.y }))
       }
     })
     
@@ -780,7 +788,8 @@ const initCytoscapeGraphs = async () => {
   if (cytoscapeStage2.value) {
     const listElements = [
       ...stations.map(station => ({
-        data: { id: station.id, label: station.name, color: station.color }
+        data: { id: station.id, label: station.name, color: station.color },
+        position: station.position
       })),
       { data: { id: 'edge1', source: 'southwest', target: 'chaoqiang' } },
       { data: { id: 'edge2', source: 'chaoqiang', target: 'silicon' } },
@@ -819,10 +828,8 @@ const initCytoscapeGraphs = async () => {
         }
       ],
       layout: {
-        name: 'breadthfirst',
-        directed: true,
-        padding: 50,
-        spacingFactor: 1.5
+        name: 'preset',
+        
       }
     })
   }
@@ -1182,7 +1189,7 @@ defineExpose({
 
 /* ==================== 地铁动画展示区域 ==================== */
 .subway-animation-section {
-  height: 100%;
+  /* height: 100%; */
   display: flex;
   flex-direction: column;
 }
@@ -1258,7 +1265,7 @@ defineExpose({
   background: white;
   border-radius: 6px;
   border: 1px solid #e1e8ed;
-  min-height: 200px;
+  min-height: 500px;
 }
 
 .stage1-container {
@@ -1313,10 +1320,10 @@ defineExpose({
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  min-height: 70vh;
+  /* min-height: 70vh; */
   /* width: 500px; */
   justify-items: center;
-  height: 1000px;
+  /* height: 1000px; */
 }
 
 .white-panel {
@@ -1328,8 +1335,10 @@ defineExpose({
 
 .left-panel {
   flex: 1.2;
-  min-height: 70vh;
+  /* min-height: 70vh; */
   width: 600px;
+  height:750px;
+  overflow-y: auto;
 }
 
 .right-panel {
