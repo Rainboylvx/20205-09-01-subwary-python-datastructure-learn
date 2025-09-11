@@ -14,20 +14,14 @@
           <span class="online-count">在线人数: {{ onlineUserCount }}</span>
         </div>
       </div>
-      
+
       <!-- 阶段控制按钮组 -->
       <div class="stage-controls">
         <h3>阶段控制</h3>
         <div class="stage-buttons">
-          <el-button
-            v-for="stage in stages"
-            :key="stage.value"
-            :type="currentStage === stage.value ? 'primary' : 'default'"
-            :loading="settingStage === stage.value"
-            @click="setStage(stage.value)"
-            size="large"
-            class="stage-btn"
-          >
+          <el-button v-for="stage in stages" :key="stage.value"
+            :type="currentStage === stage.value ? 'primary' : 'default'" :loading="settingStage === stage.value"
+            @click="setStage(stage.value)" size="large" class="stage-btn">
             {{ stage.label }}
           </el-button>
         </div>
@@ -52,25 +46,26 @@
                   {{ getAnimationDescription() }}
                 </el-tag>
               </div>
-              
+
             </div>
           </div>
-          
+
           <!-- Swiper轮播组件 -->
           <div class="subway-swiper-container">
-            <swiper
-              ref="subwaySwiper"
-              :modules="swiperModules"
-              :slides-per-view="1"
-              :space-between="20"
-              :loop="false"
-              :allow-touch-move="false"
-              :navigation="true"
-              :pagination="{ clickable: true }"
-              @swiper="onSwiperInit"
-              @slide-change="onSlideChange"
-              class="subway-swiper"
-            >
+            <swiper ref="subwaySwiper" :modules="swiperModules" :slides-per-view="1" :space-between="20" :loop="false"
+              :allow-touch-move="false" :navigation="true" :pagination="{ clickable: true }" @swiper="onSwiperInit"
+              @slide-change="onSlideChange" class="subway-swiper">
+
+              <!-- 阶段一：文字提示 -->
+              <swiper-slide class="subway-slide">
+                <div class="slide-header">
+                  <h4>阶段一：准备阶段：智慧交通路线探究</h4>
+                  <p>空</p>
+                </div>
+                
+              </swiper-slide>
+
+
               <!-- 阶段二：散点图 -->
               <swiper-slide class="subway-slide">
                 <div class="slide-header">
@@ -99,6 +94,22 @@
                   <InteractiveGraph />
                 </div>
               </swiper-slide>
+
+              <!-- 阶段五：网络图 -->
+              <swiper-slide class="subway-slide">
+                <div class="slide-header">
+                  <h4>阶段五：数据建模过程总结</h4>
+                  <p>请根据您在前面四个阶段的学习体验，总结从现实世界到计算机世界的数据建模过程。</p>
+                </div>
+                <div class="">
+                  <p>🤔 请思考以下问题：</p>
+
+  <p>从现实世界的交通问题到计算机中的数据表示，经历了哪些关键步骤？</p>
+  <p>数据类型的选择依据是什么？如何从实际特征映射到计算机数据类型？</p>
+  <p>不同的应用需求如何影响数据结构的选择？</p>
+  <p>在整个数据建模过程中，哪些环节最为重要？为什么？</p>
+                </div>
+              </swiper-slide>
             </swiper>
           </div>
         </div>
@@ -115,35 +126,25 @@
               刷新
             </el-button>
           </div>
-          
+
           <!-- 分组面板 -->
           <div class="groups-grid">
-            <div
-              v-for="group in groups"
-              :key="group.id"
-              class="group-panel"
-              :class="{ 'active-group': selectedGroup === group.id }"
-              @click="selectGroup(group.id)"
-            >
+            <div v-for="group in groups" :key="group.id" class="group-panel"
+              :class="{ 'active-group': selectedGroup === group.id }" @click="selectGroup(group.id)">
               <div class="group-header">
                 <h4 style="writing-mode: vertical-rl;">{{ group.name }}</h4>
                 <el-tag :type="getGroupTagType(group)" size="small">
                   {{ group.users.length }}人
                 </el-tag>
               </div>
-              
+
               <div class="group-users">
-                <div
-                  v-for="user in getTopThreeUsers(group.users)"
-                  :key="user.id"
-                  class="user-item"
-                  :class="{ 'online': user.isOnline, 'offline': !user.isOnline }"
-                  @click.stop="showUserDetail(user)"
-                >
+                <div v-for="user in getTopThreeUsers(group.users)" :key="user.id" class="user-item"
+                  :class="{ 'online': user.isOnline, 'offline': !user.isOnline }" @click.stop="showUserDetail(user)">
                   <div class="user-avatar">
-                    
-                      {{ user.avatar }}
-                    
+
+                    {{ user.avatar }}
+
                     <div class="user-status" :class="{ 'online': user.isOnline }"></div>
                   </div>
                   <div class="user-info">
@@ -161,38 +162,19 @@
           <div class="panel-header">
             <h3>答案管理</h3>
             <div class="answer-filters">
-              <el-select
-                v-model="selectedAnswerGroup"
-                placeholder="选择组别"
-                size="small"
-                style="width: 120px"
-                @change="filterAnswers"
-              >
+              <el-select v-model="selectedAnswerGroup" placeholder="选择组别" size="small" style="width: 120px"
+                @change="filterAnswers">
                 <el-option label="全部" value="all"></el-option>
-                <el-option
-                  v-for="group in groups"
-                  :key="group.id"
-                  :label="group.name"
-                  :value="group.id"
-                ></el-option>
+                <el-option v-for="group in groups" :key="group.id" :label="group.name" :value="group.id"></el-option>
               </el-select>
-              
-              <el-select
-                v-model="selectedAnswerStage"
-                placeholder="选择阶段"
-                size="small"
-                style="width: 120px"
-                @change="filterAnswers"
-              >
+
+              <el-select v-model="selectedAnswerStage" placeholder="选择阶段" size="small" style="width: 120px"
+                @change="filterAnswers">
                 <el-option label="全部" value="all"></el-option>
-                <el-option
-                  v-for="stage in stages"
-                  :key="stage.value"
-                  :label="stage.label"
-                  :value="stage.value"
-                ></el-option>
+                <el-option v-for="stage in stages" :key="stage.value" :label="stage.label"
+                  :value="stage.value"></el-option>
               </el-select>
-              
+
               <el-button @click="refreshAnswers" :loading="refreshingAnswers" size="small">
                 <i class="el-icon-refresh"></i>
                 刷新
@@ -202,13 +184,9 @@
 
           <!-- 答案列表 -->
           <div class="answers-list">
-            <div
-              v-for="answer in filteredAnswers"
-              :key="answer.id"
-              class="answer-item"
+            <div v-for="answer in filteredAnswers" :key="answer.id" class="answer-item"
               :class="{ 'pending': !answer.isReviewed, 'reviewed': answer.isReviewed }"
-              @click="showAnswerDetail(answer)"
-            >
+              @click="showAnswerDetail(answer)">
               <div class="answer-layout">
                 <!-- 左侧用户信息区域 -->
                 <div class="user-info-section">
@@ -220,7 +198,7 @@
 
                   </div>
                 </div>
-                
+
                 <!-- 右侧答案信息区域 -->
                 <div class="answer-info-section">
                   <div class="answer-header">
@@ -229,15 +207,12 @@
                       {{ answer.title }}
                     </div>
                     <div class="answer-status">
-                      <el-tag
-                        :type="answer.isReviewed ? 'success' : 'warning'"
-                        size="small"
-                      >
+                      <el-tag :type="answer.isReviewed ? 'success' : 'warning'" size="small">
                         {{ answer.isReviewed ? '已审核' : '等待审核' }}
                       </el-tag>
                     </div>
                   </div>
-                  
+
                   <div class="answer-meta">
                     <span class="answer-time">
                       <i class="el-icon-time"></i>
@@ -251,7 +226,7 @@
                 </div>
               </div>
             </div>
-            
+
             <!-- 空状态 -->
             <div v-if="filteredAnswers.length === 0" class="empty-state">
               <el-empty description="暂无答案数据"></el-empty>
@@ -262,18 +237,14 @@
     </div>
 
     <!-- 答案详情Modal -->
-    <el-dialog
-      v-model="showAnswerModal"
-      title="答案详情审核"
-      width="60%"
-      :close-on-click-modal="false"
-    >
+    <el-dialog v-model="showAnswerModal" title="答案详情审核" width="60%" :close-on-click-modal="false">
       <div v-if="selectedAnswer" class="answer-detail">
         <!-- 答案基本信息 -->
         <div class="answer-info">
           <div class="info-row">
             <span class="info-label">学生:</span>
-            <span class="info-value">{{ selectedAnswer.answeredBy.avatar }}  {{ selectedAnswer.answeredBy.name }} ({{ getGroupName(selectedAnswer.group) }})</span>
+            <span class="info-value">{{ selectedAnswer.answeredBy.avatar }} {{ selectedAnswer.answeredBy.name }} ({{
+              getGroupName(selectedAnswer.group) }})</span>
           </div>
           <div class="info-row">
             <span class="info-label">题目:</span>
@@ -297,26 +268,14 @@
         <div class="answer-scoring">
           <div class="score-input">
             <span class="score-label">调整分数:</span>
-            <el-input-number
-              v-model="reviewScore"
-              :min="0"
-              :max="100"
-              :precision="0"
-              size="small"
-            />
+            <el-input-number v-model="reviewScore" :min="0" :max="100" :precision="0" size="small" />
             <span class="score-unit">分</span>
           </div>
-          
+
           <div class="review-comment">
             <span class="comment-label">评语:</span>
-            <el-input
-              v-model="reviewComment"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入评语..."
-              maxlength="200"
-              show-word-limit
-            />
+            <el-input v-model="reviewComment" type="textarea" :rows="3" placeholder="请输入评语..." maxlength="200"
+              show-word-limit />
           </div>
         </div>
       </div>
@@ -325,11 +284,7 @@
         <span class="dialog-footer">
           <el-button @click="showAnswerModal = false">关闭</el-button>
           <el-button type="warning" @click="requestRevision">需要修改</el-button>
-          <el-button
-            type="primary"
-            @click="confirmReview"
-            :loading="reviewingAnswer"
-          >
+          <el-button type="primary" @click="confirmReview" :loading="reviewingAnswer">
             确认审核
           </el-button>
         </span>
@@ -337,11 +292,7 @@
     </el-dialog>
 
     <!-- 用户详情Modal -->
-    <el-dialog
-      v-model="showUserModal"
-      title="用户详情"
-      width="40%"
-    >
+    <el-dialog v-model="showUserModal" title="用户详情" width="40%">
       <div v-if="selectedUser" class="user-detail">
         <div class="user-basic-info">
           <el-avatar :size="60" :src="selectedUser.avatar">
@@ -356,20 +307,13 @@
             </el-tag>
           </div>
         </div>
-        
+
         <div class="user-answers">
           <h4>提交记录</h4>
           <div v-if="selectedUser.answers && selectedUser.answers.length > 0">
-            <div
-              v-for="answer in selectedUser.answers"
-              :key="answer.id"
-              class="user-answer-item"
-            >
+            <div v-for="answer in selectedUser.answers" :key="answer.id" class="user-answer-item">
               <span>{{ answer.title }}</span>
-              <el-tag
-                :type="answer.isReviewed ? 'success' : 'warning'"
-                size="small"
-              >
+              <el-tag :type="answer.isReviewed ? 'success' : 'warning'" size="small">
                 {{ answer.isReviewed ? `${answer.score}分` : '待审核' }}
               </el-tag>
             </div>
@@ -733,8 +677,8 @@ const onSlideChange = (swiper) => {
 }
 
 const syncSwiperWithStage = () => {
-  if (swiperInstance.value && currentStage.value >= 1 && currentStage.value <= 3) {
-    const targetSlide = currentStage.value - 1 // 阶段1对应slide 0
+  if (swiperInstance.value && currentStage.value >= 0 && currentStage.value <= 4) {
+    const targetSlide = currentStage.value  // 阶段1对应slide 0
     swiperInstance.value.slideTo(targetSlide)
   }
 }
@@ -901,6 +845,8 @@ const setStage = async (stage) => {
     
     // 同步Swiper到对应阶段
     syncSwiperWithStage()
+    // 设置 答案管理 为当前阶段
+    selectedAnswerStage.value = stage
     
     ElMessage.success(`正在切换到${getCurrentStageLabel()}...`)
     
