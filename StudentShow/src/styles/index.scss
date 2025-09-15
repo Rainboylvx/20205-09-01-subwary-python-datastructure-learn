@@ -14,8 +14,32 @@ html, body {
   height: 100%;
   width: 100%;
   margin: auto 0;
-  padding-top:50px;
+  padding: 0;
+  // padding-top:50px;
 }
+
+
+// layout header
+.header-section {
+  padding: 20px;
+  background: #f5f7fa;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background-color: white;
+  margin-bottom: 10px;
+  width: 100%;
+  // width: 80vw;
+}
+
+.header-section .header-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #409eff;
+  margin-bottom: 10px;
+  text-align: center;
+
+}
+
 
 .container {
   height: 100vh;

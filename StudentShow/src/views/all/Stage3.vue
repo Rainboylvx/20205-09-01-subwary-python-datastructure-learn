@@ -1,1883 +1,1215 @@
 <template>
-  <div class="stage3-container">
-    <!-- 标题区域 -->
-    <div class="stage-header">
-      <h1 class="stage-title">阶段三：路线管理</h1>
-      <p class="stage-description">
-        从学校出发，在"超强街"进站：遇到以下问题，分析出行需求有何不同，在不同情况下如何梳理站点之间的逻辑联系？
-      </p>
+  <Layout>
+    <!-- 左侧：Cytoscape.js 交互网络图 -->
+    <template #graph>
+      <div class="graph-section">
+        <h3 class="graph-title">交通网络构建工具</h3>
+        <div class="graph-instructions">
+          <p>💡 <strong>操作说明：</strong></p>
+          <ul>
+            <li>单击两个站点可以创建连接线</li>
+            <li>构建完整的交通网络图</li>
+            <li>选择起点和终点进行路线分析</li>
+          </ul>
     </div>
-
-    <!-- 探究问题区域 -->
-    <div class="exploration-section">
-      <div class="exploration-card">
-        <h3 class="exploration-title">探究问题四：</h3>
-        <div class="exploration-content">
-          <p class="exploration-question">
-            不同路线查询需求下所需要的导航数据信息有何不同，如何分类？
-          </p>
-          
-          <!-- 三种导航需求 -->
-          <div class="navigation-needs">
-            
-            
-
-    
-          </div>
-          
-            <div class="analysis-prompt">
-              <p><strong>请利用工具分析数据的逻辑结构，对比不同。</strong></p>
-              <a 
-                href="https://csacademy.com/app/graph_editor/" 
-                target="_blank"
-                style="
-                  color: #409eff;
-                  text-decoration: none;
-                  padding: 8px 16px;
-                  background: #ecf5ff;
-                  border-radius: 4px;
-                  border: 1px solid #b3d8ff;
-                  display: inline-block;
-                  transition: all 0.3s;
-                  cursor: pointer;
-                  font-weight: 500;
-                "
-                onmouseover="this.style.background='#409eff';this.style.color='#fff'"
-                onmouseout="this.style.background='#ecf5ff';this.style.color='#409eff'"
-              >
-                👉 点击使用在线绘图工具
-              </a>
-            </div>
-
-            <!-- 分组题目区域 -->
-            <div class="group-question-section">
-              <div class="question-card">
-                <div class="question-header">
-                  <h3>{{ currentQuestionData.title }}</h3>
-                  <div class="question-status">
-                    <el-tag 
-                      :type="isCompleted ? 'success' : 'primary'"
+        <div class="cytoscape-container" ref="cytoscapeContainer"></div>
+        <div class="graph-controls">
+          <div class="control-row">
+            <el-button 
+              @click="clearAllEdges" 
+              type="warning" 
+              size="small"
+            >
+              <i class="el-icon-delete"></i>
+              清除所有连线
+            </el-button>
+            <el-button 
+              @click="resetGraph" 
+              type="info" 
                       size="small"
                     >
-                      {{ isCompleted ? '已完成' : '进行中' }}
-                    </el-tag>
+              <i class="el-icon-refresh"></i>
+              重置图形
+            </el-button>
                   </div>
+          <div class="connection-info">
+            <p>已创建连接: <strong>{{ edgeCount }}</strong> 条</p>
                 </div>
-                
-                <div class="question-content">
-                  <div class="question-text">
-                    <p>{{ currentQuestionData.question }}</p>
+        </div>
+      </div>
+    </template>
+
+    <!-- 右侧：题目和AI分析区域 -->
+    <template #content>
+      <div class="content-section">
+        <!-- 标题区域 -->
+        <div class="stage-header">
+          <h1 class="stage-title">实践任务三：交通网络形成</h1>
+          <p class="stage-description">
+            请根据实际地图的站点之间的联系，形成交通站点的连接网络图，并进行路线分析。
+          </p>
                   </div>
                   
-                  <!-- 视频和图片展示区域 - 左右布局 -->
-                  <div class="media-section">
-                    <!-- 题目视频 - 左侧 -->
-                    <div class="video-section" v-if="currentQuestionData.video">
-                      <div class="video-container">
-                        <video 
-                          controls 
-                          width="100%" 
-                          height="300"
-                          preload="metadata"
-                          class="question-video"
-                        >
-                          <source :src="`/${currentQuestionData.video}`" type="video/mp4">
-                          您的浏览器不支持视频播放。
-                        </video>
-                        <p class="video-caption">{{ currentQuestionData.title }}演示视频</p>
+        <!-- 站点信息区域 -->
+        <div class="stations-info">
+          <h4>📍 所有站点信息</h4>
+          <div class="stations-grid">
+            <div v-for="(group, groupIndex) in allGroupsData" :key="groupIndex" class="group-stations">
+              <h5>{{ group.lineName }}</h5>
+              <div class="stations-list">
+                <span 
+                  v-for="station in group.stations" 
+                  :key="station"
+                  class="station-tag"
+                  :class="`group-${groupIndex + 1}`"
+                >
+                  {{ station }}
+                </span>
                       </div>
-                    </div>
-                    
-                    <!-- 题目图片 - 右侧 -->
-                    <div class="image-section" v-if="currentQuestionData.image">
-                      <div class="image-container">
-                        <img 
-                          :src="`/${currentQuestionData.image}`" 
-                          :alt="currentQuestionData.title" 
-                          class="question-image clickable-image"
-                          @error="handleImageError"
-                          @click="openImageModal"
-                          title="点击查看大图"
-                        />
                       </div>
                     </div>
                   </div>
                   
-                  <!-- 选项区域 -->
-                  <div class="options-section">
-                    <h4>请选择正确答案：</h4>
-                    <div class="options-list">
-                      <div 
-                        v-for="option in currentQuestionData.options" 
-                        :key="option.value"
-                        class="option-item"
-                        :class="{ 'selected': selectedOption === option.value }"
-                        @click="handleOptionClick(option.value)"
-                      >
-                        <el-radio 
-                          :model-value="selectedOption"
-                          :label="option.value"
-                          @change="handleRadioChange"
-                          :disabled="isCompleted"
-                        >
-                          {{ option.label }}
-                        </el-radio>
-                      </div>
+        <!-- 路线分析区域 -->
+        <div class="route-analysis">
+          <h4>🚇 路线分析</h4>
+          <div class="route-selector">
+            <div class="selector-row">
+              <div class="selector-item">
+                <label>起点站：</label>
+                <el-select 
+                  v-model="startStation" 
+                  placeholder="选择起点站"
+                  @change="handleStationChange"
+                >
+                  <el-option
+                    v-for="station in allStations"
+                    :key="station"
+                    :label="station"
+                    :value="station"
+                  />
+                </el-select>
+              </div>
+              <div class="selector-item">
+                <label>终点站：</label>
+                <el-select 
+                  v-model="endStation" 
+                  placeholder="选择终点站"
+                  @change="handleStationChange"
+                >
+                  <el-option
+                    v-for="station in allStations"
+                    :key="station"
+                    :label="station"
+                    :value="station"
+                  />
+                </el-select>
                     </div>
                   </div>
 
-                  <!-- 提交按钮 -->
-                  <div class="submit-section" v-if="!isCompleted">
+            <div class="analysis-button">
                     <el-button 
                       type="primary" 
-                      @click="submitSingleAnswer"
-                      :disabled="!selectedOption"
-                      :loading="submitting"
-                    >
-                      提交答案
+                @click="analyzeRoute"
+                :disabled="!canAnalyze"
+                :loading="analyzing"
+                size="large"
+              >
+                <i class="el-icon-cpu"></i>
+                AI 路线分析
                     </el-button>
                   </div>
-
-                  <!-- 分数显示区域 -->
-                  <ScoreDisplay 
-                    v-if="isCompleted" 
-                    :currentScore="currentScore" 
-                    :totalScore="10" 
-                  />
-
-                  <!-- 答案展示 -->
-                  <div v-if="isCompleted" class="answer-display">
-                    <h4>正确答案解析：</h4>
-                    <div class="correct-answer">
-                      <p><strong>正确答案：</strong> {{ currentQuestionData.correctAnswer }}</p>
-                      <div class="explanation">
-                        <h5>解析：</h5>
-                        <p>{{ currentQuestionData.explanation }}</p>
-                      </div>
-                      
-                      <div class="your-answer">
-                        <h5>您的答案：</h5>
-                        <el-tag 
-                          :type="selectedOption === currentQuestionData.correctAnswer ? 'success' : 'danger'"
-                          size="large"
-                        >
-                          {{ getSelectedOptionLabel() }}
-                        </el-tag>
-                        <span v-if="selectedOption === currentQuestionData.correctAnswer" class="correct-icon">✓ 回答正确！</span>
-                        <span v-else class="incorrect-icon">✗ 回答错误</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-        </div>
       </div>
     </div>
 
-    <!-- 主要内容区域 -->
-    <div class="main-content">
-      <!-- 左侧：长春地铁地图 -->
-      <div class="map-section">
-        <h3>长春地铁网络图</h3>
-        <div class="metro-map">
-          <div class="metro-lines">
-            <!-- 1号线 -->
-            <div class="metro-line line-1">
-              <div class="line-info">
-                <span class="line-number">1</span>
-                <span class="line-name">1号线</span>
-              </div>
-              <div class="line-stations">
-                <div class="station">一汽</div>
-                <div class="station">工农广场</div>
-                <div class="station">人民广场</div>
-                <div class="station">工农大路</div>
-                <div class="station">长春站</div>
-                <div class="station">胜利公园</div>
-                <div class="station">卫星广场</div>
-                <div class="station">三马路</div>
-                <div class="station">吉林大路</div>
-                <div class="station">长春大街</div>
-                <div class="station">红咀子</div>
+        <!-- AI分析结果区域 -->
+        <div v-if="analysisResult" class="analysis-result">
+          <h4>🤖 AI 分析结果</h4>
+          <div class="result-content">
+            <div class="analysis-text">
+              <p><strong>分析路径：</strong>{{ startStation }} → {{ endStation }}</p>
+              <div class="ai-response">
+                <h5>AI 回答：</h5>
+                <div class="response-text" v-html="formatAIResponse(analysisResult.response)"></div>
               </div>
             </div>
             
-            <!-- 2号线 -->
-            <div class="metro-line line-2">
-              <div class="line-info">
-                <span class="line-number">2</span>
-                <span class="line-name">2号线</span>
-              </div>
-              <div class="line-stations">
-                <div class="station">会展中心</div>
-                <div class="station">青年路</div>
-                <div class="station">南关</div>
-                <div class="station">文化广场</div>
-                <div class="station">东环城路</div>
-                <div class="station">解放大路</div>
-                <div class="station">西湖</div>
+            <!-- Python代码展示 -->
+            <div v-if="analysisResult.pythonCode" class="python-code">
+              <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
+              <div class="code-container">
+                <pre><code>{{ analysisResult.pythonCode }}</code></pre>
+                <el-button 
+                  @click="copyCode" 
+                  type="text" 
+                  class="copy-btn"
+                >
+                  <i class="el-icon-copy-document"></i>
+                  复制代码
+                </el-button>
+            </div>
+              <div class="code-tip">
+                <p>💡 <strong>提示：</strong>您可以将此代码复制到 Python IDLE 中运行，看看是否和网页上高亮的路线一致！</p>
+          </div>
+            </div>
               </div>
             </div>
             
-            <!-- 5号线 -->
-            <div class="metro-line line-5 highlighted">
-              <div class="line-info">
-                <span class="line-number">5</span>
-                <span class="line-name">5号线</span>
-              </div>
-              <div class="line-stations">
-                <div class="station">西南枢纽</div>
-                <div class="station chaoqiang highlighted">超强街</div>
-                <div class="station">越达路</div>
-                <div class="station">安新路</div>
-                <div class="station">硅谷广场</div>
-                <div class="station">工农大路</div>
-                <div class="station transfer">人民广场</div>
-                <div class="station">大经路</div>
-                <div class="station">东大街</div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 换乘点标识 -->
-          <div class="transfer-points">
-            <div class="transfer-point">
-              <span class="transfer-icon">⊕</span>
-              <span>人民广场 (1号线⟷5号线)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- 分组题目区域 -->
-      <div class="group-question-section">
-        <div class="question-card">
-          <div class="question-header">
-            <h3>{{ currentQuestionData.title }}</h3>
-            <div class="question-status">
-              <el-tag 
-                :type="isCompleted ? 'success' : 'primary'"
-                size="small"
+        <!-- 路径高亮显示 -->
+        <div v-if="highlightedPath.length > 0" class="path-highlight">
+          <h4>🛤️ 推荐路径</h4>
+          <div class="path-display">
+            <div class="path-stations">
+              <span 
+                v-for="(station, index) in highlightedPath" 
+                :key="station"
+                class="path-station"
               >
-                {{ isCompleted ? '已完成' : '进行中' }}
-              </el-tag>
-            </div>
-          </div>
-          
-          <div class="question-content">
-            <div class="question-text">
-              <p>{{ currentQuestionData.question }}</p>
-            </div>
-            
-            <!-- 题目视频 -->
-            <div class="question-video-section" v-if="currentQuestionData.video">
-              <div class="video-container">
-                <video 
-                  controls 
-                  width="100%" 
-                  height="300"
-                  preload="metadata"
-                  class="question-video"
-                >
-                  <source :src="`/${currentQuestionData.video}`" type="video/mp4">
-                  您的浏览器不支持视频播放。
-                </video>
-                <p class="video-caption">{{ currentQuestionData.title }}演示视频</p>
-              </div>
-            </div>
-            
-            <!-- 题目图片 -->
-            <div class="question-image-section" v-if="currentQuestionData.image">
-              <div class="image-container">
-                <img 
-                  :src="`/${currentQuestionData.image}`" 
-                  :alt="currentQuestionData.title" 
-                  class="question-image clickable-image"
-                  @error="handleImageError"
-                  @click="openImageModal"
-                  title="点击查看大图"
-                />
-              </div>
-            </div>
-            
-            <!-- 选项区域 -->
-            <div class="options-section">
-              <h4>请选择正确答案：</h4>
-              <div class="options-list">
-                <div 
-                  v-for="option in currentQuestionData.options" 
-                  :key="option.value"
-                  class="option-item"
-                  :class="{ 'selected': selectedOption === option.value }"
-                  @click="handleOptionClick(option.value)"
-                >
-                  <el-radio 
-                    :model-value="selectedOption"
-                    :label="option.value"
-                    @change="handleRadioChange"
-                    :disabled="isCompleted"
-                  >
-                    {{ option.label }}
-                  </el-radio>
+                {{ station }}
+                <i v-if="index < highlightedPath.length - 1" class="el-icon-right path-arrow"></i>
+              </span>
                 </div>
+            <p class="path-info">总共 {{ highlightedPath.length }} 个站点，{{ highlightedPath.length - 1 }} 段路程</p>
               </div>
             </div>
 
-            <!-- 答案展示 -->
-            <div v-if="isCompleted" class="answer-display">
-              <h4>正确答案解析：</h4>
-              <div class="correct-answer">
-                <p><strong>正确答案：</strong> {{ currentQuestionData.correctAnswer }}</p>
-                <div class="explanation">
-                  <h5>解析：</h5>
-                  <p>{{ currentQuestionData.explanation }}</p>
+        <!-- 提交区域 -->
+        <div class="submit-section">
+          <div class="submit-info">
+            <h4>📤 提交网络图</h4>
+            <p>完成网络构建和路线分析后，点击下方按钮提交您的作品</p>
                 </div>
-                
-                <div class="your-answer">
-                  <h5>您的答案：</h5>
-                  <el-tag 
-                    :type="selectedOption === currentQuestionData.correctAnswer ? 'success' : 'danger'"
+          <el-button 
+            type="success" 
                     size="large"
-                  >
-                    {{ getSelectedOptionLabel() }}
-                  </el-tag>
-                  <span v-if="selectedOption === currentQuestionData.correctAnswer" class="correct-icon">✓ 回答正确！</span>
-                  <span v-else class="incorrect-icon">✗ 回答错误</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 右侧：问题分析 -->
-    <div class="analysis-section">
-        <!-- 分数显示区域 -->
-        <div v-if="allQuestionsCompleted" class="score-section">
-          <ScoreDisplay 
-            :currentScore="totalScore" 
-            :totalScore="maxScore" 
-          />
-          <el-progress 
-            :percentage="Math.round((totalScore / maxScore) * 100)" 
-            :stroke-width="10"
-            :color="scoreColor"
-          />
-        </div>
-      </div>
-
-
-
-    <!-- 图片放大模态框 -->
-    <div v-if="showImageModal" class="image-modal" @click="closeImageModal">
-      <div class="modal-content" @click.stop>
-        <button class="modal-close" @click="closeImageModal">×</button>
-        <div class="image-viewer">
-          <img 
-            :src="`/${currentQuestionData.image}`" 
-            :alt="currentQuestionData.title" 
-            class="modal-image"
-            :style="{
-              transform: `scale(${imageScale}) translate(${imageTranslateX}px, ${imageTranslateY}px)`
-            }"
-            @wheel="handleImageWheel"
-            @mousedown="startDrag"
-            @mousemove="handleDrag"
-            @mouseup="endDrag"
-            @mouseleave="endDrag"
-            @dragstart.prevent
-          />
-        </div>
-        <div class="image-controls">
-          <button @click="resetImageView" class="control-btn">重置</button>
-          <button @click="zoomIn" class="control-btn">放大</button>
-          <button @click="zoomOut" class="control-btn">缩小</button>
-        </div>
-      </div>
+            @click="submitNetworkGraph"
+            :loading="submitting"
+            :disabled="edgeCount === 0"
+            class="submit-btn"
+          >
+            <i class="el-icon-upload"></i>
+            提交网络图
+          </el-button>
     </div>
   </div>
+    </template>
+  </Layout>
 </template>
 
+
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { changchunLine5Stations, logicStructureOptions } from '@/data/subwayStations'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi } from '@/api'
-import InteractiveGraph from '@/components/InteractiveGraph.vue'
-import ScoreDisplay from '@/components/ScoreDisplay.vue'
+import { celebtrate } from '@/api/confetti'
+import Layout from '@/components/Layout.vue'
+import cytoscape from 'cytoscape'
 
 console.log('Stage3.vue: 组件初始化')
 
 const userStore = useUserStore()
-const currentGroup = computed(() => userStore.userGroup)
-
-// 题目数据
-const questionData = {
-  1: {
-    title: "地铁线路关系定义",
-    description: "在地铁导航中查询长春地铁已开通了哪些线路，如何定义线路之间的关系？",
-    question: "导航需求一：在地铁导航中查询长春地铁已开通了哪些线路，如何定义线路之间的关系？",
-    video: "集合视频.mp4",
-    image: "stage4-1.png",
-    options: [
-      { value: "A 集合", label: "A 集合" },
-      { value: "B 线性", label: "B 线性" },
-      { value: "C 树形", label: "C 树形" },
-      { value: "D 图形", label: "D 图形" }
-    ],
-    correctAnswer: "A 集合",
-    explanation: "集合结构最适合表示地铁线路之间的关系，因为各条线路之间是独立的、无重复的，且不需要保持特定顺序。"
-  },
-  2: {
-    title: "整条线路站点管理",
-    description: "在导航中查询整条线路的所有站点，需要怎样管理站点数据？",
-    question: "导航需求一：在导航中查询整条线路的所有站点，需要怎样管理站点数据？",
-    video: "查询整条线路视频.mp4",
-    image: "stage4-1.png",
-    options: [
-      { value: "A 集合", label: "A 集合" },
-      { value: "B 线性", label: "B 线性" },
-      { value: "C 树形", label: "C 树形" },
-      { value: "D 图形", label: "D 图形" }
-    ],
-    correctAnswer: "B 线性",
-    explanation: "线性结构最适合管理整条线路的站点数据，因为地铁线路是顺序排列的，站点之间有明确的前后关系。"
-  },
-  3: {
-    title: "地域划分数据管理",
-    description: "在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？",
-    question: "导航需求二：在导航中先查询省份，然后在该省份中选择具体的城市，再由城市选择乡镇等导航功能，需要怎样管理地域划分的数据？",
-    video: "树形结构视频.mp4",
-    image: "stage4-1.png",
-    options: [
-      { value: "A 集合", label: "A 集合" },
-      { value: "B 线性", label: "B 线性" },
-      { value: "C 树形", label: "C 树形" },
-      { value: "D 图形", label: "D 图形" }
-    ],
-    correctAnswer: "C 树形",
-    explanation: "树形结构最适合管理地域划分数据，因为省份-城市-乡镇之间是分层的包含关系，形成典型的树形层级结构。"
-  },
-  4: {
-    title: "可行路线数据管理",
-    description: "在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？",
-    question: "导航需求三：在导航中查询两个已知站点的可行路线，需要怎样管理站点和路线数据？",
-    video: "可行路线视频.mp4",
-    image: "stage4-1.png",
-    options: [
-      { value: "A 集合", label: "A 集合" },
-      { value: "B 线性", label: "B 线性" },
-      { value: "C 树形", label: "C 树形" },
-      { value: "D 图形", label: "D 图形" }
-    ],
-    correctAnswer: "D 图形",
-    explanation: "图形结构最适合管理站点和路线数据，因为站点之间存在复杂的连接关系，可能有多条路径到达目标站点。"
-  }
-}
+const cytoscapeContainer = ref(null)
+let cy = null
 
 // 响应式数据
 const submitting = ref(false)
-const selectedOption = ref('')
-const isCompleted = ref(false)
-const currentScore = ref(0)
-const structureAnswer = ref('')
-const allQuestionsCompleted = ref(false)
-const totalScore = ref(0)
+const analyzing = ref(false)
+const startStation = ref('')
+const endStation = ref('')
+const edgeCount = ref(0)
+const analysisResult = ref(null)
+const highlightedPath = ref([])
 
-// 图片模态框相关数据
-const showImageModal = ref(false)
-const imageScale = ref(1)
-const imageTranslateX = ref(0)
-const imageTranslateY = ref(0)
-const isDragging = ref(false)
-const dragStartX = ref(0)
-const dragStartY = ref(0)
-const lastTranslateX = ref(0)
-const lastTranslateY = ref(0)
-
-
-// 结构类型选择
-const structureOptions = logicStructureOptions
-const correctStructureAnswer = 'graph'
-const structureBaseScore = 10
-const maxScore = 20 // 总分：10（主题目）+ 10（结构问题）
+// 所有组的数据（10个站点）
+const allGroupsData = [
+  {
+    lineName: '5号线',
+    stations: ['超强街', '硅谷广场', '电台街', '人民广场']
+  },
+  {
+    lineName: '1号线', 
+    stations: ['人民广场', '卫星广场', '市政府', '华庆路']
+  },
+  {
+    lineName: '3号线',
+    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城']
+  },
+  {
+    lineName: '6号线',
+    stations: ['硅谷广场', '华庆路', '福祉大路', '长影世纪城']
+  }
+]
 
 // 计算属性
-const currentQuestionData = computed(() => {
-  const group = currentGroup.value || 1
-  return questionData[group] || questionData[1]
+const allStations = computed(() => {
+  const stations = new Set()
+  allGroupsData.forEach(group => {
+    group.stations.forEach(station => stations.add(station))
+  })
+  return Array.from(stations).sort()
 })
 
-const currentQuestion = computed(() => ({
-  id: `stage3_group${currentGroup.value}`,
-  title: `阶段三：路线管理 - ${currentQuestionData.value.title}`,
-  description: currentQuestionData.value.description,
-  group: currentGroup.value,
-  stage: 3,
-  needTeacherCheck: true,
-  baseScore: 10,
-  answer: selectedOption.value,
-  questionType: 'navigation_structure'
-}))
-
-const getSelectedOptionLabel = () => {
-  if (!selectedOption.value) return ''
-  const option = currentQuestionData.value.options.find(opt => opt.value === selectedOption.value)
-  return option ? option.label : selectedOption.value
-}
-
-// 计算已回答问题数量（包括结构问题）
-const answeredQuestionsCount = computed(() => {
-  const mainQuestionAnswered = selectedOption.value !== '' ? 1 : 0
-  const structureAnswered = structureAnswer.value !== '' ? 1 : 0
-  return mainQuestionAnswered + structureAnswered
-})
-
-// 检查所有答案是否完成
-const allAnswersComplete = computed(() => {
-  return selectedOption.value !== '' && structureAnswer.value !== ''
-})
-
-// 答题进度百分比
-const answerProgressPercentage = computed(() => {
-  const total = 2 // 主题目 + 结构问题
-  return Math.round((answeredQuestionsCount.value / total) * 100)
-})
-
-// 所有任务完成（包括提交）
-const allCompleted = computed(() => {
-  return allQuestionsCompleted.value
-})
-
-const completionPercentage = computed(() => {
-  return allQuestionsCompleted.value ? 100 : answerProgressPercentage.value
-})
-
-const progressColor = computed(() => {
-  const percentage = completionPercentage.value
-  if (percentage === 100) return '#67c23a'
-  if (percentage >= 50) return '#e6a23c'
-  return '#f56c6c'
-})
-
-// 分数相关计算属性
-const scoreColor = computed(() => {
-  const percentage = Math.round((totalScore.value / maxScore) * 100)
-  if (percentage >= 80) return '#67c23a'
-  if (percentage >= 60) return '#e6a23c'
-  return '#f56c6c'
+const canAnalyze = computed(() => {
+  return startStation.value && 
+         endStation.value && 
+         startStation.value !== endStation.value &&
+         edgeCount.value > 0
 })
 
 // 方法
-const handleOptionClick = (value) => {
-  if (isCompleted.value) return
-  selectedOption.value = value
-}
+const initCytoscape = () => {
+  if (!cytoscapeContainer.value) return
 
-const handleRadioChange = (value) => {
-  if (isCompleted.value) return
-  selectedOption.value = value
-}
-
-const handleImageError = (event) => {
-  console.error('图片加载失败:', event)
-  ElMessage.warning('图片加载失败，请检查网络连接')
-}
-
-// 图片模态框相关方法
-const openImageModal = () => {
-  showImageModal.value = true
-  resetImageView()
-}
-
-const closeImageModal = () => {
-  showImageModal.value = false
-  resetImageView()
-}
-
-const resetImageView = () => {
-  imageScale.value = 1
-  imageTranslateX.value = 0
-  imageTranslateY.value = 0
-  isDragging.value = false
-}
-
-const handleImageWheel = (event) => {
-  event.preventDefault()
-  const delta = event.deltaY > 0 ? -0.1 : 0.1
-  const newScale = Math.max(0.5, Math.min(5, imageScale.value + delta))
-  imageScale.value = newScale
-}
-
-const zoomIn = () => {
-  imageScale.value = Math.min(5, imageScale.value + 0.2)
-}
-
-const zoomOut = () => {
-  imageScale.value = Math.max(0.5, imageScale.value - 0.2)
-}
-
-const startDrag = (event) => {
-  if (imageScale.value <= 1) return
+  const elements = []
   
-  isDragging.value = true
-  dragStartX.value = event.clientX
-  dragStartY.value = event.clientY
-  lastTranslateX.value = imageTranslateX.value
-  lastTranslateY.value = imageTranslateY.value
-  
-  event.preventDefault()
-}
+  // 创建所有站点的节点，按组分配颜色
+  let nodeIndex = 0
+  allGroupsData.forEach((group, groupIndex) => {
+    group.stations.forEach(station => {
+      // 避免重复站点
+      if (!elements.find(el => el.data.label === station)) {
+        elements.push({
+          data: { 
+            id: `station-${nodeIndex}`, 
+            label: station,
+            type: 'station',
+            group: groupIndex + 1
+          }
+        })
+        nodeIndex++
+      }
+    })
+  })
 
-const handleDrag = (event) => {
-  if (!isDragging.value || imageScale.value <= 1) return
-  
-  const deltaX = event.clientX - dragStartX.value
-  const deltaY = event.clientY - dragStartY.value
-  
-  imageTranslateX.value = lastTranslateX.value + deltaX / imageScale.value
-  imageTranslateY.value = lastTranslateY.value + deltaY / imageScale.value
-}
-
-const endDrag = () => {
-  isDragging.value = false
-}
-
-const getOptionLabel = (options, value) => {
-  const option = options.find(opt => opt.value === value)
-  return option ? option.label : value
-}
-
-const getStructureLabel = (value) => {
-  const option = structureOptions.find(opt => opt.value === value)
-  return option ? option.label : value
-}
-
-const handleAnswerChange = (questionId) => {
-  console.log('答案变化:', questionId)
-}
-
-const handleStructureAnswerChange = () => {
-  console.log('结构答案变化:', structureAnswer.value)
-}
-
-// 单独提交分组题目答案
-const submitSingleAnswer = async () => {
-  if (!selectedOption.value) {
-    ElMessage.warning('请选择一个答案')
-    return
+  // 设置节点位置（近似真实地理位置）
+  const positions = {
+    '超强街': { x: 100, y: 200 },
+    '硅谷广场': { x: 200, y: 180 },
+    '电台街': { x: 300, y: 160 },
+    '人民广场': { x: 400, y: 200 },
+    '卫星广场': { x: 350, y: 280 },
+    '市政府': { x: 450, y: 320 },
+    '华庆路': { x: 500, y: 220 },
+    '职业学校': { x: 280, y: 300 },
+    '长影世纪城': { x: 550, y: 280 },
+    '福祉大路': { x: 480, y: 260 }
   }
 
-  submitting.value = true
+  cy = cytoscape({
+    container: cytoscapeContainer.value,
+    elements: elements,
+    style: [
+      {
+        selector: 'node[type="station"]',
+        style: {
+          'background-color': function(ele) {
+            const group = ele.data('group')
+            const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c']
+            return colors[group - 1] || '#909399'
+          },
+          'label': 'data(label)',
+          'text-valign': 'center',
+          'text-halign': 'center',
+          'color': '#fff',
+          'font-size': '12px',
+          'font-weight': 'bold',
+          'width': '80px',
+          'height': '40px',
+          'shape': 'round-rectangle',
+          'border-width': '3px',
+          'border-color': '#2c3e50',
+          'text-wrap': 'wrap',
+          'text-max-width': '70px'
+        }
+      },
+      {
+        selector: 'node.highlighted',
+        style: {
+          'border-color': '#ff6b6b',
+          'border-width': '5px',
+          'background-color': '#ff6b6b'
+        }
+      },
+      {
+        selector: 'node.start-station',
+        style: {
+          'border-color': '#51cf66',
+          'border-width': '5px'
+        }
+      },
+      {
+        selector: 'node.end-station',
+        style: {
+          'border-color': '#ff8cc8',
+          'border-width': '5px'
+        }
+      },
+      {
+        selector: 'edge',
+        style: {
+          'width': 3,
+          'line-color': '#666',
+          'target-arrow-color': '#666',
+          'target-arrow-shape': 'triangle',
+          'curve-style': 'straight'
+        }
+      },
+      {
+        selector: 'edge.highlighted',
+        style: {
+          'width': 6,
+          'line-color': '#ff6b6b',
+          'target-arrow-color': '#ff6b6b'
+        }
+      }
+    ],
+    layout: {
+      name: 'preset',
+      positions: function(node) {
+        const label = node.data('label')
+        return positions[label] || { x: Math.random() * 400 + 50, y: Math.random() * 300 + 50 }
+      }
+    },
+    userZoomingEnabled: true,
+    userPanningEnabled: true,
+    boxSelectionEnabled: false
+  })
+
+  // 添加点击事件处理
+  let selectedNode = null
   
-  try {
-    // 计算得分
-    const isCorrect = selectedOption.value === currentQuestionData.value.correctAnswer
-    const score = isCorrect ? 10 : 0
-    currentScore.value = score
-
-    if (isCorrect) {
-      import('@/api/confetti').then(({ celebtrate }) => {
-        celebtrate()
-      })
-    }
-
-    // 准备答案数据
-    const answerData = {
-      question: currentQuestionData.value.question,
-      selectedOption: selectedOption.value,
-      isCorrect: isCorrect,
-      score: score,
-      correctAnswer: currentQuestionData.value.correctAnswer
-    }
-
-    // 使用API模块提交到后台
-    const response = await questionApi.createQuestion({
-      ...currentQuestion.value,
-      isReviewed: true,
-      baseScore: score,
-      answer: JSON.stringify(answerData),
-    })
+  cy.on('tap', 'node', function(evt) {
+    const node = evt.target
     
-    console.log('选择的答案:', selectedOption.value)
-    console.log('提交响应:', response)
-    
-    if (response) {
-      // 标记为已完成
-      isCompleted.value = true
+    if (!selectedNode) {
+      // 选择第一个节点
+      selectedNode = node
+      node.addClass('selected')
+      node.style('border-color', '#ff9f43')
+    } else if (selectedNode === node) {
+      // 取消选择
+      selectedNode.removeClass('selected')
+      selectedNode.style('border-color', '#2c3e50')
+      selectedNode = null
+    } else {
+      // 选择第二个节点，创建连接
+      const sourceId = selectedNode.id()
+      const targetId = node.id()
+      const edgeId = `edge-${sourceId}-${targetId}`
       
-      if (isCorrect) {
-        ElMessage.success(`答案正确！得分：${score}分`)
+      // 检查是否已存在连接
+      const existingEdge = cy.getElementById(edgeId)
+      const reverseEdgeId = `edge-${targetId}-${sourceId}`
+      const reverseEdge = cy.getElementById(reverseEdgeId)
+      
+      if (existingEdge.length === 0 && reverseEdge.length === 0) {
+        // 创建新连接
+        cy.add({
+          data: {
+            id: edgeId,
+            source: sourceId,
+            target: targetId
+          }
+        })
+        
+        edgeCount.value++
+        ElMessage.success(`已创建连接：${selectedNode.data('label')} ↔ ${node.data('label')}`)
       } else {
-        ElMessage.info(`答案错误，得分：${score}分`)
+        ElMessage.warning('这两个站点已经连接了')
       }
       
-      console.log('提交成功:', response)
-    } else {
-      throw new Error('提交失败')
+      // 重置选择状态
+      selectedNode.removeClass('selected')
+      selectedNode.style('border-color', '#2c3e50')
+      selectedNode = null
     }
-    
-  } catch (error) {
-    console.error('Submit error:', error)
-    
-    if (error.response) {
-      const errorMessage = error.response.data?.message || '服务器错误'
-      ElMessage.error(`提交失败：${errorMessage}`)
-    } else if (error.request) {
-      ElMessage.error('网络错误，请检查网络连接')
-    } else {
-      ElMessage.error('提交失败，请重试')
-    }
-  } finally {
-    submitting.value = false
+  })
+
+  // 适配容器大小
+  cy.fit()
+  cy.center()
+}
+
+const clearAllEdges = () => {
+  if (!cy) return
+  
+  ElMessageBox.confirm('确定要清除所有连线吗？', '确认操作', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    cy.edges().remove()
+    edgeCount.value = 0
+    ElMessage.success('已清除所有连线')
+  }).catch(() => {})
+}
+
+const resetGraph = () => {
+  if (!cy) return
+  
+  ElMessageBox.confirm('确定要重置整个图形吗？这将清除所有连线并重新布局。', '确认操作', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    cy.destroy()
+    edgeCount.value = 0
+    startStation.value = ''
+    endStation.value = ''
+    analysisResult.value = null
+    highlightedPath.value = []
+    nextTick(() => {
+      initCytoscape()
+    })
+    ElMessage.success('图形已重置')
+  }).catch(() => {})
+}
+
+const handleStationChange = () => {
+  if (!cy) return
+  
+  // 清除之前的高亮
+  cy.nodes().removeClass('start-station end-station')
+  
+  // 高亮起点和终点
+  if (startStation.value) {
+    const startNode = cy.nodes().filter(node => node.data('label') === startStation.value)
+    startNode.addClass('start-station')
+  }
+  
+  if (endStation.value) {
+    const endNode = cy.nodes().filter(node => node.data('label') === endStation.value)
+    endNode.addClass('end-station')
   }
 }
 
-// 统一提交所有答案
-const submitAllAnswers = async () => {
-  if (!allAnswersComplete.value) {
-    ElMessage.warning('请完成所有问题后再提交')
+const analyzeRoute = async () => {
+  if (!canAnalyze.value) {
+    ElMessage.warning('请选择起点和终点，并确保网络中有连接')
     return
   }
 
+  analyzing.value = true
+  
+  try {
+    // 获取网络数据
+    const networkData = getNetworkData()
+    
+    // 调用AI分析
+    const aiResponse = await callDeepSeekAPI(networkData)
+    
+    analysisResult.value = {
+      response: aiResponse.response,
+      pythonCode: aiResponse.pythonCode,
+      path: aiResponse.path
+    }
+    
+    // 高亮路径
+    if (aiResponse.path && aiResponse.path.length > 0) {
+      highlightPath(aiResponse.path)
+      highlightedPath.value = aiResponse.path
+    }
+    
+    ElMessage.success('AI分析完成！')
+    
+  } catch (error) {
+    console.error('AI分析失败:', error)
+    ElMessage.error('AI分析失败，请重试')
+  } finally {
+    analyzing.value = false
+  }
+}
+
+const getNetworkData = () => {
+  const nodes = []
+  const edges = []
+  
+  cy.nodes().forEach(node => {
+    nodes.push({
+      id: node.id(),
+      label: node.data('label')
+    })
+  })
+  
+  cy.edges().forEach(edge => {
+    const sourceLabel = edge.source().data('label')
+    const targetLabel = edge.target().data('label')
+    edges.push({
+      from: sourceLabel,
+      to: targetLabel
+    })
+  })
+  
+  return {
+    nodes,
+    edges,
+    startStation: startStation.value,
+    endStation: endStation.value
+  }
+}
+
+const callDeepSeekAPI = async (networkData) => {
+  try {
+    // 模拟AI响应（实际项目中应该调用真实的DeepSeek API）
+    const response = await simulateAIResponse(networkData)
+    return response
+  } catch (error) {
+    console.error('AI API调用失败:', error)
+    throw error
+  }
+}
+
+const simulateAIResponse = async (networkData) => {
+  // 模拟AI分析延迟
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  
+  // 使用简单的BFS算法找到路径
+  const path = findShortestPath(networkData)
+  
+  const pythonCode = `# 地铁网络路径查找 - DFS算法实现
+from collections import defaultdict, deque
+
+class MetroNetwork:
+    def __init__(self):
+        self.graph = defaultdict(list)
+        self.stations = set()
+    
+    def add_connection(self, station1, station2):
+        """添加站点连接"""
+        self.graph[station1].append(station2)
+        self.graph[station2].append(station1)
+        self.stations.add(station1)
+        self.stations.add(station2)
+    
+    def dfs_find_path(self, start, end, visited=None, path=None):
+        """使用DFS算法查找路径"""
+        if visited is None:
+            visited = set()
+        if path is None:
+            path = []
+        
+        visited.add(start)
+        path.append(start)
+        
+        if start == end:
+            return path.copy()
+        
+        for neighbor in self.graph[start]:
+            if neighbor not in visited:
+                result = self.dfs_find_path(neighbor, end, visited, path)
+                if result:
+                    return result
+        
+        path.pop()
+        visited.remove(start)
+        return None
+    
+    def find_all_paths(self, start, end):
+        """查找所有可能的路径"""
+        all_paths = []
+        
+        def dfs_all_paths(current, target, visited, path):
+            visited.add(current)
+            path.append(current)
+            
+            if current == target:
+                all_paths.append(path.copy())
+            else:
+                for neighbor in self.graph[current]:
+                    if neighbor not in visited:
+                        dfs_all_paths(neighbor, target, visited, path)
+            
+            path.pop()
+            visited.remove(current)
+        
+        dfs_all_paths(start, end, set(), [])
+        return all_paths
+
+# 创建网络并添加连接
+metro = MetroNetwork()
+
+# 添加站点连接${networkData.edges.map(e => `\nmetro.add_connection("${e.from}", "${e.to}")`).join('')}
+
+# 查找路径
+start_station = "${networkData.startStation}"
+end_station = "${networkData.endStation}"
+
+print(f"正在查找从 {start_station} 到 {end_station} 的路径...")
+path = metro.dfs_find_path(start_station, end_station)
+
+if path:
+    print(f"找到路径: {' → '.join(path)}")
+    print(f"总站数: {len(path)}")
+    print(f"需要经过: {len(path) - 1} 段路程")
+else:
+    print("未找到可行路径")
+
+# 查找所有可能路径
+all_paths = metro.find_all_paths(start_station, end_station)
+print(f"\\n共找到 {len(all_paths)} 条可行路径:")
+for i, path in enumerate(all_paths, 1):
+    print(f"{i}. {' → '.join(path)} (共{len(path)}站)")`
+
+  return {
+    response: `经过分析您构建的交通网络，从"${networkData.startStation}"到"${networkData.endStation}"${path ? `的推荐路径为：${path.join(' → ')}。这条路径共经过${path.length}个站点，需要${path.length - 1}段路程。` : '暂时没有找到直接连通的路径，请检查网络连接是否完整。'}
+
+该网络包含${networkData.nodes.length}个站点和${networkData.edges.length}条连接线。网络的连通性${path ? '良好' : '需要改进'}，建议${path ? '保持当前的连接方式' : '增加更多站点间的连接以提高网络的可达性'}。`,
+    pythonCode: pythonCode,
+    path: path
+  }
+}
+
+const findShortestPath = (networkData) => {
+  // 构建图
+  const graph = {}
+  networkData.nodes.forEach(node => {
+    graph[node.label] = []
+  })
+  
+  networkData.edges.forEach(edge => {
+    graph[edge.from].push(edge.to)
+    graph[edge.to].push(edge.from)
+  })
+  
+  // BFS查找最短路径
+  const queue = [[networkData.startStation]]
+  const visited = new Set([networkData.startStation])
+  
+  while (queue.length > 0) {
+    const path = queue.shift()
+    const current = path[path.length - 1]
+    
+    if (current === networkData.endStation) {
+      return path
+    }
+    
+    if (graph[current]) {
+      for (const neighbor of graph[current]) {
+        if (!visited.has(neighbor)) {
+          visited.add(neighbor)
+          queue.push([...path, neighbor])
+        }
+      }
+    }
+  }
+  
+  return null
+}
+
+const highlightPath = (path) => {
+  if (!cy || !path || path.length === 0) return
+  
+  // 清除之前的高亮
+  cy.nodes().removeClass('highlighted')
+  cy.edges().removeClass('highlighted')
+  
+  // 高亮路径中的节点
+  path.forEach(stationName => {
+    const node = cy.nodes().filter(node => node.data('label') === stationName)
+    node.addClass('highlighted')
+  })
+  
+  // 高亮路径中的边
+  for (let i = 0; i < path.length - 1; i++) {
+    const from = path[i]
+    const to = path[i + 1]
+    
+    const edge = cy.edges().filter(edge => {
+      const sourceLabel = edge.source().data('label')
+      const targetLabel = edge.target().data('label')
+      return (sourceLabel === from && targetLabel === to) || 
+             (sourceLabel === to && targetLabel === from)
+    })
+    
+    edge.addClass('highlighted')
+  }
+}
+
+const formatAIResponse = (response) => {
+  return response.replace(/\n/g, '<br>')
+}
+
+const copyCode = async () => {
+  if (!analysisResult.value?.pythonCode) return
+  
+  try {
+    await navigator.clipboard.writeText(analysisResult.value.pythonCode)
+    ElMessage.success('代码已复制到剪贴板')
+  } catch (error) {
+    console.error('复制失败:', error)
+    ElMessage.error('复制失败，请手动选择复制')
+  }
+}
+
+const submitNetworkGraph = async () => {
+  if (edgeCount.value === 0) {
+    ElMessage.warning('请先构建网络连接')
+    return
+  }
+  
   submitting.value = true
   
   try {
-    // 计算每个问题的得分
-    let currentTotalScore = 0
-    const answerDetails = []
-
-    // 处理主题目
-    const isMainCorrect = selectedOption.value === currentQuestionData.value.correctAnswer
-    const mainScore = isMainCorrect ? 10 : 0
-    currentTotalScore += mainScore
-    currentScore.value = mainScore
-    isCompleted.value = true
+    const networkData = getNetworkData()
     
-    answerDetails.push({
-      questionId: 'main_question',
-      title: currentQuestionData.value.title,
-      question: currentQuestionData.value.question,
-      selectedAnswer: selectedOption.value,
-      correctAnswer: currentQuestionData.value.correctAnswer,
-      isCorrect: isMainCorrect,
-      baseScore: 10,
-      actualScore: mainScore
-    })
-
-    // 处理结构类型问题
-    const isStructureCorrect = structureAnswer.value === correctStructureAnswer
-    const structureScore = isStructureCorrect ? structureBaseScore : 0
-    currentTotalScore += structureScore
-    
-    answerDetails.push({
-      questionId: 'structure',
-      title: '数据结构类型分析',
-      selectedAnswer: structureAnswer.value,
-      correctAnswer: correctStructureAnswer,
-      isCorrect: isStructureCorrect,
-      baseScore: structureBaseScore,
-      actualScore: structureScore
-    })
-
-    // 保存总分
-    totalScore.value = currentTotalScore
-
-    // 准备提交数据
-    const submissionData = {
-      id: `stage3_group${currentGroup.value}`,
-      title: `阶段三：路线管理 - ${currentQuestionData.value.title}`,
-      description: currentQuestionData.value.description,
+    const response = await questionApi.createQuestion({
+      id: `stage3_group${userStore.userGroup}`,
+      title: `实践任务三：交通网络形成`,
+      description: '交通站点连接网络图构建和路线分析',
       group: userStore.userGroup,
       stage: 3,
       needTeacherCheck: true,
-      baseScore: currentTotalScore,
-      isReviewed: true,
-      questionType: 'route_management_comprehensive',
-      answer: JSON.stringify(answerDetails)
-    }
+      isReviewed: false,
+      baseScore: 50,
+      questionType: 'network_construction',
+      answer: JSON.stringify({
+        networkData: networkData,
+        edgeCount: edgeCount.value,
+        analysisResult: analysisResult.value,
+        highlightedPath: highlightedPath.value,
+        timestamp: new Date().toISOString()
+      })
+    })
 
-    // 使用API模块提交到后台
-    const response = await questionApi.createQuestion(submissionData)
-    
-    console.log('提交的所有答案:', answerDetails)
-    console.log('总分:', currentTotalScore)
-    console.log('提交响应:', response)
-    
     if (response) {
-      // 标记所有问题为已完成
-      allQuestionsCompleted.value = true
-      
-      // 庆祝动画
-      if (currentTotalScore === maxScore) {
-        // 导入庆祝函数并调用
-        import('@/api/confetti').then(({ celebtrate }) => {
-          celebtrate()
-        })
-      }
-      
-      ElMessage.success(`提交成功！总得分：${currentTotalScore}/${maxScore}分`)
-      
+      celebtrate()
+      ElMessage.success('网络图提交成功！等待老师审核')
     } else {
       throw new Error('提交失败')
     }
     
   } catch (error) {
     console.error('Submit error:', error)
-    
-    if (error.response) {
-      const errorMessage = error.response.data?.message || '服务器错误'
-      ElMessage.error(`提交失败：${errorMessage}`)
-    } else if (error.request) {
-      ElMessage.error('网络错误，请检查网络连接')
-    } else {
       ElMessage.error('提交失败，请重试')
-    }
   } finally {
     submitting.value = false
   }
 }
 
-
-
-// 键盘事件处理
-const handleKeydown = (event) => {
-  if (event.key === 'Escape' && showImageModal.value) {
-    closeImageModal()
-  }
-}
-
-onMounted(() => {
+// 生命周期
+onMounted(async () => {
   console.log('Stage3.vue: 组件已挂载')
-  console.log('当前用户组:', currentGroup.value)
-  console.log('当前题目数据:', currentQuestionData.value)
-  document.addEventListener('keydown', handleKeydown)
+  console.log('所有站点:', allStations.value)
+  
+  // 等待DOM更新后初始化Cytoscape
+  await nextTick()
+  initCytoscape()
 })
 
 onUnmounted(() => {
-  document.removeEventListener('keydown', handleKeydown)
+  if (cy) {
+    cy.destroy()
+  }
 })
 </script>
 
 <style scoped>
-.stage3-container {
-  padding: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
+.graph-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* 探究问题区域 */
-.exploration-section {
-  margin-bottom: 30px;
-}
-
-.exploration-card {
-  border: 2px solid #e1e8ed;
-  border-radius: 12px;
-  padding: 25px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  margin-bottom: 20px;
-}
-
-.exploration-title {
+.graph-title {
   color: #2c3e50;
-  font-size: 22px;
-  margin-bottom: 15px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.exploration-content {
-  line-height: 1.6;
-}
-
-.exploration-question {
-  color: #34495e;
   font-size: 18px;
-  margin-bottom: 25px;
-  padding: 15px;
-  background: #f8f9fa;
-  border-left: 4px solid #3498db;
-  border-radius: 6px;
-  text-align: center;
-  font-weight: 500;
-}
-
-.navigation-needs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.navigation-need {
-  border: 1px solid #e1e8ed;
-  border-radius: 8px;
-  padding: 20px;
-  background: #fafbfc;
-}
-
-.navigation-need h4 {
-  color: #2c3e50;
-  font-size: 16px;
   margin-bottom: 10px;
+  text-align: center;
   font-weight: 600;
 }
 
-.need-description {
-  color: #5a6c7d;
-  font-size: 14px;
-  line-height: 1.5;
+.graph-instructions {
+  background: #f0f7ff;
+  padding: 12px;
+  border-radius: 8px;
   margin-bottom: 15px;
+  border-left: 4px solid #409eff;
 }
 
-.video-section {
+.graph-instructions p {
+  margin: 0 0 8px 0;
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.graph-instructions ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #5a6c7d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cytoscape-container {
+  flex: 1;
+  min-height: 350px;
+  border: 2px solid #e1e8ed;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.graph-controls {
   margin-top: 15px;
 }
 
-.navigation-video {
-  border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.control-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
-.video-caption {
-  text-align: center;
-  color: #7f8c8d;
-  font-size: 12px;
-  margin-top: 8px;
-  font-style: italic;
-}
-
-.analysis-prompt {
-  margin-top: 25px;
-  padding: 15px;
-  background: #fff3cd;
-  border: 1px solid #ffeaa7;
-  border-radius: 6px;
+.connection-info {
   text-align: center;
 }
 
-.analysis-prompt p {
-  color: #856404;
-  font-size: 16px;
+.connection-info p {
+  color: #2c3e50;
+  font-size: 14px;
   margin: 0;
 }
 
-
+.content-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
 
 .stage-header {
-  text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
 }
 
 .stage-title {
-  font-size: 28px;
   color: #2c3e50;
+  font-size: 24px;
   margin-bottom: 10px;
+  font-weight: 600;
 }
 
 .stage-description {
-  font-size: 16px;
-  color: #7f8c8d;
-  line-height: 1.6;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.main-content {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 30px;
-  margin-bottom: 30px;
-}
-
-/* 左侧地图区域 */
-.map-section {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-.map-section h3 {
-  color: #2c3e50;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.metro-map {
-  background: #f8f9fa;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.metro-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.metro-line {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.line-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.line-number {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: bold;
-  font-size: 12px;
-}
-
-.line-1 .line-number {
-  background: #e74c3c;
-}
-
-.line-2 .line-number {
-  background: #3498db;
-}
-
-.line-5 .line-number {
-  background: #9b59b6;
-}
-
-.line-name {
-  font-weight: 500;
-  color: #2c3e50;
-}
-
-.line-stations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-left: 32px;
-}
-
-.station {
-  padding: 4px 8px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 12px;
   color: #5a6c7d;
-}
-
-.station.highlighted {
-  background: #e7f4ff;
-  border-color: #409eff;
-  color: #409eff;
-  font-weight: 500;
-}
-
-.station.chaoqiang {
-  background: #fff2e6;
-  border-color: #e6a23c;
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-.station.transfer {
-  background: #f0f9ff;
-  border-color: #67c23a;
-  color: #67c23a;
-  font-weight: bold;
-}
-
-.transfer-points {
-  margin-top: 15px;
-  padding-top: 15px;
-  border-top: 1px solid #ddd;
-}
-
-.transfer-point {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: #67c23a;
-}
-
-.transfer-icon {
-  font-weight: bold;
-}
-
-/* 右侧分析区域 */
-.analysis-section {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-.analysis-section h3 {
-  color: #2c3e50;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.questions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.question-item {
-  border: 2px solid #e1e8ed;
-  border-radius: 8px;
-  padding: 15px;
-  transition: all 0.3s ease;
-}
-
-.question-item.completed {
-  border-color: #67c23a;
-  background: #f0f9ff;
-}
-
-.question-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.question-header h4 {
+  line-height: 1.6;
   margin: 0;
-  color: #2c3e50;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.question-text {
-  color: #5a6c7d;
-  line-height: 1.6;
-  margin-bottom: 15px;
-}
-
-.options {
-  margin-bottom: 15px;
-}
-
-.option-radio {
-  display: block;
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-
-.submit-section {
-  text-align: center;
-}
-
-/* 统一提交按钮区域 */
-.unified-submit-section {
-  margin-top: 30px;
+.stations-info {
+  margin-bottom: 25px;
   padding: 20px;
-  background: #f0f7ff;
-  border-radius: 12px;
-  border: 2px solid #409eff;
-  text-align: center;
-}
-
-.submit-info {
-  margin-bottom: 20px;
-}
-
-.submit-info p {
-  color: #2c3e50;
-  font-size: 16px;
-  font-weight: 500;
-  margin-bottom: 10px;
-}
-
-.progress-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: center;
-}
-
-.progress-info span {
-  color: #5a6c7d;
-  font-size: 14px;
-}
-
-.unified-submit-section .el-progress {
-  width: 300px;
-}
-
-.unified-submit-section .el-button {
-  padding: 12px 30px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-/* 分数显示区域 */
-.score-section {
-  margin-top: 30px;
-  padding: 20px;
-  background: #f0f9ff;
-  border-radius: 12px;
-  border: 2px solid #67c23a;
-  text-align: center;
-}
-
-.score-display h4 {
-  color: #2c3e50;
-  font-size: 20px;
-  margin-bottom: 15px;
-  font-weight: 600;
-}
-
-.score-section .el-progress {
-  width: 300px;
-  margin: 0 auto;
-}
-
-.answer-explanation {
-  margin-top: 15px;
-  padding: 15px;
   background: #f8f9fa;
-  border-radius: 6px;
+  border-radius: 12px;
   border-left: 4px solid #67c23a;
 }
 
-.correct-answer {
-  margin-bottom: 10px;
-}
-
-.user-answer {
-  font-size: 12px;
-  color: #f56c6c;
-  margin-left: 8px;
-}
-
-.explanation p {
-  color: #5a6c7d;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* 最终问题 */
-.final-question {
-  margin-top: 20px;
-}
-
-.structure-question {
-  border: 2px solid #409eff;
-  border-radius: 12px;
-  padding: 20px;
-  background: #f0f7ff;
-}
-
-.structure-question h3 {
+.stations-info h4 {
   color: #2c3e50;
   margin-bottom: 15px;
-  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.structure-options {
-  margin-bottom: 20px;
-}
-
-.structure-radio {
-  display: block;
-  margin-bottom: 10px;
-}
-
-.structure-analysis {
-  margin-top: 20px;
-  padding: 20px;
-  background: white;
-  border-radius: 8px;
-}
-
-.correct-structure {
-  margin-bottom: 15px;
-}
-
-.structure-explanation h4 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-}
-
-.logic-diagram {
-  background: #f8f9fa;
-  padding: 20px;
-  border-radius: 8px;
-  border: 1px solid #e1e8ed;
-}
-
-.diagram-content {
+.stations-grid {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.structure-type h5 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-  text-align: center;
-}
-
-.graph-representation {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 15px;
 }
 
-.nodes {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
+.group-stations h5 {
+  color: #2c3e50;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.node {
-  padding: 8px 12px;
-  background: #409eff;
-  color: white;
-  border-radius: 6px;
+.stations-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.station-tag {
+  padding: 4px 8px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
-}
-
-.transfer-node {
-  background: #67c23a;
-}
-
-.edges {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  align-items: center;
-}
-
-.edge {
-  padding: 4px 8px;
-  background: #e6a23c;
   color: white;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 500;
 }
 
-.explanation-text {
-  color: #5a6c7d;
-  line-height: 1.6;
-}
+.station-tag.group-1 { background: #409eff; }
+.station-tag.group-2 { background: #67c23a; }
+.station-tag.group-3 { background: #e6a23c; }
+.station-tag.group-4 { background: #f56c6c; }
 
-.explanation-text ul {
-  margin-top: 10px;
-}
 
-/* 总结区域 */
-.summary-section {
-  margin-top: 30px;
+
+.route-analysis {
+  margin-bottom: 25px;
   padding: 20px;
-  background: #f8f9fa;
+  background: #fff2e6;
   border-radius: 12px;
+  border-left: 4px solid #e6a23c;
 }
 
-.summary-section h3 {
-  color: #2c3e50;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.summary-content {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
-}
-
-.summary-card {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.summary-card h4 {
-  color: #2c3e50;
-  margin-bottom: 10px;
-}
-
-.summary-card p {
-  color: #5a6c7d;
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-.summary-card ul {
-  color: #5a6c7d;
-  line-height: 1.6;
-}
-
-.completion-stats {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.completion-stats h4 {
+.route-analysis h4 {
   color: #2c3e50;
   margin-bottom: 15px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.completion-stats p {
-  color: #67c23a;
+.route-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.selector-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.selector-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selector-item label {
+  color: #2c3e50;
   font-weight: 500;
-  margin-top: 10px;
+  font-size: 14px;
 }
 
-/* 响应式调整 */
-@media (max-width: 1024px) {
-  .main-content {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  
-  .summary-content {
-    grid-template-columns: 1fr;
-  }
+.analysis-button {
+  text-align: center;
 }
 
-@media (max-width: 768px) {
-  .exploration-title {
-    font-size: 18px;
-  }
-  
-  .exploration-question {
-    font-size: 16px;
-    padding: 12px;
-  }
-  
-  .navigation-needs {
-    grid-template-columns: 1fr;
-  }
-  
-  .navigation-need {
-    padding: 15px;
-  }
-  
-  .navigation-need h4 {
-    font-size: 14px;
-  }
-  
-  .need-description {
-    font-size: 13px;
-  }
-  
-  .analysis-prompt p {
-    font-size: 14px;
-  }
-  
-  .line-stations {
-    padding-left: 16px;
-  }
-  
-  .nodes {
-    flex-direction: column;
-  }
-  
-  .graph-representation {
-    align-items: stretch;
-  }
-  
-  .unified-submit-section .el-progress {
-    width: 250px;
-  }
-  
-  .score-section .el-progress {
-    width: 250px;
-  }
-  
-  .unified-submit-section .el-button {
-    padding: 10px 20px;
-    font-size: 14px;
-  }
-}
-
-/* 交互式图部分样式 */
-.interactive-section {
-  margin: 30px 0;
-  padding: 20px;
-  background: #f8f9fa;
+.analysis-result {
+  margin-bottom: 25px;
+  padding: 25px;
+  background: #f0f9ff;
   border-radius: 12px;
   border-left: 4px solid #409eff;
 }
 
-.interactive-section h3 {
+.analysis-result h4 {
   color: #2c3e50;
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analysis-text h5 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ai-response {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #e1e8ed;
+}
+
+.response-text {
+  color: #5a6c7d;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.python-code {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e1e8ed;
+  overflow: hidden;
+}
+
+.python-code h5 {
+  color: #2c3e50;
+  margin: 0 0 15px 0;
+  padding: 15px 15px 0 15px;
+    font-size: 16px;
+  font-weight: 600;
+}
+
+.code-container {
+  position: relative;
+  background: #2c3e50;
+  margin: 0 15px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.code-container pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.code-container code {
+  color: #67c23a;
+  font-family: 'Courier New', monospace;
+    font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.copy-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.code-tip {
+  padding: 15px;
+  background: #f8f9fa;
+  border-top: 1px solid #e1e8ed;
+}
+
+.code-tip p {
+  margin: 0;
+  color: #5a6c7d;
+    font-size: 14px;
+  line-height: 1.5;
+}
+
+.path-highlight {
+  margin-bottom: 25px;
+  padding: 20px;
+  background: #f0f9ff;
+  border-radius: 12px;
+  border-left: 4px solid #67c23a;
+}
+
+.path-highlight h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.path-display {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #e1e8ed;
+}
+
+.path-stations {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
-.section-description {
-  color: #5a6c7d;
-  line-height: 1.6;
-  margin-bottom: 20px;
+.path-station {
+  padding: 6px 12px;
+  background: #67c23a;
+  color: white;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.path-arrow {
+  color: #67c23a;
+  font-weight: bold;
   font-size: 16px;
 }
 
-/* 分组题目区域样式 */
-.group-question-section {
-  margin: 30px 0;
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
-}
-
-/* 媒体区域左右布局 */
-.media-section {
-  margin: 30px 0;
-  display: flex;
-  gap: 20px;
-  align-items: stretch;
-}
-
-.video-section {
-  flex: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-}
-
-.image-section {
-  flex: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-}
-
-.group-question-section .question-card {
-  /* border: 2px solid #e1e8ed; */
-  border-radius: 12px;
-  padding: 20px;
-  background: white;
-}
-
-.group-question-section .question-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #eee;
-}
-
-.group-question-section .question-header h3 {
-  margin: 0;
-  color: #2c3e50;
-  font-size: 18px;
-}
-
-.group-question-section .question-text {
+.path-info {
   color: #5a6c7d;
-  line-height: 1.6;
-  margin-bottom: 20px;
-}
-
-/* 视频容器样式 */
-.video-container {
-  background: #f5f5f5;
-  border-radius: 12px;
-  padding: 15px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 350px;
-}
-
-.question-video {
-  border-radius: 8px;
-  max-width: 100%;
-  max-height: 300px;
-  width: auto;
-  height: auto;
-}
-
-.video-caption {
-  text-align: center;
-  color: #7f8c8d;
   font-size: 14px;
-  margin-top: 10px;
-  font-style: italic;
-}
-
-/* 图片容器样式 */
-.image-container {
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-  background: white;
-  padding: 15px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 350px;
-  width: fit-content;
-  margin: 0 auto;
-}
-
-.question-image {
-  max-width: 100%;
-  max-height: 300px;
-  border-radius: 8px;
-  display: block;
-  width: auto;
-  height: auto;
-}
-
-.clickable-image {
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.clickable-image:hover {
-  transform: scale(1.02);
-}
-
-.options-section {
-  margin: 20px 0;
-}
-
-.options-section h4 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-}
-
-.options-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.option-item {
-  padding: 15px;
-  border: 2px solid #e1e8ed;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background: white;
-}
-
-.option-item:hover {
-  border-color: #409eff;
-  background: #f0f7ff;
-}
-
-.option-item.selected {
-  border-color: #409eff;
-  background: #e7f4ff;
+  margin: 0;
+  text-align: center;
 }
 
 .submit-section {
   text-align: center;
-  margin-top: 20px;
+  padding: 30px 20px;
+  background: #f0f9ff;
+  border-radius: 12px;
+  border: 2px solid #67c23a;
+  margin-top: auto;
 }
 
-.answer-display {
-  margin-top: 20px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border-left: 4px solid #67c23a;
-}
-
-.answer-display h4 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-}
-
-.correct-answer {
-  margin-bottom: 20px;
-}
-
-.explanation {
-  margin-top: 10px;
-}
-
-.explanation h5 {
-  color: #2c3e50;
-  margin-bottom: 8px;
-}
-
-.your-answer h5 {
+.submit-info h4 {
   color: #2c3e50;
   margin-bottom: 10px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.correct-icon {
-  color: #67c23a;
-  font-weight: bold;
-  margin-left: 10px;
+.submit-info p {
+  color: #5a6c7d;
+  margin-bottom: 20px;
+  font-size: 15px;
 }
 
-.incorrect-icon {
-  color: #f56c6c;
-  font-weight: bold;
-  margin-left: 10px;
-}
-
-/* 图片模态框样式 */
-.image-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.9);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  backdrop-filter: blur(5px);
-}
-
-.modal-content {
-  position: relative;
-  max-width: 95vw;
-  max-height: 95vh;
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.modal-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  border: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 24px;
-  cursor: pointer;
-  z-index: 10001;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.modal-close:hover {
-  background: rgba(0, 0, 0, 0.9);
-  transform: scale(1.1);
-}
-
-.image-viewer {
-  width: 100%;
-  height: 80vh;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f8f9fa;
-}
-
-.modal-image {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  transition: transform 0.1s ease;
-  cursor: grab;
-}
-
-.modal-image:active {
-  cursor: grabbing;
-}
-
-.image-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  padding: 15px;
-  background: white;
-  border-top: 1px solid #eee;
-}
-
-.control-btn {
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-.control-btn:hover {
-  background: #f0f0f0;
-  border-color: #ccc;
-}
-
-.control-btn:active {
-  background: #e0e0e0;
+.submit-btn {
+  padding: 15px 40px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(103, 194, 58, 0.3);
 }
 
 /* 响应式调整 */
 @media (max-width: 768px) {
-  .modal-content {
-    max-width: 100vw;
-    max-height: 100vh;
-    border-radius: 0;
+  .selector-row {
+    grid-template-columns: 1fr;
   }
   
-  .image-viewer {
-    height: calc(100vh - 80px);
+  .control-row {
+  flex-direction: column;
+    align-items: center;
   }
   
-  .control-btn {
-    padding: 10px 12px;
+  .path-stations {
+  flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .path-arrow {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+  
+  .code-container pre {
+  padding: 15px;
+  }
+  
+  .code-container code {
     font-size: 12px;
   }
   
-  .media-section {
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .video-container {
-    padding: 10px;
-    min-height: 250px;
-  }
-  
-  .image-container {
-    padding: 10px;
-    min-height: 250px;
-  }
-  
-  .question-video {
-    max-height: 200px;
-  }
-  
-  .question-image {
-    max-height: 200px;
+  .stations-list {
+    justify-content: center;
   }
 }
 </style>
