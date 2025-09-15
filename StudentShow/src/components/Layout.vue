@@ -109,7 +109,8 @@ const props = defineProps({
 }
 
 .graph-placeholder,
-.content-placeholder {
+.content-placeholder,
+.header-placeholder {
   flex: 1;
   display: flex;
   align-items: center;
@@ -119,6 +120,27 @@ const props = defineProps({
   border: 2px dashed #ddd;
   border-radius: 8px;
   background: #fafafa;
+}
+
+.header-section {
+  text-align: center;
+  padding: 20px;
+}
+
+.header-title {
+  color: #2c3e50;
+  font-size: 28px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.header-description {
+  color: #5a6c7d;
+  line-height: 1.6;
+  margin: 0;
+  font-size: 16px;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 

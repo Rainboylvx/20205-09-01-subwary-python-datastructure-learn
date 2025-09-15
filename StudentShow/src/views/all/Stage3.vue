@@ -205,6 +205,7 @@ import { questionApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
+import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes,defaultStationNodesStyle,defaultStationNodesLineStyle } from '@/data/stationsData'
 
 console.log('Stage3.vue: 组件初始化')
 
@@ -221,33 +222,12 @@ const edgeCount = ref(0)
 const analysisResult = ref(null)
 const highlightedPath = ref([])
 
-// 所有组的数据（10个站点）
-const allGroupsData = [
-  {
-    lineName: '5号线',
-    stations: ['超强街', '硅谷广场', '电台街', '人民广场']
-  },
-  {
-    lineName: '1号线', 
-    stations: ['人民广场', '卫星广场', '市政府', '华庆路']
-  },
-  {
-    lineName: '3号线',
-    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城']
-  },
-  {
-    lineName: '6号线',
-    stations: ['硅谷广场', '华庆路', '福祉大路', '长影世纪城']
-  }
-]
+// 使用导入的数据
+const allGroupsData = getStage3AllGroupsData()
 
 // 计算属性
 const allStations = computed(() => {
-  const stations = new Set()
-  allGroupsData.forEach(group => {
-    group.stations.forEach(station => stations.add(station))
-  })
-  return Array.from(stations).sort()
+  return getAllStations()
 })
 
 const canAnalyze = computed(() => {
@@ -261,66 +241,37 @@ const canAnalyze = computed(() => {
 const initCytoscape = () => {
   if (!cytoscapeContainer.value) return
 
-  const elements = []
+  // 使用新的数据结构获取所有站点元素
+  const elements = getAllCytoscapeElements()
   
-  // 创建所有站点的节点，按组分配颜色
-  let nodeIndex = 0
-  allGroupsData.forEach((group, groupIndex) => {
-    group.stations.forEach(station => {
-      // 避免重复站点
-      if (!elements.find(el => el.data.label === station)) {
-        elements.push({
-          data: { 
-            id: `station-${nodeIndex}`, 
-            label: station,
-            type: 'station',
-            group: groupIndex + 1
-          }
-        })
-        nodeIndex++
-      }
-    })
+  // 为每个站点添加组别信息（用于颜色区分）
+  elements.forEach(element => {
+    const stationName = element.data.label
+    // 根据站点名称确定所属组别
+    let group = 1
+    if (['人民广场', '卫星广场', '市政府', '华庆路'].includes(stationName)) {
+      group = 2
+    } else if (['电台街', '卫星广场', '职业学校', '长影世纪城'].includes(stationName)) {
+      group = 3
+    } else if (['硅谷广场', '华庆路', '福祉大路', '长影世纪城'].includes(stationName)) {
+      group = 4
+    }
+    element.data.group = group
   })
-
-  // 设置节点位置（近似真实地理位置）
-  const positions = {
-    '超强街': { x: 100, y: 200 },
-    '硅谷广场': { x: 200, y: 180 },
-    '电台街': { x: 300, y: 160 },
-    '人民广场': { x: 400, y: 200 },
-    '卫星广场': { x: 350, y: 280 },
-    '市政府': { x: 450, y: 320 },
-    '华庆路': { x: 500, y: 220 },
-    '职业学校': { x: 280, y: 300 },
-    '长影世纪城': { x: 550, y: 280 },
-    '福祉大路': { x: 480, y: 260 }
-  }
 
   cy = cytoscape({
     container: cytoscapeContainer.value,
     elements: elements,
     style: [
       {
-        selector: 'node[type="station"]',
+        selector: 'node',
         style: {
+          ...defaultStationNodesStyle,
           'background-color': function(ele) {
             const group = ele.data('group')
             const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c']
             return colors[group - 1] || '#909399'
           },
-          'label': 'data(label)',
-          'text-valign': 'center',
-          'text-halign': 'center',
-          'color': '#fff',
-          'font-size': '12px',
-          'font-weight': 'bold',
-          'width': '80px',
-          'height': '40px',
-          'shape': 'round-rectangle',
-          'border-width': '3px',
-          'border-color': '#2c3e50',
-          'text-wrap': 'wrap',
-          'text-max-width': '70px'
         }
       },
       {
@@ -329,6 +280,19 @@ const initCytoscape = () => {
           'border-color': '#ff6b6b',
           'border-width': '5px',
           'background-color': '#ff6b6b'
+        }
+      },
+      {
+        selector:'node.selected',
+        style: {
+          'border-color': 'red',
+          'border-width': '5px'
+        }
+      },
+      {
+        selector: 'edge',
+        style: {
+          ...defaultStationNodesLineStyle
         }
       },
       {
@@ -346,34 +310,24 @@ const initCytoscape = () => {
         }
       },
       {
-        selector: 'edge',
-        style: {
-          'width': 3,
-          'line-color': '#666',
-          'target-arrow-color': '#666',
-          'target-arrow-shape': 'triangle',
-          'curve-style': 'straight'
-        }
-      },
-      {
         selector: 'edge.highlighted',
         style: {
           'width': 6,
           'line-color': '#ff6b6b',
-          'target-arrow-color': '#ff6b6b'
         }
       }
     ],
     layout: {
       name: 'preset',
       positions: function(node) {
-        const label = node.data('label')
-        return positions[label] || { x: Math.random() * 400 + 50, y: Math.random() * 300 + 50 }
+        const nodeData = stationNodes.find(n => n.data.id === node.id())
+        return nodeData ? nodeData.position : { x: Math.random() * 400 + 50, y: Math.random() * 300 + 50 }
       }
     },
-    userZoomingEnabled: true,
-    userPanningEnabled: true,
-    boxSelectionEnabled: false
+    userZoomingEnabled: false,
+    userPanningEnabled: false,
+    boxSelectionEnabled: false,
+    autoungrabify:true
   })
 
   // 添加点击事件处理
@@ -386,11 +340,9 @@ const initCytoscape = () => {
       // 选择第一个节点
       selectedNode = node
       node.addClass('selected')
-      node.style('border-color', '#ff9f43')
     } else if (selectedNode === node) {
       // 取消选择
       selectedNode.removeClass('selected')
-      selectedNode.style('border-color', '#2c3e50')
       selectedNode = null
     } else {
       // 选择第二个节点，创建连接
@@ -416,12 +368,14 @@ const initCytoscape = () => {
         edgeCount.value++
         ElMessage.success(`已创建连接：${selectedNode.data('label')} ↔ ${node.data('label')}`)
       } else {
-        ElMessage.warning('这两个站点已经连接了')
+        existingEdge.remove()
+        reverseEdge.remove()
+        edgeCount.value--
+        ElMessage.success('删除这两个站点的连接')
       }
       
       // 重置选择状态
       selectedNode.removeClass('selected')
-      selectedNode.style('border-color', '#2c3e50')
       selectedNode = null
     }
   })

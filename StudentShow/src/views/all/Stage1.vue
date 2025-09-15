@@ -183,6 +183,7 @@ import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import ScoreDisplay from '@/components/ScoreDisplay.vue'
 import cytoscape from 'cytoscape'
+import { getStage1GroupData, getCytoscapeElementsForGroup, getLayoutConfigForGroup,defaultStationNodesStyle,defaultStationNodesLineStyle } from '@/data/stationsData'
 
 console.log('Stage1.vue: 组件初始化')
 
@@ -204,266 +205,10 @@ const answers = reactive({
   q4: ''
 })
 
-// 四个组的题目数据
-const groupsData = {
-  1: {
-    lineName: '5号线',
-    lineShape: '/ 向左倾斜的一条直线',
-    stations: ['超强街', '硅谷广场', '电台街', '人民广场'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点名数据类型',
-        question: '为5号线"超强街"建立数字站点，在计算机内存储时，站点名"超强街"可以选择（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'C',
-        explanation: '站点名是文本信息，应该使用字符串类型存储'
-      },
-      {
-        id: 'q2',
-        title: '距离数据类型',
-        question: '为5号线"硅谷广场"建立数字站点，在计算机内存储时，距离下一站的距离5.8（KM）可以使用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'B',
-        explanation: '距离通常包含小数，应该使用浮点型存储'
-      },
-      {
-        id: 'q3',
-        title: 'ID编号数据类型',
-        question: '为5号线"电台街"建立数字站点，在计算机内存储时，站点ID编号103可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'A',
-        explanation: 'ID编号是整数，应该使用整型存储'
-      },
-      {
-        id: 'q4',
-        title: '换乘站数据类型',
-        question: '为5号线"人民广场"建立数字站点，在计算机内存储时，是否为换乘站"是"或"否"可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'D',
-        explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
-      }
-    ]
-  },
-  2: {
-    lineName: '1号线',
-    lineShape: '| 垂直直线',
-    stations: ['人民广场', '卫星广场', '市政府', '华庆路'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点名数据类型',
-        question: '为1号线"人民广场"建立数字站点，在计算机内存储时，站点名"人民广场"可以选择（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'C',
-        explanation: '站点名是文本信息，应该使用字符串类型存储'
-      },
-      {
-        id: 'q2',
-        title: '距离数据类型',
-        question: '为1号线"卫星广场"建立数字站点，在计算机内存储时，距离下一站的距离4.2（KM）可以使用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'B',
-        explanation: '距离通常包含小数，应该使用浮点型存储'
-      },
-      {
-        id: 'q3',
-        title: 'ID编号数据类型',
-        question: '为1号线"市政府"建立数字站点，在计算机内存储时，站点ID编号105可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'A',
-        explanation: 'ID编号是整数，应该使用整型存储'
-      },
-      {
-        id: 'q4',
-        title: '换乘站数据类型',
-        question: '为1号线"华庆路"建立数字站点，在计算机内存储时，是否为换乘站"是"或"否"可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'D',
-        explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
-      }
-    ]
-  },
-  3: {
-    lineName: '3号线',
-    lineShape: '-- 水平直线',
-    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点名数据类型',
-        question: '为3号线"电台街"建立数字站点，在计算机内存储时，站点名"电台街"可以选择（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'C',
-        explanation: '站点名是文本信息，应该使用字符串类型存储'
-      },
-      {
-        id: 'q2',
-        title: '距离数据类型',
-        question: '为3号线"卫星广场"建立数字站点，在计算机内存储时，距离下一站的距离2.7（KM）可以使用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'B',
-        explanation: '距离通常包含小数，应该使用浮点型存储'
-      },
-      {
-        id: 'q3',
-        title: 'ID编号数据类型',
-        question: '为3号线"职业学院"建立数字站点，在计算机内存储时，站点ID编号108可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'A',
-        explanation: 'ID编号是整数，应该使用整型存储'
-      },
-      {
-        id: 'q4',
-        title: '换乘站数据类型',
-        question: '为3号线"长影世纪城"建立数字站点，在计算机内存储时，是否为换乘站"是"或"否"可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'D',
-        explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
-      }
-    ]
-  },
-  4: {
-    lineName: '6号线',
-    lineShape: '-- 水平直线',
-    stations: ['硅谷广场', '华庆路', '福祉大路', '长影世纪城'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点名数据类型',
-        question: '为6号线"硅谷广场"建立数字站点，在计算机内存储时，站点名"硅谷广场"可以选择（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'C',
-        explanation: '站点名是文本信息，应该使用字符串类型存储'
-      },
-      {
-        id: 'q2',
-        title: '距离数据类型',
-        question: '为6号线"华庆路"建立数字站点，在计算机内存储时，距离下一站的距离3.1（KM）可以使用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'B',
-        explanation: '距离通常包含小数，应该使用浮点型存储'
-      },
-      {
-        id: 'q3',
-        title: 'ID编号数据类型',
-        question: '为6号线"福祉大路"建立数字站点，在计算机内存储时，站点ID编号109可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'A',
-        explanation: 'ID编号是整数，应该使用整型存储'
-      },
-      {
-        id: 'q4',
-        title: '换乘站数据类型',
-        question: '为6号线"长影世纪城"建立数字站点，在计算机内存储时，是否为换乘站"是"或"否"可以用（）类型表述。',
-        options: [
-          { value: 'A', label: 'A 整型int' },
-          { value: 'B', label: 'B 浮点型float' },
-          { value: 'C', label: 'C 字符串型string' },
-          { value: 'D', label: 'D 布尔型bool' },
-          { value: 'E', label: 'E 空值None' }
-        ],
-        correctAnswer: 'D',
-        explanation: '是否为换乘站只有真假两种状态，应该使用布尔型'
-      }
-    ]
-  }
-}
-
 // 计算属性
 const currentGroupData = computed(() => {
   const group = userStore.userGroup || 1
-  return groupsData[group] || groupsData[1]
+  return getStage1GroupData(group)
 })
 
 const totalQuestions = computed(() => currentGroupData.value.questions.length)
@@ -497,105 +242,38 @@ const initCytoscape = () => {
   if (!cytoscapeContainer.value) return
 
   const group = userStore.userGroup || 1
-  const groupData = currentGroupData.value
-
-  // 根据组别创建不同的布局和数据
-  const elements = []
-  const stations = groupData.stations
-
-  // 创建节点
-  stations.forEach((station, index) => {
-    elements.push({
-      data: { 
-        id: `station-${index}`, 
-        label: station,
-        type: 'station'
-      }
-    })
-  })
-
-  // 创建边（连接相邻站点）
-  for (let i = 0; i < stations.length - 1; i++) {
-    elements.push({
-      data: {
-        id: `edge-${i}`,
-        source: `station-${i}`,
-        target: `station-${i + 1}`
-      }
-    })
-  }
-
-  // 根据组别设置不同的布局
-  let layoutOptions = { name: 'preset' }
   
-  if (group === 1) {
-    // 组1: 向左倾斜的直线
-    layoutOptions = {
-      name: 'preset',
-      positions: stations.reduce((pos, station, index) => {
-        pos[`station-${index}`] = { x: 100 + index * 80, y: 50 + index * 60 }
-        return pos
-      }, {})
-    }
-  } else if (group === 2) {
-    // 组2: 垂直直线
-    layoutOptions = {
-      name: 'preset',
-      positions: stations.reduce((pos, station, index) => {
-        pos[`station-${index}`] = { x: 200, y: 50 + index * 80 }
-        return pos
-      }, {})
-    }
-  } else if (group === 3 || group === 4) {
-    // 组3、4: 水平直线
-    layoutOptions = {
-      name: 'preset',
-      positions: stations.reduce((pos, station, index) => {
-        pos[`station-${index}`] = { x: 50 + index * 100, y: 200 }
-        return pos
-      }, {})
-    }
-  }
+  // 使用新的数据结构获取Cytoscape元素
+  const elements = getCytoscapeElementsForGroup(group)
+  const layoutOptions = getLayoutConfigForGroup(group)
 
   cy = cytoscape({
     container: cytoscapeContainer.value,
     elements: elements,
     style: [
       {
-        selector: 'node[type="station"]',
+        selector: 'node',
         style: {
-          'background-color': '#409eff',
-          'label': 'data(label)',
-          'text-valign': 'center',
-          'text-halign': 'center',
-          'color': '#fff',
-          'font-size': '12px',
-          'font-weight': 'bold',
-          'width': '60px',
-          'height': '30px',
-          'shape': 'round-rectangle',
-          'border-width': '2px',
-          'border-color': '#2c3e50',
-          'text-wrap': 'wrap',
-          'text-max-width': '50px'
+          ...defaultStationNodesStyle
         }
       },
       {
         selector: 'edge',
         style: {
-          'width': 3,
-          'line-color': '#67c23a',
-          'target-arrow-color': '#67c23a',
-          'target-arrow-shape': 'triangle',
-          'curve-style': 'straight'
+          ...defaultStationNodesLineStyle,
+          
+          'line-color': 'rgba(0, 0, 0, 0)',
+          opacity:0
         }
       }
     ],
     layout: layoutOptions,
-    userZoomingEnabled: true,
-    userPanningEnabled: true,
-    boxSelectionEnabled: false
+    userZoomingEnabled: false,
+    userPanningEnabled: false,
+    boxSelectionEnabled: false,
+    autoungrabify:true
   })
+  // cy.edges().transparent()
 
   // 适配容器大小
   cy.fit()

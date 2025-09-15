@@ -231,6 +231,7 @@ import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import ScoreDisplay from '@/components/ScoreDisplay.vue'
 import cytoscape from 'cytoscape'
+import { getStage2GroupData, getCytoscapeElementsForGroup, getLayoutConfigForGroup,defaultStationNodesLineStyle,defaultStationNodesStyle } from '@/data/stationsData'
 
 console.log('Stage2.vue: 组件初始化')
 
@@ -256,150 +257,10 @@ const answers = reactive({
   q2: ''
 })
 
-// 四个组的题目数据
-const groupsData = {
-  1: {
-    lineName: '5号线',
-    stations: ['超强街', '硅谷广场', '电台街', '人民广场'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点管理',
-        question: '"超强街"站有多条数据，name="超强街"，id_number=101，to_next_distance=2.2，is_transfer=False，如果我想将这些数据整合形成这个站点的综合数据，当我想查询这个站点的相关属性时，可以在这个数据集里找到对应的答案，如查找name关键词，就可以查询到"超强街"这个值，可以用哪种数据集管理方式？',
-        example: 'name="超强街", id_number=101, to_next_distance=2.2, is_transfer=False',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'A',
-        explanation: '字典（Dict）最适合存储站点的多个特征，因为它使用键值对的形式，可以通过特征名（如"name"、"id_number"）直接访问对应的值，结构清晰，便于管理和查找。'
-      },
-      {
-        id: 'q2',
-        title: '线路管理',
-        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如5号线按照"超强街、硅谷广场、电台街、人民广场"这样的顺序，可以选择什么数据集管理方式？',
-        example: '["超强街", "硅谷广场", "电台街", "人民广场"]',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'B',
-        explanation: '列表（List）最适合存储地铁线路的站点顺序，因为站点有明确的先后顺序关系，列表保持元素的插入顺序，支持按索引访问，便于表示从起点到终点的线性路径。'
-      }
-    ]
-  },
-  2: {
-    lineName: '1号线',
-    stations: ['人民广场', '卫星广场', '市政府', '华庆路'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点管理',
-        question: '"人民广场"站有多条数据，name="人民广场"，id_number=104，to_next_distance=4.3，is_transfer=True，如果我想将这些数据整合形成这个站点的综合数据，当我想查询这个站点的相关属性时，可以在这个数据集里找到对应的答案，如查找name关键词，就可以查询到"人民广场"这个值，可以用哪种数据集管理方式？',
-        example: 'name="人民广场", id_number=104, to_next_distance=4.3, is_transfer=True',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'A',
-        explanation: '字典（Dict）最适合存储站点的多个特征，因为它使用键值对的形式，可以通过特征名（如"name"、"id_number"）直接访问对应的值，结构清晰，便于管理和查找。'
-      },
-      {
-        id: 'q2',
-        title: '线路管理',
-        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如1号线按照"人民广场、卫星广场、市政府、华庆路"这样的顺序，可以选择什么数据集管理方式？',
-        example: '["人民广场", "卫星广场", "市政府", "华庆路"]',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'B',
-        explanation: '列表（List）最适合存储地铁线路的站点顺序，因为站点有明确的先后顺序关系，列表保持元素的插入顺序，支持按索引访问，便于表示从起点到终点的线性路径。'
-      }
-    ]
-  },
-  3: {
-    lineName: '3号线',
-    stations: ['电台街', '卫星广场', '职业学院', '长影世纪城'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点管理',
-        question: '"电台街"站有多条数据，name="电台街"，id_number=103，to_next_distance=3.7，is_transfer=True，如果我想将这些数据整合形成这个站点的综合数据，当我想查询这个站点的相关属性时，可以在这个数据集里找到对应的答案，如查找name关键词，就可以查询到"电台街"这个值，可以用哪种数据集管理方式？',
-        example: 'name="电台街", id_number=103, to_next_distance=3.7, is_transfer=True',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'A',
-        explanation: '字典（Dict）最适合存储站点的多个特征，因为它使用键值对的形式，可以通过特征名（如"name"、"id_number"）直接访问对应的值，结构清晰，便于管理和查找。'
-      },
-      {
-        id: 'q2',
-        title: '线路管理',
-        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如3号线按照"电台街、卫星广场、职业学院、长影世纪城"这样的顺序，可以选择什么数据集管理方式？',
-        example: '["电台街", "卫星广场", "职业学院", "长影世纪城"]',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'B',
-        explanation: '列表（List）最适合存储地铁线路的站点顺序，因为站点有明确的先后顺序关系，列表保持元素的插入顺序，支持按索引访问，便于表示从起点到终点的线性路径。'
-      }
-    ]
-  },
-  4: {
-    lineName: '6号线',
-    stations: ['硅谷广场', '华庆路', '福祉大路', '长影世纪城'],
-    questions: [
-      {
-        id: 'q1',
-        title: '站点管理',
-        question: '"长影世纪城"站有多条数据，name="长影世纪城"，id_number=110，to_next_distance=3.4，is_transfer=True，如果我想将这些数据整合形成这个站点的综合数据，当我想查询这个站点的相关属性时，可以在这个数据集里找到对应的答案，如查找name关键词，就可以查询到"长影世纪城"这个值，可以用哪种数据集管理方式？',
-        example: 'name="长影世纪城", id_number=110, to_next_distance=3.4, is_transfer=True',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'A',
-        explanation: '字典（Dict）最适合存储站点的多个特征，因为它使用键值对的形式，可以通过特征名（如"name"、"id_number"）直接访问对应的值，结构清晰，便于管理和查找。'
-      },
-      {
-        id: 'q2',
-        title: '线路管理',
-        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如6号线按照"硅谷广场、华庆路、福祉大路、长影世纪城"这样的顺序，可以选择什么数据集管理方式？',
-        example: '["硅谷广场", "华庆路", "福祉大路", "长影世纪城"]',
-        options: [
-          { value: 'A', label: 'A 字典' },
-          { value: 'B', label: 'B 列表' },
-          { value: 'C', label: 'C 元组' },
-          { value: 'D', label: 'D 集合' }
-        ],
-        correctAnswer: 'B',
-        explanation: '列表（List）最适合存储地铁线路的站点顺序，因为站点有明确的先后顺序关系，列表保持元素的插入顺序，支持按索引访问，便于表示从起点到终点的线性路径。'
-      }
-    ]
-  }
-}
-
 // 计算属性
 const currentGroupData = computed(() => {
   const group = userStore.userGroup || 1
-  return groupsData[group] || groupsData[1]
+  return getStage2GroupData(group)
 })
 
 const totalQuestions = computed(() => currentGroupData.value.questions.length)
@@ -431,62 +292,21 @@ const handleAnswerChange = (questionId) => {
 const initCytoscape = () => {
   if (!cytoscapeContainer.value) return
 
-  const groupData = currentGroupData.value
-  const elements = []
-  const stations = groupData.stations
-
-  // 创建节点
-  stations.forEach((station, index) => {
-    elements.push({
-      data: { 
-        id: `station-${index}`, 
-        label: station,
-        type: 'station'
-      }
-    })
-  })
-
-  // 创建边（连接相邻站点）
-  for (let i = 0; i < stations.length - 1; i++) {
-    elements.push({
-      data: {
-        id: `edge-${i}`,
-        source: `station-${i}`,
-        target: `station-${i + 1}`
-      }
-    })
-  }
-
-  // 水平布局
-  const layoutOptions = {
-    name: 'preset',
-    positions: stations.reduce((pos, station, index) => {
-      pos[`station-${index}`] = { x: 80 + index * 120, y: 150 }
-      return pos
-    }, {})
-  }
+  const group = userStore.userGroup || 1
+  
+  // 使用新的数据结构获取Cytoscape元素
+  const elements = getCytoscapeElementsForGroup(group)
+  const layoutOptions = getLayoutConfigForGroup(group)
+  console.log('elements',elements)
 
   cy = cytoscape({
     container: cytoscapeContainer.value,
     elements: elements,
     style: [
       {
-        selector: 'node[type="station"]',
+        selector: 'node',
         style: {
-          'background-color': '#e1e8ed',
-          'label': 'data(label)',
-          'text-valign': 'center',
-          'text-halign': 'center',
-          'color': '#2c3e50',
-          'font-size': '14px',
-          'font-weight': 'bold',
-          'width': '80px',
-          'height': '40px',
-          'shape': 'round-rectangle',
-          'border-width': '3px',
-          'border-color': '#bbb',
-          'text-wrap': 'wrap',
-          'text-max-width': '70px',
+          ...defaultStationNodesStyle,
           'transition-property': 'background-color, border-color',
           'transition-duration': '0.5s'
         }
@@ -512,11 +332,7 @@ const initCytoscape = () => {
       {
         selector: 'edge',
         style: {
-          'width': 4,
-          'line-color': '#ddd',
-          'target-arrow-color': '#ddd',
-          'target-arrow-shape': 'triangle',
-          'curve-style': 'straight',
+          ...defaultStationNodesLineStyle,
           'transition-property': 'line-color, target-arrow-color',
           'transition-duration': '0.5s'
         }
@@ -532,7 +348,8 @@ const initCytoscape = () => {
     layout: layoutOptions,
     userZoomingEnabled: true,
     userPanningEnabled: true,
-    boxSelectionEnabled: false
+    boxSelectionEnabled: false,
+    autoungrabify:true
   })
 
   // 适配容器大小
@@ -555,29 +372,47 @@ const playRouteAnimation = async () => {
   const totalStations = stations.length
   
   for (let i = 0; i < totalStations; i++) {
-    const stationId = `station-${i}`
     const station = stations[i]
+    
+    // 找到对应的节点ID
+    const stationNode = cy.nodes().filter(node => node.data('label') === station)
+    if (stationNode.length === 0) continue
+    
+    const stationId = stationNode.id()
     
     // 设置当前站点
     currentAnimationStation.value = station
     
     // 高亮当前站点
-    cy.getElementById(stationId).addClass('current')
+    stationNode.addClass('current')
     
     // 等待动画效果
     await new Promise(resolve => setTimeout(resolve, 1000))
     
     // 将当前站点标记为已动画
-    cy.getElementById(stationId).removeClass('current').addClass('animated')
+    stationNode.removeClass('current').addClass('animated')
     animatedStations.value.push(stationId)
     
     // 如果不是最后一个站点，高亮连接边
     if (i < totalStations - 1) {
-      const edgeId = `edge-${i}`
-      cy.getElementById(edgeId).addClass('animated')
+      const nextStation = stations[i + 1]
+      const nextStationNode = cy.nodes().filter(node => node.data('label') === nextStation)
       
-      // 等待边的动画
-      await new Promise(resolve => setTimeout(resolve, 500))
+      if (nextStationNode.length > 0) {
+        // 查找连接这两个站点的边
+        const edge = cy.edges().filter(edge => {
+          const sourceLabel = edge.source().data('label')
+          const targetLabel = edge.target().data('label')
+          return (sourceLabel === station && targetLabel === nextStation) || 
+                 (sourceLabel === nextStation && targetLabel === station)
+        })
+        
+        if (edge.length > 0) {
+          edge.addClass('animated')
+          // 等待边的动画
+          await new Promise(resolve => setTimeout(resolve, 500))
+        }
+      }
     }
     
     // 更新进度
