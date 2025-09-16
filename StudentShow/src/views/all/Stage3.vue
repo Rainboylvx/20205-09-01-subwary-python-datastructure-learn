@@ -49,7 +49,7 @@
 
     <!-- 右侧：题目和AI分析区域 -->
     <template #content>
-      <div class="content-section">
+      <div class="content-section" ref="contentSectionRef">
         <!-- 标题区域 -->
         <div class="stage-header">
           <h1 class="stage-title">实践任务三：交通网络形成</h1>
@@ -232,6 +232,7 @@ console.log('Stage3.vue: 组件初始化')
 
 const userStore = useUserStore()
 const cytoscapeContainer = ref(null)
+const contentSectionRef = ref(null)
 let cy = null
 
 // 响应式数据
@@ -463,6 +464,14 @@ const handleStationChange = () => {
   }
 }
 
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (contentSectionRef.value) {
+      contentSectionRef.value.scrollTop = contentSectionRef.value.scrollHeight
+    }
+  })
+}
+
 const analyzeRoute = async () => {
   if (!canAnalyze.value) {
     ElMessage.warning('请选择起点和终点，并确保网络中有连接')
@@ -594,6 +603,7 @@ const callDeepSeekAPI = async (networkData) => {
               const content = data.choices[0].delta.content
               analysisResult.value.response += content
               fullResponse += content
+              scrollToBottom()
             }
           } catch (e) {
             console.error('JSON parsing error:', e)
