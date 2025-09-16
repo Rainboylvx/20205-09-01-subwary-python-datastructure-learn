@@ -243,7 +243,7 @@ let cy = null
 const submitting = ref(false)
 const isCompleted = ref(false)
 const totalScore = ref(0)
-const maxScore = 20 // 每组2道题，每题10分
+const maxScore = 40 // 每组4道题，每题10分
 
 // 动画相关
 const animationPlaying = ref(false)

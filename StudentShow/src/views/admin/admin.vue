@@ -41,91 +41,8 @@
 
     <!-- 主要内容区域 -->
     <div class="admin-content">
-      <!-- 左侧：地铁动画展示区域 -->
-      <div class="left-panel white-panel" style="">
-        <div class="subway-animation-section">
-          <div class="animation-header">
-            <h3>地铁网络动画展示</h3>
-            <div class="animation-controls">
-              <div class="animation-stage-indicator">
-                <el-tag :type="getAnimationTagType()" size="medium">
-                  {{ getAnimationDescription() }}
-                </el-tag>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Swiper轮播组件 -->
-          <div class="subway-swiper-container" style="">
-            <swiper ref="subwaySwiper" :modules="swiperModules" :slides-per-view="1" :space-between="20" :loop="false"
-              :allow-touch-move="false" :navigation="true" :pagination="{ clickable: true }" @swiper="onSwiperInit"
-              @slide-change="onSlideChange" class="subway-swiper">
-
-              <!-- 阶段一：文字提示 -->
-              <swiper-slide class="subway-slide">
-                <div class="slide-header">
-                  <h4>阶段一：准备阶段：智慧交通路线探究</h4>
-                  <p>空</p>
-
-                </div>
-                <div style="max-height: 100px;"></div>
-              </swiper-slide>
-
-
-              <!-- 阶段二：散点图 -->
-              <swiper-slide class="subway-slide">
-                <div class="slide-header">
-                  <h4>阶段二：站点建立 - 散点图</h4>
-                  <p>4个独立的地铁站点，展示数据类型概念</p>
-                </div>
-                <div ref="cytoscapeStage1" class="cytoscape-container stage1-container"></div>
-              </swiper-slide>
-
-              <!-- 阶段三：列表图 -->
-              <swiper-slide class="subway-slide">
-                <div class="slide-header">
-                  <h4>阶段三：站点管理 - 线性列表</h4>
-                  <p>4个站点连成一条线路，展示数据管理概念</p>
-                </div>
-                <div ref="cytoscapeStage2" class="cytoscape-container stage2-container"></div>
-              </swiper-slide>
-
-              <!-- 阶段四：网络图 -->
-              <swiper-slide class="subway-slide">
-                <div class="slide-header">
-                  <h4>阶段四：路线管理 - 交互式网络图</h4>
-                  <p>点击站点创建连线，点击连线删除，体验图数据结构的交互操作</p>
-                </div>
-                <div class="interactive-graph-wrapper" style="">
-                  <InteractiveGraph />
-                </div>
-              </swiper-slide>
-
-              <!-- 阶段五：网络图 -->
-              <swiper-slide class="subway-slide">
-                <div class="slide-header">
-                  <h4>阶段五：数据建模过程总结</h4>
-                  <p>请根据您在前面四个阶段的学习体验，总结从现实世界到计算机世界的数据建模过程。</p>
-                </div>
-                <div class="">
-                  <p>🤔 请思考以下问题：</p>
-
-  <p>从现实世界的交通问题到计算机中的数据表示，经历了哪些关键步骤？</p>
-  <p>数据类型的选择依据是什么？如何从实际特征映射到计算机数据类型？</p>
-  <p>不同的应用需求如何影响数据结构的选择？</p>
-  <p>在整个数据建模过程中，哪些环节最为重要？为什么？</p>
-                </div>
-              </swiper-slide>
-            </swiper>
-          </div>
-        </div>
-      </div>
-
-      <!-- 右侧：用户和答案管理 -->
-      <div class="right-panel" style="">
-        <!-- 上半部分：学生分组状态 -->
-        <div class="top-section  white-panel" style="height:500px;">
+      <!-- 左侧：学生分组状态 -->
+      <div class="left-panel white-panel">
           <div class="panel-header">
             <h3>学生分组状态(显示每组最高得分的三人)</h3>
             <el-button @click="refreshUsers" :loading="refreshingUsers" size="small">
@@ -152,9 +69,7 @@
                 <div v-for="user in getTopThreeUsers(group.users)" :key="user.id" class="user-item"
                   :class="{ 'online': user.isOnline, 'offline': !user.isOnline }" @click.stop="showUserDetail(user)">
                   <div class="user-avatar">
-
                     {{ user.avatar }}
-
                     <div class="user-status" :class="{ 'online': user.isOnline }"></div>
                   </div>
                   <div class="user-info">
@@ -167,8 +82,8 @@
           </div>
         </div>
 
-        <!-- 下半部分：答案管理 -->
-        <div class="bottom-section white-panel">
+      <!-- 右侧：答案管理 -->
+      <div class="right-panel white-panel">
           <div class="panel-header">
             <h3>答案管理</h3>
             <div class="answer-filters">
@@ -205,7 +120,6 @@
                   </div>
                   <div class="user-details">
                     <div class="user-name">{{ answer.answeredBy.name }}</div>
-
                   </div>
                 </div>
 
@@ -240,7 +154,6 @@
             <!-- 空状态 -->
             <div v-if="filteredAnswers.length === 0" class="empty-state">
               <el-empty description="暂无答案数据"></el-empty>
-            </div>
           </div>
         </div>
       </div>
@@ -450,19 +363,10 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import { socket, connectSocket, setAuthToken, isConnected } from '@/plugins/socket'
 import { userApi, questionApi } from '@/api'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Navigation, Pagination } from 'swiper/modules'
-import cytoscape from 'cytoscape'
-import InteractiveGraph from '@/components/InteractiveGraph.vue'
-import 'swiper/css'
-import 'swiper/css/navigation'
-import 'swiper/css/pagination'
 
 console.log('Admin.vue: 组件初始化')
 
 // ==================== 响应式数据 ====================
-// Swiper模块
-const swiperModules = [Navigation, Pagination]
 const currentStage = ref(0)
 const settingStage = ref(null)
 const refreshingUsers = ref(false)
@@ -508,15 +412,6 @@ const reviewScore = ref(0)
 const reviewComment = ref('')
 const reviewingAnswer = ref(false)
 
-// Swiper和Cytoscape相关
-const subwaySwiper = ref(null)
-const swiperInstance = ref(null)
-const cytoscapeStage1 = ref(null)
-const cytoscapeStage2 = ref(null)
-const cytoscapeInstances = ref({
-  stage1: null,
-  stage2: null
-})
 
 // ==================== 计算属性 ====================
 const filteredAnswers = computed(() => {
@@ -674,338 +569,7 @@ const formatAnswerData = (answerData) => {
   }
 }
 
-const getAnimationTagType = () => {
-  switch (currentStage.value) {
-    case 1: return 'primary'
-    case 2: return 'success'
-    case 3: return 'warning'
-    default: return 'info'
-  }
-}
 
-const getAnimationDescription = () => {
-  switch (currentStage.value) {
-    case 1: return '散点图 - 独立站点'
-    case 2: return '列表图 - 线性连接'
-    case 3: return '网络图 - 复杂关系'
-    default: return '等待阶段选择'
-  }
-}
-
-// ==================== Swiper和Cytoscape管理 ====================
-const onSwiperInit = (swiper) => {
-  swiperInstance.value = swiper
-  console.log('Swiper initialized:', swiper)
-}
-
-// 创建 tooltip 元素
-const createTooltip = () => {
-  let tooltip = document.getElementById('cytoscape-tooltip')
-  if (!tooltip) {
-    tooltip = document.createElement('div')
-    tooltip.id = 'cytoscape-tooltip'
-    tooltip.style.cssText = `
-      position: absolute;
-      background: transparent;
-      color: white;
-      padding: 0;
-      border-radius: 0;
-      font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      max-width: 250px;
-      line-height: 1.4;
-    `
-    document.body.appendChild(tooltip)
-  }
-  return tooltip
-}
-
-// 显示 tooltip
-const showTooltip = (event, nodeData) => {
-  const tooltip = createTooltip()
-  const info = {
-    name: nodeData.name,
-    distance: nodeData.distance,
-    isTransfer: nodeData.isTransfer,
-    capacity: nodeData.capacity,
-    id: nodeData.stationId
-  }
-  
-  const pythonDict = `{
-  "name": "${info.name}",
-  "distance": ${info.distance},
-  "isTransfer": ${info.isTransfer ? 'True' : 'False'},
-  "capacity": ${info.capacity},
-  "id": ${info.id}
-}`
-  
-  tooltip.innerHTML = `
-    <div style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
-                font-size: 13px; 
-                line-height: 1.5; 
-                white-space: pre; 
-                color: #ABB2BF;
-                background: rgba(40, 44, 52, 0.95);
-                border: 1px solid #528BFF;
-                border-radius: 8px;
-                padding: 16px;
-                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-                backdrop-filter: blur(10px);">
-<span style="color: #98C379;"># Python 字典格式</span>
-<span style="color: #E06C75;">station_data</span> <span style="color: #56B6C2;">=</span> ${pythonDict}
-    </div>
-  `
-  
-  tooltip.style.left = event.originalEvent.pageX + 10 + 'px'
-  tooltip.style.top = event.originalEvent.pageY - 10 + 'px'
-  tooltip.style.opacity = '1'
-}
-
-// 隐藏 tooltip
-const hideTooltip = () => {
-  const tooltip = document.getElementById('cytoscape-tooltip')
-  if (tooltip) {
-    tooltip.style.opacity = '0'
-  }
-}
-
-// 为节点添加悬停事件
-const addNodeHoverEvents = (cy) => {
-  if (!cy) return
-  
-  cy.on('mouseover', 'node', function(event) {
-    const node = event.target
-    const nodeData = node.data()
-    showTooltip(event, nodeData)
-  })
-  
-  cy.on('mouseout', 'node', function(event) {
-    hideTooltip()
-  })
-  
-  cy.on('mousemove', 'node', function(event) {
-    const tooltip = document.getElementById('cytoscape-tooltip')
-    if (tooltip && tooltip.style.opacity === '1') {
-      tooltip.style.left = event.originalEvent.pageX + 10 + 'px'
-      tooltip.style.top = event.originalEvent.pageY - 10 + 'px'
-    }
-  })
-}
-
-// 节点颜色动画函数
-const animateNodeColor = (nodeId, finalColor = '#FFD700', duration = 2000) => {
-  if (!cytoscapeInstances.value.stage1) {
-    console.warn('Cytoscape Stage1 实例未初始化')
-    return
-  }
-
-  const cy = cytoscapeInstances.value.stage1
-  const node = cy.getElementById(nodeId)
-  
-  if (!node.length) {
-    console.warn(`节点 ${nodeId} 未找到`)
-    return
-  }
-
-  // 保存原始颜色
-  const originalColor = node.style('background-color')
-  
-  // 闪烁颜色序列
-  const blinkColors = ['#FF4444', '#44FF44', '#4444FF', '#FFFF44', '#FF44FF', '#44FFFF']
-  let currentColorIndex = 0
-  let blinkCount = 0
-  const maxBlinks = Math.floor(duration / 200) // 每200ms闪烁一次
-  
-  // 开始闪烁动画
-  const blinkInterval = setInterval(() => {
-    if (blinkCount >= maxBlinks) {
-      // 动画结束，设置最终颜色
-      node.style('background-color', finalColor)
-      clearInterval(blinkInterval)
-      console.log(`节点 ${nodeId} 动画完成，最终颜色: ${finalColor}`)
-      return
-    }
-    
-    // 设置闪烁颜色
-    const blinkColor = blinkColors[currentColorIndex % blinkColors.length]
-    node.style('background-color', blinkColor)
-    
-    currentColorIndex++
-    blinkCount++
-  }, 200) // 每200毫秒闪烁一次
-  
-  console.log(`开始节点 ${nodeId} 的颜色动画，持续 ${duration}ms`)
-}
-
-const onSlideChange = (swiper) => {
-  const activeIndex = swiper.activeIndex
-  console.log('Slide changed to:', activeIndex)
-  // 可以在这里添加其他逻辑
-}
-
-const syncSwiperWithStage = () => {
-  if (swiperInstance.value && currentStage.value >= 0 && currentStage.value <= 4) {
-    const targetSlide = currentStage.value  // 阶段1对应slide 0
-    swiperInstance.value.slideTo(targetSlide)
-  }
-}
-
-const initCytoscapeGraphs = async () => {
-  await nextTick()
-  
-  // 站点数据
-  const stations = [
-    { 
-      id: 'southwest', 
-      name: '西南枢纽', 
-      group: 'group1', 
-      color: '#FF6B6B',
-      distance: 1.2,
-      isTransfer: true,
-      capacity: 20,
-      stationId: 1,
-      position: { x: 50, y: 50 },
-
-    },
-    { 
-      id: 'chaoqiang', 
-      name: '超强街', 
-      group: 'group2', 
-      color: '#4ECDC4',
-      distance: 2.3,
-      isTransfer: false,
-      capacity: 15,
-      stationId: 2,
-      position: { x: 150, y: 100 },
-
-    },
-    { 
-      id: 'silicon', 
-      name: '硅谷大街', 
-      group: 'group3', 
-      color: '#45B7D1',
-      distance: 1.8,
-      isTransfer: true,
-      capacity: 25,
-      stationId: 3,
-      position: { x: 300, y: 250 },
-
-    },
-    { 
-      id: 'people', 
-      name: '人民广场', 
-      group: 'group4', 
-      color: '#96CEB4',
-      distance: 3.1,
-      isTransfer: true,
-      capacity: 30,
-      stationId: 4,
-      position: { x: 400, y: 280 },
-
-    }
-  ]
-
-  // 阶段一：散点图
-  if (cytoscapeStage1.value) {
-    cytoscapeInstances.value.stage1 = cytoscape({
-      container: cytoscapeStage1.value,
-      elements: stations.map(station => ({
-        data: { 
-          id: station.id, 
-          label: station.name, 
-          color: station.color,
-          name: station.name,
-          distance: station.distance,
-          isTransfer: station.isTransfer,
-          capacity: station.capacity,
-          stationId: station.stationId,
-        },
-        position: station.position
-      })),
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': '#fff',
-            'border-color': '#000',
-            'border-width': 2,
-            'label': 'data(label)',
-            'width': 60,
-            'height': 60,
-            'text-valign': 'center',
-            'text-halign': 'center',
-            'color': '#000',
-            'font-size': '12px',
-            'font-weight': 'bold'
-          }
-        }
-      ],
-      layout: {
-        name: 'preset',
-        // positions: stations.map(station => ({ x: station.x, y: station.y }))
-      }
-    })
-    
-    // 为阶段一添加悬停事件
-    addNodeHoverEvents(cytoscapeInstances.value.stage1)
-  }
-
-  // 阶段二：列表图
-  if (cytoscapeStage2.value) {
-    const listElements = [
-      ...stations.map(station => ({
-        data: { id: station.id, label: station.name, color: station.color },
-        position: station.position
-      })),
-      { data: { id: 'edge1', source: 'southwest', target: 'chaoqiang' } },
-      { data: { id: 'edge2', source: 'chaoqiang', target: 'silicon' } },
-      { data: { id: 'edge3', source: 'silicon', target: 'people' } }
-    ]
-
-    cytoscapeInstances.value.stage2 = cytoscape({
-      container: cytoscapeStage2.value,
-      elements: listElements,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': '#fff',
-            'border-color': '#000',
-            'border-width': 2,
-            'label': 'data(label)',
-            'width': 50,
-            'height': 50,
-            'text-valign': 'center',
-            'text-halign': 'center',
-            'color': '#000',
-            'font-size': '10px',
-            'font-weight': 'bold'
-          }
-        },
-        {
-          selector: 'edge',
-          style: {
-            'width': 4,
-            'line-color': '#1E88E5',
-            'target-arrow-color': '#1E88E5',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier'
-          }
-        }
-      ],
-      layout: {
-        name: 'preset',
-        
-      }
-    })
-  }
-
-  // 阶段三现在使用 InteractiveGraph 组件，不需要手动初始化
-}
 
 // ==================== 阶段控制 ====================
 const setStage = async (stage) => {
@@ -1020,8 +584,6 @@ const setStage = async (stage) => {
     // 发送阶段设置事件
     socket.value.emit('stage:set', { stage })
     
-    // 同步Swiper到对应阶段
-    syncSwiperWithStage()
     // 设置 答案管理 为当前阶段
     selectedAnswerStage.value = stage
     
@@ -1079,28 +641,7 @@ const fetchAnswers = async () => {
     const answersData = await questionApi.getQuestions()
     answers.value = answersData
 
-    // TODO 遍历每个答案, 对答案进行自动审核, 执行 如果答案正确后的触发事件
-    for( let answer of answersData ) {
-      console.log('Admin.vue: 答案:', answer)
-      if( answer.stage  == 1 ) {
-        // TODO : 会重复的点亮, 需要优化, 只点亮一次
-        if( answer.group  == "group1"  && answer.baseScore == 50 /*magic number */) {
-          animateNodeColor('southwest')
-        }
-        else if( answer.group  == "group2"  && answer.baseScore == 50 /*magic number */) {
-          animateNodeColor('chaoqiang')
-        }
-        else if( answer.group  == "group3"  && answer.baseScore == 50 /*magic number */) {
-          animateNodeColor('silicon')
-        }
-        else if( answer.group  == "group4"  && answer.baseScore == 50 /*magic number */) {
-          animateNodeColor('people')
-        }else{
-          console.log('Admin.vue: 答案:', answer)
-        }
-
-      }
-    }
+    console.log('Admin.vue: 获取到答案数据:', answersData.length, '条')
     
   } catch (error) {
     console.error('获取答案数据失败:', error)
@@ -1322,8 +863,6 @@ const initSocketListeners = () => {
       message: `所有学生已进入${getCurrentStageLabel()}`,
       type: 'success'
     })
-    // 同步Swiper到新阶段
-    syncSwiperWithStage()
     fetchUsers() // 刷新用户状态
   })
 
@@ -1380,35 +919,12 @@ onMounted(async () => {
   // 获取初始数据
   // fetchUsers() admin 不需要验证
   fetchAnswers()
-  
-  // 初始化Cytoscape图表
-  setTimeout(() => {
-    initCytoscapeGraphs()
-  }, 1500) // 等待DOM完全渲染
 
 })
 
 onUnmounted(() => {
   console.log('Admin.vue: 组件卸载')
   removeSocketListeners()
-  
-  // 清理Cytoscape实例
-  Object.values(cytoscapeInstances.value).forEach(instance => {
-    if (instance) {
-      instance.destroy()
-    }
-  })
-  
-  // 清理tooltip元素
-  const tooltip = document.getElementById('cytoscape-tooltip')
-  if (tooltip) {
-    document.body.removeChild(tooltip)
-  }
-})
-
-// 暴露给外部使用的方法
-defineExpose({
-  animateNodeColor
 })
 </script>
 
@@ -1482,132 +998,7 @@ defineExpose({
   text-align: center;
 }
 
-/* ==================== 地铁动画展示区域 ==================== */
-.subway-animation-section {
-  /* height: 100%; */
-  display: flex;
-  flex-direction: column;
-}
 
-.animation-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #eee;
-}
-
-.animation-header h3 {
-  margin: 0;
-  color: #2c3e50;
-  font-size: 18px;
-}
-
-.animation-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-end;
-}
-
-.test-animation-buttons {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.subway-swiper-container {
-  position: relative;
-  flex: 1;
-  min-height: 400px;
-}
-
-.subway-swiper {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.subway-slide {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-}
-
-.slide-header {
-  text-align: center;
-  margin-bottom: 15px;
-}
-
-.slide-header h4 {
-  margin: 0 0 5px 0;
-  color: #2c3e50;
-  font-size: 16px;
-}
-
-.slide-header p {
-  margin: 0;
-  color: #666;
-  font-size: 14px;
-}
-
-.cytoscape-container {
-  flex: 1;
-  background: white;
-  border-radius: 6px;
-  border: 1px solid #e1e8ed;
-  min-height: 500px;
-}
-
-.stage1-container {
-  border-left: 4px solid #FF6B6B;
-}
-
-.stage2-container {
-  border-left: 4px solid #4ECDC4;
-}
-
-.stage3-container {
-  border-left: 4px solid #45B7D1;
-}
-
-.interactive-graph-wrapper {
-  flex: 1;
-  background: white;
-  border-radius: 6px;
-  border: 1px solid #e1e8ed;
-  min-height: 200px;
-  overflow: hidden;
-}
-
-/* Swiper导航样式覆盖 */
-.subway-swiper :deep(.swiper-button-next),
-.subway-swiper :deep(.swiper-button-prev) {
-  color: #1E88E5;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  margin-top: -16px;
-}
-
-.subway-swiper :deep(.swiper-button-next::after),
-.subway-swiper :deep(.swiper-button-prev::after) {
-  font-size: 14px;
-}
-
-.subway-swiper :deep(.swiper-pagination-bullet) {
-  background: #1E88E5;
-  opacity: 0.5;
-}
-
-.subway-swiper :deep(.swiper-pagination-bullet-active) {
-  opacity: 1;
-}
 
 /* ==================== 主要内容区域 ==================== */
 .admin-content {
@@ -1629,30 +1020,19 @@ defineExpose({
 }
 
 .left-panel {
-  flex: 1.2;
-  /* min-height: 70vh; */
   width: 600px;
-  height:750px;
+  height: 750px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .right-panel {
-  flex: 0.8;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   width: 600px;
-}
-
-/* 右侧上半部分和下半部分 */
-.top-section, .bottom-section {
+  height: 750px;
   display: flex;
   flex-direction: column;
-}
-
-.bottom-section {
-  flex: 1; /* 占据剩余空间 */
-  min-height: 35vh;
+  overflow-y: auto;
 }
 
 .panel-header {
@@ -1672,10 +1052,12 @@ defineExpose({
 
 /* ==================== 分组面板 ==================== */
 .groups-grid {
-  display: grid;
-  grid-template-columns: 1fr; /*占整行 */
-  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1;
   overflow-y: auto;
+  padding: 10px 0;
 }
 
 .group-panel {
@@ -1786,7 +1168,7 @@ defineExpose({
 .answers-list {
   flex: 1;
   overflow-y: auto;
-  /* max-height: calc(35vh - 100px); */
+  padding: 10px 0;
 }
 
 .answer-item {
