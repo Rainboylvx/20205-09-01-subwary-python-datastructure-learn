@@ -68,7 +68,7 @@
               </div>
 
               <div class="group-users">
-                <div v-for="user in getTopThreeUsers(group.users)" :key="user.id" class="user-item"
+                <div v-for="user in getTopUsers(group.users, 5)" :key="user.id" class="user-item"
                   :class="{ 'online': user.isOnline, 'offline': !user.isOnline }" @click.stop="showUserDetail(user)">
                   <div class="user-avatar">
                     {{ user.avatar }}
@@ -490,11 +490,11 @@ const getGroupDisplayName = (groupName) => {
   return   groupName || '未知组'
 }
 
-const getTopThreeUsers = (users) => {
-  // 按分数从高到低排序，然后取前三名
+const getTopUsers = (users, cnt) => {
+  // 按分数从高到低排序，然后取前 cnt 名
   return users
     .sort((a, b) => (b.score || 0) - (a.score || 0))
-    .slice(0, 3)
+    .slice(0, cnt)
 }
 
 const getGroupTagType = (group) => {
