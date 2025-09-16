@@ -31,7 +31,8 @@
               <el-icon><Refresh /></el-icon>
               重置图形
             </el-button>
-            <el-button  @click="addStation" type="info" size="small">
+            <el-button @click="addStation" type="primary" size="small" round plain class="add-station-btn">
+              <el-icon><Plus /></el-icon>
               添加站点
             </el-button>
           </div>
@@ -153,7 +154,7 @@
             <p>完成网络构建和路线分析后，点击下方按钮提交您的作品</p>
           </div>
           <el-button type="success" size="large" @click="submitNetworkGraph" :loading="submitting"
-            :disabled="edgeCount === 0" class="submit-btn">
+            :disabled="edgeCount === 0 || hasSubmitted" class="submit-btn">
             <el-icon><Upload /></el-icon>
             提交网络图
           </el-button>
@@ -170,7 +171,7 @@ import { useUserStore } from '@/store/useUserStore'
 import { questionApi, uploadApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
 import { ElIcon } from 'element-plus'
-import { Delete, Refresh, Cpu, CopyDocument, Right, Upload } from '@element-plus/icons-vue'
+import { Delete, Refresh, Cpu, CopyDocument, Right, Upload, Plus } from '@element-plus/icons-vue'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
 import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes, defaultStationNodesStyle, defaultStationNodesLineStyle } from '@/data/stationsData'
@@ -185,6 +186,7 @@ let cy = null
 
 // 响应式数据
 const submitting = ref(false)
+const hasSubmitted = ref(false)
 const analyzing = ref(false)
 const startStation = ref('')
 const endStation = ref('')
@@ -402,7 +404,7 @@ const addStation = async () => {
   if (!cy) return
 
   try {
-    const { value } = await ElMessageBox.prompt('请输入新站点名称', '添加站点', {
+    const { value } = await ElMessageBox.prompt('请输入新站点名称(1.不要与现有站点名称重复, 2.添加站点之后，可以通过鼠标拖动改变其位置)', '添加站点', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       inputPlaceholder: '例如：新站点A',
@@ -421,8 +423,10 @@ const addStation = async () => {
 
     // 放置在当前视图中心
     const extent = cy.extent()
-    const x = (extent.x1 + extent.x2) / 2
-    const y = (extent.y1 + extent.y2) / 2
+    // const x = (extent.x1 + extent.x2) / 2
+    // const y = (extent.y1 + extent.y2) / 2
+    const x = Math.random() * (extent.x2 - extent.x1) + extent.x1
+    const y = Math.random() * (extent.y2 - extent.y1) + extent.y1
 
     const nodeId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -938,6 +942,9 @@ const submitNetworkGraph = async () => {
     if (response) {
       celebtrate();
       ElMessage.success('网络图提交成功！等待老师审核');
+      // 标记为已提交，持久化，防止再次提交
+      hasSubmitted.value = true
+      localStorage.setItem(`stage3_submitted_group_${userStore.userGroup}`, 'true')
     } else {
       throw new Error('提交失败');
     }
@@ -958,6 +965,10 @@ onMounted(async () => {
   // 等待DOM更新后初始化Cytoscape
   await nextTick()
   initCytoscape()
+
+  // 从本地存储恢复提交状态
+  const flag = localStorage.getItem(`stage3_submitted_group_${userStore.userGroup}`)
+  hasSubmitted.value = flag === 'true'
 })
 
 onUnmounted(() => {
@@ -1022,6 +1033,10 @@ onUnmounted(() => {
   gap: 10px;
   justify-content: center;
   margin-bottom: 10px;
+}
+
+.add-station-btn {
+  border-style: dashed;
 }
 
 .connection-info {
