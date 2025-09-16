@@ -240,8 +240,8 @@ const cytoscapeContainer = ref(null)
 let cy = null
 
 // 响应式数据
-const submitting = ref(true)
-const isCompleted = ref(true)
+const submitting = ref(false)
+const isCompleted = ref(false)
 const totalScore = ref(0)
 const maxScore = 20 // 每组2道题，每题10分
 
@@ -312,7 +312,7 @@ const initCytoscape = () => {
         }
       },
       {
-        selector: 'node',
+        selector: 'node.animated',
         // selector: 'node',
         style: {
           'background-color': '#67c23a',
@@ -336,6 +336,7 @@ const initCytoscape = () => {
         selector: 'edge',
         style: {
           ...defaultStationNodesLineStyle,
+          opacity:0,
           'transition-property': 'line-color, target-arrow-color',
           'transition-duration': '0.5s'
         }
@@ -343,6 +344,7 @@ const initCytoscape = () => {
       {
         selector: 'edge.animated',
         style: {
+          opacity:1,
           'line-color': '#67c23a',
           'target-arrow-color': '#67c23a'
         }
@@ -501,6 +503,7 @@ const submitAnswers = async () => {
       } else {
         ElMessage.success(`提交成功！得分：${score}/${maxScore}分`)
       }
+      playRouteAnimation();
     } else {
       throw new Error('提交失败')
     }
