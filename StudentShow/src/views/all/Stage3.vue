@@ -19,30 +19,25 @@
             <li>构建完整的交通网络图</li>
             <li>选择起点和终点进行路线分析</li>
           </ul>
-    </div>
+        </div>
         <div class="cytoscape-container" ref="cytoscapeContainer"></div>
         <div class="graph-controls">
           <div class="control-row">
-            <el-button
-              @click="clearAllEdges"
-              type="warning"
-              size="small"
-            >
-              <i class="el-icon-delete"></i>
+            <el-button @click="clearAllEdges" type="warning" size="small">
+              <el-icon><Delete /></el-icon>
               清除所有连线
             </el-button>
-            <el-button
-              @click="resetGraph"
-              type="info"
-                      size="small"
-                    >
-              <i class="el-icon-refresh"></i>
+            <el-button @click="resetGraph" type="info" size="small">
+              <el-icon><Refresh /></el-icon>
               重置图形
             </el-button>
-                  </div>
+            <el-button  @click="addStation" type="info" size="small">
+              添加站点
+            </el-button>
+          </div>
           <div class="connection-info">
             <p>已创建连接: <strong>{{ edgeCount }}</strong> 条</p>
-                </div>
+          </div>
         </div>
       </div>
     </template>
@@ -56,7 +51,7 @@
           <p class="stage-description">
             请根据实际地图的站点之间的联系，形成交通站点的连接网络图，并进行路线分析。
           </p>
-                  </div>
+        </div>
 
         <!-- 站点信息区域 -->
         <div class="stations-info">
@@ -65,18 +60,14 @@
             <div v-for="(group, groupIndex) in allGroupsData" :key="groupIndex" class="group-stations">
               <h5>{{ group.lineName }}</h5>
               <div class="stations-list">
-                <span
-                  v-for="station in group.stations"
-                  :key="station"
-                  class="station-tag"
-                  :class="`group-${groupIndex + 1}`"
-                >
+                <span v-for="station in group.stations" :key="station" class="station-tag"
+                  :class="`group-${groupIndex + 1}`">
                   {{ station }}
                 </span>
-                      </div>
-                      </div>
-                    </div>
-                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- 路线分析区域 -->
         <div class="route-analysis">
@@ -85,62 +76,32 @@
             <div class="selector-row">
               <div class="selector-item">
                 <label>起点站：</label>
-                <el-select
-                  v-model="startStation"
-                  placeholder="选择起点站"
-                  @change="handleStationChange"
-                >
-                  <el-option
-                    v-for="station in allStations"
-                    :key="station"
-                    :label="station"
-                    :value="station"
-                  />
+                <el-select v-model="startStation" placeholder="选择起点站" @change="handleStationChange">
+                  <el-option v-for="station in allStations" :key="station" :label="station" :value="station" />
                 </el-select>
               </div>
               <div class="selector-item">
                 <label>终点站：</label>
-                <el-select
-                  v-model="endStation"
-                  placeholder="选择终点站"
-                  @change="handleStationChange"
-                >
-                  <el-option
-                    v-for="station in allStations"
-                    :key="station"
-                    :label="station"
-                    :value="station"
-                  />
+                <el-select v-model="endStation" placeholder="选择终点站" @change="handleStationChange">
+                  <el-option v-for="station in allStations" :key="station" :label="station" :value="station" />
                 </el-select>
-                    </div>
-                  </div>
+              </div>
+            </div>
 
             <div class="analysis-button">
-              <el-button
-                type="primary"
-                @click="analyzeRoute"
-                :disabled="!canAnalyze"
-                :loading="analyzing"
-                size="large"
-              >
-                <i class="el-icon-cpu"></i>
+              <el-button type="primary" @click="analyzeRoute" :disabled="!canAnalyze" :loading="analyzing" size="large">
+                <img src="@/assets/deepseek.svg" alt="DeepSeek" style="width: 20px; height: 20px; margin-right: 10px;">
                 {{ isDeepSeekConfigured() ? 'DeepSeek AI 路线分析' : '本地算法路线分析' }}
               </el-button>
 
               <!-- API配置提示 -->
               <div v-if="!isDeepSeekConfigured()" class="api-config-tip">
-                <el-alert
-                  title="DeepSeek AI未配置"
-                  description="要使用AI分析功能，请在 /src/config/deepseek.js 文件中配置您的API Key"
-                  type="info"
-                  :closable="false"
-                  show-icon
-                  style="margin-top: 10px;"
-                />
+                <el-alert title="DeepSeek AI未配置" description="要使用AI分析功能，请在 /src/config/deepseek.js 文件中配置您的API Key"
+                  type="info" :closable="false" show-icon style="margin-top: 10px;" />
               </div>
             </div>
-      </div>
-    </div>
+          </div>
+        </div>
 
         <!-- AI分析结果区域 -->
         <div v-if="analysisResult" class="analysis-result">
@@ -159,59 +120,45 @@
               <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
               <div class="code-container">
                 <pre><code>{{ analysisResult.pythonCode }}</code></pre>
-                <el-button
-                  @click="copyCode"
-                  type="text"
-                  class="copy-btn"
-                >
-                  <i class="el-icon-copy-document"></i>
+                <el-button @click="copyCode" type="text" class="copy-btn">
+                  <el-icon><CopyDocument /></el-icon>
                   复制代码
                 </el-button>
-            </div>
+              </div>
               <div class="code-tip">
                 <p>💡 <strong>提示：</strong>您可以将此代码复制到 Python IDLE 中运行，看看是否和网页上高亮的路线一致！</p>
-          </div>
-            </div>
               </div>
             </div>
+          </div>
+        </div>
 
         <!-- 路径高亮显示 -->
         <div v-if="highlightedPath.length > 0" class="path-highlight">
           <h4>🛤️ 推荐路径</h4>
           <div class="path-display">
             <div class="path-stations">
-              <span
-                v-for="(station, index) in highlightedPath"
-                :key="station"
-                class="path-station"
-              >
+              <span v-for="(station, index) in highlightedPath" :key="station" class="path-station">
                 {{ station }}
-                <i v-if="index < highlightedPath.length - 1" class="el-icon-right path-arrow"></i>
+                <el-icon v-if="index < highlightedPath.length - 1" class="path-arrow"><Right /></el-icon>
               </span>
-                </div>
-            <p class="path-info">总共 {{ highlightedPath.length }} 个站点，{{ highlightedPath.length - 1 }} 段路程</p>
-              </div>
             </div>
+            <p class="path-info">总共 {{ highlightedPath.length }} 个站点，{{ highlightedPath.length - 1 }} 段路程</p>
+          </div>
+        </div>
 
         <!-- 提交区域 -->
         <div class="submit-section">
           <div class="submit-info">
             <h4>📤 提交网络图</h4>
             <p>完成网络构建和路线分析后，点击下方按钮提交您的作品</p>
-                </div>
-          <el-button
-            type="success"
-                    size="large"
-            @click="submitNetworkGraph"
-            :loading="submitting"
-            :disabled="edgeCount === 0"
-            class="submit-btn"
-          >
-            <i class="el-icon-upload"></i>
+          </div>
+          <el-button type="success" size="large" @click="submitNetworkGraph" :loading="submitting"
+            :disabled="edgeCount === 0" class="submit-btn">
+            <el-icon><Upload /></el-icon>
             提交网络图
           </el-button>
-    </div>
-  </div>
+        </div>
+      </div>
     </template>
   </Layout>
 </template>
@@ -222,9 +169,11 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/store/useUserStore'
 import { questionApi, uploadApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
+import { ElIcon } from 'element-plus'
+import { Delete, Refresh, Cpu, CopyDocument, Right, Upload } from '@element-plus/icons-vue'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
-import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes,defaultStationNodesStyle,defaultStationNodesLineStyle } from '@/data/stationsData'
+import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes, defaultStationNodesStyle, defaultStationNodesLineStyle } from '@/data/stationsData'
 import { DEEPSEEK_CONFIG, isDeepSeekConfigured, getApiUrl, getHeaders, createChatRequest } from '@/config/deepseek'
 
 console.log('Stage3.vue: 组件初始化')
@@ -242,20 +191,23 @@ const endStation = ref('')
 const edgeCount = ref(0)
 const analysisResult = ref(null)
 const highlightedPath = ref([])
+const userAddedStations = ref([])
 
 // 使用导入的数据
 const allGroupsData = getStage3AllGroupsData()
 
 // 计算属性
 const allStations = computed(() => {
-  return getAllStations()
+  const base = getAllStations()
+  const extras = userAddedStations.value
+  return Array.from(new Set([...base, ...extras]))
 })
 
 const canAnalyze = computed(() => {
   return startStation.value &&
-         endStation.value &&
-         startStation.value !== endStation.value &&
-         edgeCount.value > 0
+    endStation.value &&
+    startStation.value !== endStation.value &&
+    edgeCount.value > 0
 })
 
 // 方法
@@ -288,7 +240,7 @@ const initCytoscape = () => {
         selector: 'node',
         style: {
           ...defaultStationNodesStyle,
-          'background-color': function(ele) {
+          'background-color': function (ele) {
             const group = ele.data('group')
             const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c']
             return colors[group - 1] || '#909399'
@@ -304,7 +256,7 @@ const initCytoscape = () => {
         }
       },
       {
-        selector:'node.selected',
+        selector: 'node.selected',
         style: {
           'border-color': 'red',
           'border-width': '5px'
@@ -321,8 +273,8 @@ const initCytoscape = () => {
         style: {
           'border-color': 'blue',
           'border-width': '7px',
-          "width":"50px",
-          height:"50px"
+          "width": "50px",
+          height: "50px"
         }
       },
       {
@@ -330,8 +282,8 @@ const initCytoscape = () => {
         style: {
           'border-color': 'red',
           'border-width': '7px',
-             "width":"50px",
-          height:"50px"
+          "width": "50px",
+          height: "50px"
         }
       },
       {
@@ -344,7 +296,7 @@ const initCytoscape = () => {
     ],
     layout: {
       name: 'preset',
-      positions: function(node) {
+      positions: function (node) {
         const nodeData = stationNodes.find(n => n.data.id === node.id())
         return nodeData ? nodeData.position : { x: Math.random() * 400 + 50, y: Math.random() * 300 + 50 }
       }
@@ -352,13 +304,13 @@ const initCytoscape = () => {
     userZoomingEnabled: false,
     userPanningEnabled: false,
     boxSelectionEnabled: false,
-    autoungrabify:true
+    autoungrabify: false
   })
 
   // 添加点击事件处理
   let selectedNode = null
 
-  cy.on('tap', 'node', function(evt) {
+  cy.on('tap', 'node', function (evt) {
     const node = evt.target
 
     if (!selectedNode) {
@@ -421,7 +373,7 @@ const clearAllEdges = () => {
     cy.edges().remove()
     edgeCount.value = 0
     ElMessage.success('已清除所有连线')
-  }).catch(() => {})
+  }).catch(() => { })
 }
 
 const resetGraph = () => {
@@ -442,7 +394,49 @@ const resetGraph = () => {
       initCytoscape()
     })
     ElMessage.success('图形已重置')
-  }).catch(() => {})
+  }).catch(() => { })
+}
+
+// 添加新站点
+const addStation = async () => {
+  if (!cy) return
+
+  try {
+    const { value } = await ElMessageBox.prompt('请输入新站点名称', '添加站点', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputPlaceholder: '例如：新站点A',
+      inputValidator: (val) => {
+        const name = (val || '').trim()
+        if (!name) return '站点名称不能为空'
+        const existsInBase = getAllStations().includes(name)
+        const existsInAdded = userAddedStations.value.includes(name)
+        const existsInGraph = cy.nodes().some(n => n.data('label') === name)
+        if (existsInBase || existsInAdded || existsInGraph) return '该站点名称已存在'
+        return true
+      }
+    })
+
+    const name = value.trim()
+
+    // 放置在当前视图中心
+    const extent = cy.extent()
+    const x = (extent.x1 + extent.x2) / 2
+    const y = (extent.y1 + extent.y2) / 2
+
+    const nodeId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+
+    cy.add({
+      data: { id: nodeId, label: name, group: 1 },
+      position: { x, y }
+    })
+
+    userAddedStations.value.push(name)
+    ElMessage.success(`已添加站点：${name}`)
+
+  } catch (e) {
+    // 用户取消或验证失败不提示错误
+  }
 }
 
 const handleStationChange = () => {
@@ -877,7 +871,7 @@ const highlightPath = (path) => {
       const sourceLabel = edge.source().data('label')
       const targetLabel = edge.target().data('label')
       return (sourceLabel === from && targetLabel === to) ||
-             (sourceLabel === to && targetLabel === from)
+        (sourceLabel === to && targetLabel === from)
     })
 
     edge.addClass('highlighted')
@@ -950,7 +944,7 @@ const submitNetworkGraph = async () => {
 
   } catch (error) {
     console.error('Submit error:', error)
-      ElMessage.error('提交失败，请重试')
+    ElMessage.error('提交失败，请重试')
   } finally {
     submitting.value = false
   }
@@ -1109,10 +1103,21 @@ onUnmounted(() => {
   color: white;
 }
 
-.station-tag.group-1 { background: #409eff; }
-.station-tag.group-2 { background: #67c23a; }
-.station-tag.group-3 { background: #e6a23c; }
-.station-tag.group-4 { background: #f56c6c; }
+.station-tag.group-1 {
+  background: #409eff;
+}
+
+.station-tag.group-2 {
+  background: #67c23a;
+}
+
+.station-tag.group-3 {
+  background: #e6a23c;
+}
+
+.station-tag.group-4 {
+  background: #f56c6c;
+}
 
 .route-analysis {
   margin-bottom: 25px;
@@ -1209,7 +1214,7 @@ onUnmounted(() => {
   color: #2c3e50;
   margin: 0 0 15px 0;
   padding: 15px 15px 0 15px;
-    font-size: 16px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -1230,7 +1235,7 @@ onUnmounted(() => {
 .code-container code {
   color: #67c23a;
   font-family: 'Courier New', monospace;
-    font-size: 13px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: pre;
 }
@@ -1260,7 +1265,7 @@ onUnmounted(() => {
 .code-tip p {
   margin: 0;
   color: #5a6c7d;
-    font-size: 14px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -1353,12 +1358,12 @@ onUnmounted(() => {
   }
 
   .control-row {
-  flex-direction: column;
+    flex-direction: column;
     align-items: center;
   }
 
   .path-stations {
-  flex-direction: column;
+    flex-direction: column;
     align-items: stretch;
   }
 
@@ -1368,7 +1373,7 @@ onUnmounted(() => {
   }
 
   .code-container pre {
-  padding: 15px;
+    padding: 15px;
   }
 
   .code-container code {
@@ -1380,4 +1385,3 @@ onUnmounted(() => {
   }
 }
 </style>
-

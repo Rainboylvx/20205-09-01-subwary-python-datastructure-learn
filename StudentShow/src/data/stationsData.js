@@ -752,7 +752,11 @@ export const getCytoscapeElementsForGroup = (groupNumber) => {
 
 // 获取所有站点的Cytoscape元素（用于Stage3）
 export const getAllCytoscapeElements = () => {
-  return [...stationNodes]
+  // 深拷贝，避免 Cytoscape 在拖拽后写回到原始对象，导致 reset 后位置不复原
+  return stationNodes.map(n => ({
+    data: { ...n.data },
+    position: n.position ? { ...n.position } : undefined
+  }))
 }
 
 // 根据组别获取布局配置
