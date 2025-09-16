@@ -43,120 +43,120 @@
     <div class="admin-content">
       <!-- 左侧：学生分组状态 -->
       <div class="left-panel white-panel">
-          <div class="panel-header">
-            <h3>学生分组状态(显示每组最高得分的五人)</h3>
-            <el-button @click="refreshUsers" :loading="refreshingUsers" size="small">
+        <div class="panel-header">
+          <h3>学生分组状态(显示每组最高得分的五人)</h3>
+          <el-button @click="refreshUsers" :loading="refreshingUsers" size="small">
+            <i class="el-icon-refresh"></i>
+            刷新
+          </el-button>
+        </div>
+
+        <!-- 分组面板 -->
+        <div class="groups-grid">
+          <div v-for="group in groups" :key="group.id" class="group-panel"
+            :class="{ 'active-group': selectedGroup === group.id }" @click="selectGroup(group.id)">
+            <div class="group-header">
+              <h4 style="writing-mode: vertical-rl;">{{ group.name }}</h4>
+              <div class="group-details">
+                <el-tag :type="getGroupTagType(group)" size="small">
+                  {{ group.users.length }}人
+                </el-tag>
+                <el-tag :type="getGroupTagType(group)" size="small" class="total-score-tag">
+                  总分: <span style="font-weight: bold; font-size: 1.1em; color: #409EFF">{{ group.totalScore }}</span> 分
+                </el-tag>
+              </div>
+            </div>
+
+            <div class="group-users">
+              <div v-for="user in getTopUsers(group.users, 5)" :key="user.id" class="user-item"
+                :class="{ 'online': user.isOnline, 'offline': !user.isOnline }" @click.stop="showUserDetail(user)">
+                <div class="user-avatar">
+                  {{ user.avatar }}
+                  <div class="user-status" :class="{ 'online': user.isOnline }"></div>
+                </div>
+                <div class="user-info">
+                  <div class="user-name">{{ user.name }}</div>
+                  <div class="user-score">{{ user.score || 0 }}分</div>
+                </div>
+              </div>
+            </div>
+            <el-button @click.stop="showAddScoreModal(group)" type="primary" size="small" plain
+              class="group-add-score-btn">小组加分</el-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：答案管理 -->
+      <div class="right-panel white-panel">
+        <div class="panel-header">
+          <h3>答案管理</h3>
+          <div class="answer-filters">
+            <el-select v-model="selectedAnswerGroup" placeholder="选择组别" size="small" style="width: 120px"
+              @change="filterAnswers">
+              <el-option label="全部" value="all"></el-option>
+              <el-option v-for="group in groups" :key="group.id" :label="group.name" :value="group.id"></el-option>
+            </el-select>
+
+            <el-select v-model="selectedAnswerStage" placeholder="选择阶段" size="small" style="width: 120px"
+              @change="filterAnswers">
+              <el-option label="全部" value="all"></el-option>
+              <el-option v-for="stage in stages" :key="stage.value" :label="stage.label"
+                :value="stage.value"></el-option>
+            </el-select>
+
+            <el-button @click="refreshAnswers" :loading="refreshingAnswers" size="small">
               <i class="el-icon-refresh"></i>
               刷新
             </el-button>
           </div>
-
-          <!-- 分组面板 -->
-          <div class="groups-grid">
-            <div v-for="group in groups" :key="group.id" class="group-panel"
-              :class="{ 'active-group': selectedGroup === group.id }" @click="selectGroup(group.id)">
-              <div class="group-header">
-                <h4 style="writing-mode: vertical-rl;">{{ group.name }}</h4>
-                <div class="group-details">
-                  <el-tag :type="getGroupTagType(group)" size="small">
-                    {{ group.users.length }}人
-                  </el-tag>
-                  <el-tag :type="getGroupTagType(group)" size="small" class="total-score-tag">
-                    总分: <span style="font-weight: bold; font-size: 1.1em; color: #409EFF">{{ group.totalScore }}</span> 分
-                  </el-tag>
-                </div>
-              </div>
-
-              <div class="group-users">
-                <div v-for="user in getTopUsers(group.users, 5)" :key="user.id" class="user-item"
-                  :class="{ 'online': user.isOnline, 'offline': !user.isOnline }" @click.stop="showUserDetail(user)">
-                  <div class="user-avatar">
-                    {{ user.avatar }}
-                    <div class="user-status" :class="{ 'online': user.isOnline }"></div>
-                  </div>
-                  <div class="user-info">
-                    <div class="user-name">{{ user.name }}</div>
-                    <div class="user-score">{{ user.score || 0 }}分</div>
-                  </div>
-                </div>
-              </div>
-              <el-button @click.stop="showAddScoreModal(group)" type="primary" size="small" plain class="group-add-score-btn">小组加分</el-button>
-            </div>
-          </div>
         </div>
 
-      <!-- 右侧：答案管理 -->
-      <div class="right-panel white-panel">
-          <div class="panel-header">
-            <h3>答案管理</h3>
-            <div class="answer-filters">
-              <el-select v-model="selectedAnswerGroup" placeholder="选择组别" size="small" style="width: 120px"
-                @change="filterAnswers">
-                <el-option label="全部" value="all"></el-option>
-                <el-option v-for="group in groups" :key="group.id" :label="group.name" :value="group.id"></el-option>
-              </el-select>
+        <!-- 答案列表 -->
+        <div class="answers-list">
+          <div v-for="answer in filteredAnswers" :key="answer.id" class="answer-item"
+            :class="{ 'pending': !answer.isReviewed, 'reviewed': answer.isReviewed }" @click="showAnswerDetail(answer)">
+            <div class="answer-layout">
+              <!-- 左侧用户信息区域 -->
+              <div class="user-info-section">
+                <div class="user-avatar">
+                  {{ answer.answeredBy.avatar }}
+                </div>
+                <div class="user-details">
+                  <div class="user-name">{{ answer.answeredBy.name }}</div>
+                </div>
+              </div>
 
-              <el-select v-model="selectedAnswerStage" placeholder="选择阶段" size="small" style="width: 120px"
-                @change="filterAnswers">
-                <el-option label="全部" value="all"></el-option>
-                <el-option v-for="stage in stages" :key="stage.value" :label="stage.label"
-                  :value="stage.value"></el-option>
-              </el-select>
-
-              <el-button @click="refreshAnswers" :loading="refreshingAnswers" size="small">
-                <i class="el-icon-refresh"></i>
-                刷新
-              </el-button>
-            </div>
-          </div>
-
-          <!-- 答案列表 -->
-          <div class="answers-list">
-            <div v-for="answer in filteredAnswers" :key="answer.id" class="answer-item"
-              :class="{ 'pending': !answer.isReviewed, 'reviewed': answer.isReviewed }"
-              @click="showAnswerDetail(answer)">
-              <div class="answer-layout">
-                <!-- 左侧用户信息区域 -->
-                <div class="user-info-section">
-                  <div class="user-avatar">
-                    {{ answer.answeredBy.avatar }}
+              <!-- 右侧答案信息区域 -->
+              <div class="answer-info-section">
+                <div class="answer-header">
+                  <div class="answer-title">
+                    <i class="el-icon-document"></i>
+                    {{ answer.title }}
                   </div>
-                  <div class="user-details">
-                    <div class="user-name">{{ answer.answeredBy.name }}</div>
+                  <div class="answer-status">
+                    <el-tag :type="answer.isReviewed ? 'success' : 'warning'" size="small">
+                      {{ answer.isReviewed ? '已审核' : '等待审核' }}
+                    </el-tag>
                   </div>
                 </div>
 
-                <!-- 右侧答案信息区域 -->
-                <div class="answer-info-section">
-                  <div class="answer-header">
-                    <div class="answer-title">
-                      <i class="el-icon-document"></i>
-                      {{ answer.title }}
-                    </div>
-                    <div class="answer-status">
-                      <el-tag :type="answer.isReviewed ? 'success' : 'warning'" size="small">
-                        {{ answer.isReviewed ? '已审核' : '等待审核' }}
-                      </el-tag>
-                    </div>
-                  </div>
-
-                  <div class="answer-meta">
-                    <span class="answer-time">
-                      <i class="el-icon-time"></i>
-                      {{ formatTime(answer.createdAt) }}
-                    </span>
-                    <span v-if="answer.isReviewed" class="answer-score">
-                      <i class="el-icon-star-on"></i>
-                      {{ answer.baseScore }}分
-                    </span>
-                  </div>
+                <div class="answer-meta">
+                  <span class="answer-time">
+                    <i class="el-icon-time"></i>
+                    {{ formatTime(answer.createdAt) }}
+                  </span>
+                  <span v-if="answer.isReviewed" class="answer-score">
+                    <i class="el-icon-star-on"></i>
+                    {{ answer.baseScore }}分
+                  </span>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- 空状态 -->
-            <div v-if="filteredAnswers.length === 0" class="empty-state">
-              <el-empty description="暂无答案数据"></el-empty>
+          <!-- 空状态 -->
+          <div v-if="filteredAnswers.length === 0" class="empty-state">
+            <el-empty description="暂无答案数据"></el-empty>
           </div>
         </div>
       </div>
@@ -221,9 +221,9 @@
     <el-dialog v-model="showUserModal" title="用户详情" width="40%">
       <div v-if="selectedUser" class="user-detail">
         <div class="user-basic-info">
-          <el-avatar :size="60" :src="selectedUser.avatar">
-            {{ selectedUser.name?.charAt(0) }}
-          </el-avatar>
+          <div class="user-avatar" style="width:60px; height:60px;font-size:40px;">
+            {{ selectedUser.avatar }}
+          </div>
           <div class="user-text-info">
             <h3>{{ selectedUser.name }}</h3>
             <p>{{ getGroupName(selectedUser.group) }}</p>
@@ -232,15 +232,21 @@
               {{ selectedUser.isOnline ? '在线' : '离线' }}
             </el-tag>
           </div>
+          
+            <div class="add-score-inline" style="display: flex; flex-direction: column; width: 500px; height: 70px; justify-content: space-between; align-items: center;">
+              <el-input-number v-model="additionalScore" :min="0" :max="100" size="large" placeholder="输入分数" style="width: 200px;" />
+              <el-button style="width: 200px;" type="primary" size="small" @click="addScore">增加分数</el-button>
+            </div>
+          
         </div>
 
         <div class="user-answers">
           <h4>提交记录</h4>
-          <div v-if="selectedUser.answers && selectedUser.answers.length > 0">
-            <div v-for="answer in selectedUser.answers" :key="answer.id" class="user-answer-item">
+          <div v-if="selectedUser.questions && selectedUser.questions.length > 0">
+            <div v-for="answer in selectedUser.questions" :key="answer.id" class="user-answer-item">
               <span>{{ answer.title }}</span>
               <el-tag :type="answer.isReviewed ? 'success' : 'warning'" size="small">
-                {{ answer.isReviewed ? `${answer.score}分` : '待审核' }}
+                {{ answer.isReviewed ? `${answer.baseScore}分` : '待审核' }}
               </el-tag>
             </div>
           </div>
@@ -258,16 +264,8 @@
     </el-dialog>
 
     <!-- 排名模态框 -->
-    <el-dialog
-      v-model="showRanking"
-      title=""
-      width="90%"
-      :before-close="handleRankingClose"
-      class="ranking-modal"
-      :show-close="false"
-      center
-      style="margin-top:10px !important;"
-    >
+    <el-dialog v-model="showRanking" title="" width="90%" :before-close="handleRankingClose" class="ranking-modal"
+      :show-close="false" center style="margin-top:10px !important;">
       <div class="ranking-container">
         <!-- 标题区域 -->
         <div class="ranking-header">
@@ -284,16 +282,11 @@
               小组排名
             </h2>
             <div class="ranking-list">
-              <div
-                v-for="(group, index) in groupRankings"
-                :key="group.name"
-                class="ranking-item group-item"
-                :class="{
+              <div v-for="(group, index) in groupRankings" :key="group.name" class="ranking-item group-item" :class="{
                   'first-place': index === 0,
                   'second-place': index === 1,
                   'third-place': index === 2
-                }"
-              >
+                }">
                 <div class="rank-number">
                   <span class="rank-badge">{{ index + 1 }}</span>
                   <span class="rank-emoji">
@@ -319,16 +312,11 @@
               个人排名(前十名)
             </h2>
             <div class="ranking-list">
-              <div
-                v-for="(user, index) in userRankings.slice(0, 10)"
-                :key="user.id"
-                class="ranking-item"
-                :class="{
+              <div v-for="(user, index) in userRankings.slice(0, 10)" :key="user.id" class="ranking-item" :class="{
                   'first-place': index === 0,
                   'second-place': index === 1,
                   'third-place': index === 2
-                }"
-              >
+                }">
                 <div class="rank-number">
                   <span class="rank-badge">{{ index + 1 }}</span>
                   <span class="rank-emoji">
@@ -364,8 +352,10 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
+import api from '@/api'
 import { socket, connectSocket, setAuthToken, isConnected } from '@/plugins/socket'
 import { userApi, questionApi } from '@/api'
+import { celebtrate } from '@/api/confetti'
 
 console.log('Admin.vue: 组件初始化')
 
@@ -414,6 +404,7 @@ const reviewScore = ref(0)
 const reviewComment = ref('')
 const reviewingAnswer = ref(false)
 const groupScoreToAdd = ref(0)
+const additionalScore = ref(0)
 
 // ==================== 计算属性 ====================
 const filteredAnswers = computed(() => {
@@ -980,6 +971,31 @@ const requestRevision = async () => {
 
   } catch (error) {
     // 用户取消操作
+  }
+}
+
+// 为选中用户加分
+const addScore = async () => {
+  try {
+    if (!selectedUser.value) {
+      ElMessage.warning('未选择用户')
+      return
+    }
+    const points = parseInt(additionalScore.value, 10)
+    if (!points || points <= 0) {
+      ElMessage.warning('请输入大于0的分数')
+      return
+    }
+    const userId = selectedUser.value._id || selectedUser.value.id
+    await api.post(`/users/${userId}/add-score`, { points })
+    ElMessage.success('加分成功')
+    additionalScore.value = 0
+    fetchUsers()
+    selectedUser.value.score += points
+    celebtrate()
+  } catch (error) {
+    console.error('加分失败:', error)
+    ElMessage.error('加分失败')
   }
 }
 
