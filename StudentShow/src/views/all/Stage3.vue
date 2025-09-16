@@ -116,17 +116,29 @@
                   </div>
 
             <div class="analysis-button">
-                    <el-button 
-                      type="primary" 
+              <el-button 
+                type="primary" 
                 @click="analyzeRoute"
                 :disabled="!canAnalyze"
                 :loading="analyzing"
                 size="large"
               >
                 <i class="el-icon-cpu"></i>
-                AI 路线分析
-                    </el-button>
-                  </div>
+                {{ isDeepSeekConfigured() ? 'DeepSeek AI 路线分析' : '本地算法路线分析' }}
+              </el-button>
+              
+              <!-- API配置提示 -->
+              <div v-if="!isDeepSeekConfigured()" class="api-config-tip">
+                <el-alert
+                  title="DeepSeek AI未配置"
+                  description="要使用AI分析功能，请在 /src/config/deepseek.js 文件中配置您的API Key"
+                  type="info"
+                  :closable="false"
+                  show-icon
+                  style="margin-top: 10px;"
+                />
+              </div>
+            </div>
       </div>
     </div>
 
@@ -214,6 +226,7 @@ import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
 import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes,defaultStationNodesStyle,defaultStationNodesLineStyle } from '@/data/stationsData'
+import { DEEPSEEK_CONFIG, isDeepSeekConfigured, getApiUrl, getHeaders, createChatRequest } from '@/config/deepseek'
 
 console.log('Stage3.vue: 组件初始化')
 
@@ -306,15 +319,19 @@ const initCytoscape = () => {
       {
         selector: 'node.start-station',
         style: {
-          'border-color': '#51cf66',
-          'border-width': '5px'
+          'border-color': 'blue',
+          'border-width': '7px',
+          "width":"50px",
+          height:"50px"
         }
       },
       {
         selector: 'node.end-station',
         style: {
-          'border-color': '#ff8cc8',
-          'border-width': '5px'
+          'border-color': 'red',
+          'border-width': '7px',
+             "width":"50px",
+          height:"50px"
         }
       },
       {
@@ -453,24 +470,20 @@ const analyzeRoute = async () => {
   }
 
   analyzing.value = true
+  analysisResult.value = null // Reset before analysis
+  highlightedPath.value = []
   
   try {
     // 获取网络数据
     const networkData = getNetworkData()
     
-    // 调用AI分析
-    const aiResponse = await callDeepSeekAPI(networkData)
-    
-    analysisResult.value = {
-      response: aiResponse.response,
-      pythonCode: aiResponse.pythonCode,
-      path: aiResponse.path
-    }
+    // 调用AI分析, this function now streams the result into analysisResult
+    const finalResult = await callDeepSeekAPI(networkData)
     
     // 高亮路径
-    if (aiResponse.path && aiResponse.path.length > 0) {
-      highlightPath(aiResponse.path)
-      highlightedPath.value = aiResponse.path
+    if (finalResult && finalResult.path && finalResult.path.length > 0) {
+      highlightPath(finalResult.path)
+      highlightedPath.value = finalResult.path
     }
     
     ElMessage.success('AI分析完成！')
@@ -512,14 +525,188 @@ const getNetworkData = () => {
 }
 
 const callDeepSeekAPI = async (networkData) => {
-  try {
-    // 模拟AI响应（实际项目中应该调用真实的DeepSeek API）
-    const response = await simulateAIResponse(networkData)
-    return response
-  } catch (error) {
-    console.error('AI API调用失败:', error)
-    throw error
+  if (!isDeepSeekConfigured()) {
+    console.warn('DeepSeek API Key未配置，使用模拟响应')
+    ElMessage.info('DeepSeek API未配置，使用本地算法分析')
+    return await simulateAIResponse(networkData)
   }
+
+  const prompt = `
+作为一个交通路线规划专家，请分析以下地铁网络数据，并找出从"${networkData.startStation}"到"${networkData.endStation}"的可行路线。
+
+网络数据：
+站点: ${networkData.nodes.map(n => n.label).join(', ')}
+连接关系: ${networkData.edges.map(e => `${e.from} ↔ ${e.to}`).join(', ')}
+
+请提供：
+1. 详细的路线分析
+2. 推荐的最短路径
+3. 使用深度优先搜索(DFS)算法的Python代码实现
+
+要求Python代码要完整可运行，包含图的构建和路径查找功能。
+请用中文回答，并将Python代码放在\`\`\`python和\`\`\`之间。
+`
+
+  try {
+    ElMessage.info('正在调用DeepSeek AI分析...')
+    
+    analysisResult.value = {
+      response: '',
+      pythonCode: '',
+      path: []
+    }
+
+    const response = await fetch(getApiUrl('/chat/completions'), {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(createChatRequest(prompt, {
+        max_tokens: 3000,
+        temperature: 0.3, // 降低温度以获得更稳定的结果
+        stream: true
+      }))
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`DeepSeek API请求失败: ${response.status} ${response.statusText} - ${errorText}`)
+    }
+    
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let fullResponse = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      
+      const chunk = decoder.decode(value)
+      const lines = chunk.split('\n')
+      
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const jsonStr = line.slice(6)
+          if (jsonStr.trim() === '[DONE]') {
+            break
+          }
+          try {
+            const data = JSON.parse(jsonStr)
+            if (data.choices && data.choices[0].delta && data.choices[0].delta.content) {
+              const content = data.choices[0].delta.content
+              analysisResult.value.response += content
+              fullResponse += content
+            }
+          } catch (e) {
+            console.error('JSON parsing error:', e)
+          }
+        }
+      }
+    }
+
+    const pythonCodeMatch = fullResponse.match(/```python\n([\s\S]*?)\n```/)
+    const pythonCode = pythonCodeMatch ? pythonCodeMatch[1] : generateDefaultPythonCode(networkData)
+    const path = findShortestPath(networkData)
+
+    analysisResult.value.pythonCode = pythonCode
+    analysisResult.value.path = path
+    
+    return {
+      response: fullResponse,
+      pythonCode: pythonCode,
+      path: path
+    }
+    
+  } catch (error) {
+    console.error('DeepSeek API调用失败:', error)
+    ElMessage.warning(`AI服务调用失败: ${error.message}，使用本地分析`)
+    return await simulateAIResponse(networkData)
+  }
+}
+
+// 生成默认的Python代码（当AI响应中没有代码时使用）
+const generateDefaultPythonCode = (networkData) => {
+  return `# 地铁网络路径查找 - DFS算法实现
+from collections import defaultdict
+
+class MetroNetwork:
+    def __init__(self):
+        self.graph = defaultdict(list)
+        self.stations = set()
+    
+    def add_connection(self, station1, station2):
+        """添加站点连接"""
+        self.graph[station1].append(station2)
+        self.graph[station2].append(station1)
+        self.stations.add(station1)
+        self.stations.add(station2)
+    
+    def dfs_find_path(self, start, end, visited=None, path=None):
+        """使用DFS算法查找路径"""
+        if visited is None:
+            visited = set()
+        if path is None:
+            path = []
+        
+        visited.add(start)
+        path.append(start)
+        
+        if start == end:
+            return path.copy()
+        
+        for neighbor in self.graph[start]:
+            if neighbor not in visited:
+                result = self.dfs_find_path(neighbor, end, visited, path)
+                if result:
+                    return result
+        
+        path.pop()
+        visited.remove(start)
+        return None
+    
+    def find_all_paths(self, start, end):
+        """查找所有可能的路径"""
+        all_paths = []
+        
+        def dfs_all_paths(current, target, visited, path):
+            visited.add(current)
+            path.append(current)
+            
+            if current == target:
+                all_paths.append(path.copy())
+            else:
+                for neighbor in self.graph[current]:
+                    if neighbor not in visited:
+                        dfs_all_paths(neighbor, target, visited, path)
+            
+            path.pop()
+            visited.remove(current)
+        
+        dfs_all_paths(start, end, set(), [])
+        return all_paths
+
+# 创建网络并添加连接
+metro = MetroNetwork()
+
+# 添加站点连接${networkData.edges.map(e => `\nmetro.add_connection("${e.from}", "${e.to}")`).join('')}
+
+# 查找路径
+start_station = "${networkData.startStation}"
+end_station = "${networkData.endStation}"
+
+print(f"正在查找从 {start_station} 到 {end_station} 的路径...")
+path = metro.dfs_find_path(start_station, end_station)
+
+if path:
+    print(f"找到路径: {' → '.join(path)}")
+    print(f"总站数: {len(path)}")
+    print(f"需要经过: {len(path) - 1} 段路程")
+else:
+    print("未找到可行路径")
+
+# 查找所有可能路径
+all_paths = metro.find_all_paths(start_station, end_station)
+print(f"\\n共找到 {len(all_paths)} 条可行路径:")
+for i, path in enumerate(all_paths, 1):
+    print(f"{i}. {' → '.join(path)} (共{len(path)}站)")`
 }
 
 const simulateAIResponse = async (networkData) => {
