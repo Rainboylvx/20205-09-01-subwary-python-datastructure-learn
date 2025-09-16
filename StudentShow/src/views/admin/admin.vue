@@ -611,8 +611,55 @@ const formatAnswerData = (answerData) => {
 
   }
   else if ( stage == 3) {
-    return `TODO`
+    if (typeof answer === 'string') {
+      try {
+        answer = JSON.parse(answer);
+      } catch (e) {
+        console.error("Failed to parse stage 3 answer:", e);
+        return `<p>无法解析答案数据</p>`;
+      }
+    }
 
+    const { networkData, imageUrl, edgeCount, analysisResult, highlightedPath } = answer;
+    // 注意：这里的URL需要根据你的后端地址进行调整
+    const server_addr = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const fullImageUrl = `${server_addr}/${imageUrl}`;
+
+    let analysisHtml = '<p>学生未进行 AI 分析。</p>';
+    if (analysisResult && analysisResult.response) {
+      const formattedResponse = analysisResult.response.replace(/\\n/g, '<br>');
+      analysisHtml = `
+        <h4>AI 路线分析:</h4>
+        <div style="background: #f0f9ff; border-left: 4px solid #409eff; padding: 10px; border-radius: 4px;">
+          ${formattedResponse}
+        </div>
+      `;
+    }
+    
+    let pathHtml = '';
+    if (highlightedPath && highlightedPath.length > 0) {
+      pathHtml = `
+        <h4>推荐路径:</h4>
+        <p style="font-weight: bold; color: #67c23a;">${highlightedPath.join(' → ')}</p>
+      `;
+    }
+
+    return `
+      <div style="font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6;">
+        <h3 style="color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">学生提交的网络图</h3>
+        <div style="margin-bottom: 20px;">
+          <a href="${fullImageUrl}" target="_blank" rel="noopener noreferrer" title="点击查看大图">
+            <img src="${fullImageUrl}" alt="学生提交的网络图" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); cursor: pointer;">
+          </a>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+          <div><strong><i class="el-icon-place"></i> 站点数:</strong> ${networkData.nodes.length}</div>
+          <div><strong><i class="el-icon-share"></i> 连接数:</strong> ${edgeCount}</div>
+        </div>
+        ${analysisHtml}
+        ${pathHtml}
+      </div>
+    `;
   }
   else if ( stage == 4) {
       return `TODO`

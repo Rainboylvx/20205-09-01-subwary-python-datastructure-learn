@@ -74,7 +74,7 @@ export const userApi = {
   login(userData) {
     return api.post('/auth/login', userData)
   },
-  
+
   /**
    * 获取当前登录用户信息
    * @returns {Promise} - 包含用户信息的响应
@@ -82,7 +82,7 @@ export const userApi = {
   getCurrentUser() {
     return api.get('/users/me')
   },
-  
+
   /**
    * 获取所有用户信息
    * @returns {Promise} - 包含所有用户信息的响应
@@ -125,7 +125,7 @@ export const questionApi = {
   getQuestions(params) {
     return api.get('/questions', { params })
   },
-  
+
   /**
    * 根据ID获取特定问题
    * @param {string} id - 问题ID
@@ -134,7 +134,7 @@ export const questionApi = {
   getQuestion(id) {
     return api.get(`/questions/${id}`)
   },
-  
+
   /**
    * 提交问题答案
    * @param {string} id - 问题ID
@@ -145,7 +145,7 @@ export const questionApi = {
   submitAnswer(id, answer) {
     return api.post(`/questions/${id}/answer`, answer)
   },
-  
+
   /**
    * 创建新问题
    * @param {Object} questionData - 问题数据
@@ -183,7 +183,7 @@ export const buzzerApi = {
   buzz(buzzerId) {
     return api.post('/buzzer/buzz', { buzzerId })
   },
-  
+
   /**
    * 获取当前抢答状态
    * @returns {Promise} - 包含抢答状态的响应
@@ -191,7 +191,7 @@ export const buzzerApi = {
   getStatus() {
     return api.get('/buzzer/status')
   },
-  
+
   /**
    * 初始化抢答（教师用）
    * @param {Object} buzzerConfig - 抢答配置
@@ -201,7 +201,6 @@ export const buzzerApi = {
     return api.post('/buzzer/init', buzzerConfig)
   }
 }
-
 
 /**
  * 地铁站点相关API
@@ -215,7 +214,7 @@ export const stationApi = {
   getProgress(params) {
     return api.get('/stations/progress', { params })
   },
-  
+
   /**
    * 点亮地铁站点
    * @param {Object} stationData - 站点数据
@@ -224,7 +223,7 @@ export const stationApi = {
   lightStation(stationData) {
     return api.post('/stations/light', stationData)
   },
-  
+
   /**
    * 获取站点统计信息
    * @param {Object} params - 查询参数
@@ -235,4 +234,22 @@ export const stationApi = {
   }
 }
 
-export default api 
+/**
+ * 上传相关API
+ */
+export const uploadApi = {
+  /**
+   * 上传图片
+   * @param {FormData} formData - 包含图片的表单数据
+   * @returns {Promise} - 包含上传结果的响应
+   */
+  uploadImage(formData) {
+    return api.post('/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  }
+};
+
+export default api

@@ -31,6 +31,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'dist')));
+app.use('/uploads', express.static('uploads'));
 app.use(morgan('dev'));
 
 // 路由
@@ -42,6 +43,7 @@ app.use('/api/stages', require('./routes/api/stages'));
 app.use('/api/buzzer', require('./routes/api/buzzer'));
 app.use('/api/stations', require('./routes/stations'));
 app.use('/api/dataStructure', require('./routes/api/dataStructure'));
+app.use('/api/upload', require('./routes/api/upload'));
 
 // Socket.io 配置
 require('./sockets/index')(io);

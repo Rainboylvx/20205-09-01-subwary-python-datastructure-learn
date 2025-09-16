@@ -23,17 +23,17 @@
         <div class="cytoscape-container" ref="cytoscapeContainer"></div>
         <div class="graph-controls">
           <div class="control-row">
-            <el-button 
-              @click="clearAllEdges" 
-              type="warning" 
+            <el-button
+              @click="clearAllEdges"
+              type="warning"
               size="small"
             >
               <i class="el-icon-delete"></i>
               清除所有连线
             </el-button>
-            <el-button 
-              @click="resetGraph" 
-              type="info" 
+            <el-button
+              @click="resetGraph"
+              type="info"
                       size="small"
                     >
               <i class="el-icon-refresh"></i>
@@ -57,7 +57,7 @@
             请根据实际地图的站点之间的联系，形成交通站点的连接网络图，并进行路线分析。
           </p>
                   </div>
-                  
+
         <!-- 站点信息区域 -->
         <div class="stations-info">
           <h4>📍 所有站点信息</h4>
@@ -65,8 +65,8 @@
             <div v-for="(group, groupIndex) in allGroupsData" :key="groupIndex" class="group-stations">
               <h5>{{ group.lineName }}</h5>
               <div class="stations-list">
-                <span 
-                  v-for="station in group.stations" 
+                <span
+                  v-for="station in group.stations"
                   :key="station"
                   class="station-tag"
                   :class="`group-${groupIndex + 1}`"
@@ -77,7 +77,7 @@
                       </div>
                     </div>
                   </div>
-                  
+
         <!-- 路线分析区域 -->
         <div class="route-analysis">
           <h4>🚇 路线分析</h4>
@@ -85,8 +85,8 @@
             <div class="selector-row">
               <div class="selector-item">
                 <label>起点站：</label>
-                <el-select 
-                  v-model="startStation" 
+                <el-select
+                  v-model="startStation"
                   placeholder="选择起点站"
                   @change="handleStationChange"
                 >
@@ -100,8 +100,8 @@
               </div>
               <div class="selector-item">
                 <label>终点站：</label>
-                <el-select 
-                  v-model="endStation" 
+                <el-select
+                  v-model="endStation"
                   placeholder="选择终点站"
                   @change="handleStationChange"
                 >
@@ -116,8 +116,8 @@
                   </div>
 
             <div class="analysis-button">
-              <el-button 
-                type="primary" 
+              <el-button
+                type="primary"
                 @click="analyzeRoute"
                 :disabled="!canAnalyze"
                 :loading="analyzing"
@@ -126,7 +126,7 @@
                 <i class="el-icon-cpu"></i>
                 {{ isDeepSeekConfigured() ? 'DeepSeek AI 路线分析' : '本地算法路线分析' }}
               </el-button>
-              
+
               <!-- API配置提示 -->
               <div v-if="!isDeepSeekConfigured()" class="api-config-tip">
                 <el-alert
@@ -153,15 +153,15 @@
                 <div class="response-text" v-html="formatAIResponse(analysisResult.response)"></div>
               </div>
             </div>
-            
+
             <!-- Python代码展示 -->
             <div v-if="analysisResult.pythonCode" class="python-code">
               <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
               <div class="code-container">
                 <pre><code>{{ analysisResult.pythonCode }}</code></pre>
-                <el-button 
-                  @click="copyCode" 
-                  type="text" 
+                <el-button
+                  @click="copyCode"
+                  type="text"
                   class="copy-btn"
                 >
                   <i class="el-icon-copy-document"></i>
@@ -174,14 +174,14 @@
             </div>
               </div>
             </div>
-            
+
         <!-- 路径高亮显示 -->
         <div v-if="highlightedPath.length > 0" class="path-highlight">
           <h4>🛤️ 推荐路径</h4>
           <div class="path-display">
             <div class="path-stations">
-              <span 
-                v-for="(station, index) in highlightedPath" 
+              <span
+                v-for="(station, index) in highlightedPath"
                 :key="station"
                 class="path-station"
               >
@@ -199,8 +199,8 @@
             <h4>📤 提交网络图</h4>
             <p>完成网络构建和路线分析后，点击下方按钮提交您的作品</p>
                 </div>
-          <el-button 
-            type="success" 
+          <el-button
+            type="success"
                     size="large"
             @click="submitNetworkGraph"
             :loading="submitting"
@@ -216,12 +216,11 @@
   </Layout>
 </template>
 
-
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/store/useUserStore'
-import { questionApi } from '@/api'
+import { questionApi, uploadApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
@@ -253,8 +252,8 @@ const allStations = computed(() => {
 })
 
 const canAnalyze = computed(() => {
-  return startStation.value && 
-         endStation.value && 
+  return startStation.value &&
+         endStation.value &&
          startStation.value !== endStation.value &&
          edgeCount.value > 0
 })
@@ -265,7 +264,7 @@ const initCytoscape = () => {
 
   // 使用新的数据结构获取所有站点元素
   const elements = getAllCytoscapeElements()
-  
+
   // 为每个站点添加组别信息（用于颜色区分）
   elements.forEach(element => {
     const stationName = element.data.label
@@ -358,10 +357,10 @@ const initCytoscape = () => {
 
   // 添加点击事件处理
   let selectedNode = null
-  
+
   cy.on('tap', 'node', function(evt) {
     const node = evt.target
-    
+
     if (!selectedNode) {
       // 选择第一个节点
       selectedNode = node
@@ -375,12 +374,12 @@ const initCytoscape = () => {
       const sourceId = selectedNode.id()
       const targetId = node.id()
       const edgeId = `edge-${sourceId}-${targetId}`
-      
+
       // 检查是否已存在连接
       const existingEdge = cy.getElementById(edgeId)
       const reverseEdgeId = `edge-${targetId}-${sourceId}`
       const reverseEdge = cy.getElementById(reverseEdgeId)
-      
+
       if (existingEdge.length === 0 && reverseEdge.length === 0) {
         // 创建新连接
         cy.add({
@@ -390,7 +389,7 @@ const initCytoscape = () => {
             target: targetId
           }
         })
-        
+
         edgeCount.value++
         ElMessage.success(`已创建连接：${selectedNode.data('label')} ↔ ${node.data('label')}`)
       } else {
@@ -399,7 +398,7 @@ const initCytoscape = () => {
         edgeCount.value--
         ElMessage.success('删除这两个站点的连接')
       }
-      
+
       // 重置选择状态
       selectedNode.removeClass('selected')
       selectedNode = null
@@ -413,7 +412,7 @@ const initCytoscape = () => {
 
 const clearAllEdges = () => {
   if (!cy) return
-  
+
   ElMessageBox.confirm('确定要清除所有连线吗？', '确认操作', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -427,7 +426,7 @@ const clearAllEdges = () => {
 
 const resetGraph = () => {
   if (!cy) return
-  
+
   ElMessageBox.confirm('确定要重置整个图形吗？这将清除所有连线并重新布局。', '确认操作', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -448,16 +447,16 @@ const resetGraph = () => {
 
 const handleStationChange = () => {
   if (!cy) return
-  
+
   // 清除之前的高亮
   cy.nodes().removeClass('start-station end-station')
-  
+
   // 高亮起点和终点
   if (startStation.value) {
     const startNode = cy.nodes().filter(node => node.data('label') === startStation.value)
     startNode.addClass('start-station')
   }
-  
+
   if (endStation.value) {
     const endNode = cy.nodes().filter(node => node.data('label') === endStation.value)
     endNode.addClass('end-station')
@@ -481,22 +480,22 @@ const analyzeRoute = async () => {
   analyzing.value = true
   analysisResult.value = null // Reset before analysis
   highlightedPath.value = []
-  
+
   try {
     // 获取网络数据
     const networkData = getNetworkData()
-    
+
     // 调用AI分析, this function now streams the result into analysisResult
     const finalResult = await callDeepSeekAPI(networkData)
-    
+
     // 高亮路径
     if (finalResult && finalResult.path && finalResult.path.length > 0) {
       highlightPath(finalResult.path)
       highlightedPath.value = finalResult.path
     }
-    
+
     ElMessage.success('AI分析完成！')
-    
+
   } catch (error) {
     console.error('AI分析失败:', error)
     ElMessage.error('AI分析失败，请重试')
@@ -508,14 +507,14 @@ const analyzeRoute = async () => {
 const getNetworkData = () => {
   const nodes = []
   const edges = []
-  
+
   cy.nodes().forEach(node => {
     nodes.push({
       id: node.id(),
       label: node.data('label')
     })
   })
-  
+
   cy.edges().forEach(edge => {
     const sourceLabel = edge.source().data('label')
     const targetLabel = edge.target().data('label')
@@ -524,7 +523,7 @@ const getNetworkData = () => {
       to: targetLabel
     })
   })
-  
+
   return {
     nodes,
     edges,
@@ -557,8 +556,8 @@ const callDeepSeekAPI = async (networkData) => {
 `
 
   try {
-    ElMessage.info('正在调用DeepSeek AI分析...')
-    
+    ElMessage.info('正在调用DeepSeek AI分析')
+
     analysisResult.value = {
       response: '',
       pythonCode: '',
@@ -579,7 +578,7 @@ const callDeepSeekAPI = async (networkData) => {
       const errorText = await response.text()
       throw new Error(`DeepSeek API请求失败: ${response.status} ${response.statusText} - ${errorText}`)
     }
-    
+
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
     let fullResponse = ''
@@ -587,10 +586,10 @@ const callDeepSeekAPI = async (networkData) => {
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
-      
+
       const chunk = decoder.decode(value)
       const lines = chunk.split('\n')
-      
+
       for (const line of lines) {
         if (line.startsWith('data: ')) {
           const jsonStr = line.slice(6)
@@ -618,13 +617,13 @@ const callDeepSeekAPI = async (networkData) => {
 
     analysisResult.value.pythonCode = pythonCode
     analysisResult.value.path = path
-    
+
     return {
       response: fullResponse,
       pythonCode: pythonCode,
       path: path
     }
-    
+
   } catch (error) {
     console.error('DeepSeek API调用失败:', error)
     ElMessage.warning(`AI服务调用失败: ${error.message}，使用本地分析`)
@@ -641,55 +640,55 @@ class MetroNetwork:
     def __init__(self):
         self.graph = defaultdict(list)
         self.stations = set()
-    
+
     def add_connection(self, station1, station2):
         """添加站点连接"""
         self.graph[station1].append(station2)
         self.graph[station2].append(station1)
         self.stations.add(station1)
         self.stations.add(station2)
-    
+
     def dfs_find_path(self, start, end, visited=None, path=None):
         """使用DFS算法查找路径"""
         if visited is None:
             visited = set()
         if path is None:
             path = []
-        
+
         visited.add(start)
         path.append(start)
-        
+
         if start == end:
             return path.copy()
-        
+
         for neighbor in self.graph[start]:
             if neighbor not in visited:
                 result = self.dfs_find_path(neighbor, end, visited, path)
                 if result:
                     return result
-        
+
         path.pop()
         visited.remove(start)
         return None
-    
+
     def find_all_paths(self, start, end):
         """查找所有可能的路径"""
         all_paths = []
-        
+
         def dfs_all_paths(current, target, visited, path):
             visited.add(current)
             path.append(current)
-            
+
             if current == target:
                 all_paths.append(path.copy())
             else:
                 for neighbor in self.graph[current]:
                     if neighbor not in visited:
                         dfs_all_paths(neighbor, target, visited, path)
-            
+
             path.pop()
             visited.remove(current)
-        
+
         dfs_all_paths(start, end, set(), [])
         return all_paths
 
@@ -722,10 +721,10 @@ for i, path in enumerate(all_paths, 1):
 const simulateAIResponse = async (networkData) => {
   // 模拟AI分析延迟
   await new Promise(resolve => setTimeout(resolve, 2000))
-  
+
   // 使用简单的BFS算法找到路径
   const path = findShortestPath(networkData)
-  
+
   const pythonCode = `# 地铁网络路径查找 - DFS算法实现
 from collections import defaultdict, deque
 
@@ -733,55 +732,55 @@ class MetroNetwork:
     def __init__(self):
         self.graph = defaultdict(list)
         self.stations = set()
-    
+
     def add_connection(self, station1, station2):
         """添加站点连接"""
         self.graph[station1].append(station2)
         self.graph[station2].append(station1)
         self.stations.add(station1)
         self.stations.add(station2)
-    
+
     def dfs_find_path(self, start, end, visited=None, path=None):
         """使用DFS算法查找路径"""
         if visited is None:
             visited = set()
         if path is None:
             path = []
-        
+
         visited.add(start)
         path.append(start)
-        
+
         if start == end:
             return path.copy()
-        
+
         for neighbor in self.graph[start]:
             if neighbor not in visited:
                 result = self.dfs_find_path(neighbor, end, visited, path)
                 if result:
                     return result
-        
+
         path.pop()
         visited.remove(start)
         return None
-    
+
     def find_all_paths(self, start, end):
         """查找所有可能的路径"""
         all_paths = []
-        
+
         def dfs_all_paths(current, target, visited, path):
             visited.add(current)
             path.append(current)
-            
+
             if current == target:
                 all_paths.append(path.copy())
             else:
                 for neighbor in self.graph[current]:
                     if neighbor not in visited:
                         dfs_all_paths(neighbor, target, visited, path)
-            
+
             path.pop()
             visited.remove(current)
-        
+
         dfs_all_paths(start, end, set(), [])
         return all_paths
 
@@ -825,24 +824,24 @@ const findShortestPath = (networkData) => {
   networkData.nodes.forEach(node => {
     graph[node.label] = []
   })
-  
+
   networkData.edges.forEach(edge => {
     graph[edge.from].push(edge.to)
     graph[edge.to].push(edge.from)
   })
-  
+
   // BFS查找最短路径
   const queue = [[networkData.startStation]]
   const visited = new Set([networkData.startStation])
-  
+
   while (queue.length > 0) {
     const path = queue.shift()
     const current = path[path.length - 1]
-    
+
     if (current === networkData.endStation) {
       return path
     }
-    
+
     if (graph[current]) {
       for (const neighbor of graph[current]) {
         if (!visited.has(neighbor)) {
@@ -852,35 +851,35 @@ const findShortestPath = (networkData) => {
       }
     }
   }
-  
+
   return null
 }
 
 const highlightPath = (path) => {
   if (!cy || !path || path.length === 0) return
-  
+
   // 清除之前的高亮
   cy.nodes().removeClass('highlighted')
   cy.edges().removeClass('highlighted')
-  
+
   // 高亮路径中的节点
   path.forEach(stationName => {
     const node = cy.nodes().filter(node => node.data('label') === stationName)
     node.addClass('highlighted')
   })
-  
+
   // 高亮路径中的边
   for (let i = 0; i < path.length - 1; i++) {
     const from = path[i]
     const to = path[i + 1]
-    
+
     const edge = cy.edges().filter(edge => {
       const sourceLabel = edge.source().data('label')
       const targetLabel = edge.target().data('label')
-      return (sourceLabel === from && targetLabel === to) || 
+      return (sourceLabel === from && targetLabel === to) ||
              (sourceLabel === to && targetLabel === from)
     })
-    
+
     edge.addClass('highlighted')
   }
 }
@@ -891,7 +890,7 @@ const formatAIResponse = (response) => {
 
 const copyCode = async () => {
   if (!analysisResult.value?.pythonCode) return
-  
+
   try {
     await navigator.clipboard.writeText(analysisResult.value.pythonCode)
     ElMessage.success('代码已复制到剪贴板')
@@ -906,12 +905,22 @@ const submitNetworkGraph = async () => {
     ElMessage.warning('请先构建网络连接')
     return
   }
-  
+
   submitting.value = true
-  
+
   try {
-    const networkData = getNetworkData()
-    
+    // 1. Get network graph image as a blob
+    const blob = await cy.png({ output: 'blob', full: true, scale: 2 });
+
+    // 2. Upload the image
+    const formData = new FormData();
+    formData.append('myImage', blob, `network-graph-${userStore.userGroup}-${Date.now()}.png`);
+
+    const uploadResult = await uploadApi.uploadImage(formData);
+    const imageUrl = uploadResult.file;
+
+    // 3. Submit the question with the image URL
+    const networkData = getNetworkData();
     const response = await questionApi.createQuestion({
       id: `stage3_group${userStore.userGroup}`,
       title: `实践任务三：交通网络形成`,
@@ -924,20 +933,21 @@ const submitNetworkGraph = async () => {
       questionType: 'network_construction',
       answer: JSON.stringify({
         networkData: networkData,
+        imageUrl: imageUrl, // Add image URL to the answer
         edgeCount: edgeCount.value,
         analysisResult: analysisResult.value,
         highlightedPath: highlightedPath.value,
         timestamp: new Date().toISOString()
       })
-    })
+    });
 
     if (response) {
-      celebtrate()
-      ElMessage.success('网络图提交成功！等待老师审核')
+      celebtrate();
+      ElMessage.success('网络图提交成功！等待老师审核');
     } else {
-      throw new Error('提交失败')
+      throw new Error('提交失败');
     }
-    
+
   } catch (error) {
     console.error('Submit error:', error)
       ElMessage.error('提交失败，请重试')
@@ -950,7 +960,7 @@ const submitNetworkGraph = async () => {
 onMounted(async () => {
   console.log('Stage3.vue: 组件已挂载')
   console.log('所有站点:', allStations.value)
-  
+
   // 等待DOM更新后初始化Cytoscape
   await nextTick()
   initCytoscape()
@@ -1103,8 +1113,6 @@ onUnmounted(() => {
 .station-tag.group-2 { background: #67c23a; }
 .station-tag.group-3 { background: #e6a23c; }
 .station-tag.group-4 { background: #f56c6c; }
-
-
 
 .route-analysis {
   margin-bottom: 25px;
@@ -1343,30 +1351,30 @@ onUnmounted(() => {
   .selector-row {
     grid-template-columns: 1fr;
   }
-  
+
   .control-row {
   flex-direction: column;
     align-items: center;
   }
-  
+
   .path-stations {
   flex-direction: column;
     align-items: stretch;
   }
-  
+
   .path-arrow {
     align-self: center;
     transform: rotate(90deg);
   }
-  
+
   .code-container pre {
   padding: 15px;
   }
-  
+
   .code-container code {
     font-size: 12px;
   }
-  
+
   .stations-list {
     justify-content: center;
   }
