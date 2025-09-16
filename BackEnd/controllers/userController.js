@@ -37,7 +37,7 @@ exports.getAllUsers = async (req, res) => {
     
       //计算每一个用户的总分
       users.forEach(user => {
-          user.score = user.questions.reduce((sum, question) => sum + (question.isReviewed ? question.baseScore : 0), 0)
+          user.score += user.questions.reduce((sum, question) => sum + (question.isReviewed ? question.baseScore : 0), 0)
       })
       //debug 
       for (let user of users) {
@@ -84,6 +84,45 @@ exports.addScoreToAllUsers = async (req, res) => {
     });
   } catch (err) {
     console.error(`给所有用户加分失败: ${err.message}`);
+    res.status(500).json({ message: '服务器错误' });
+  }
+};
+
+/**
+ * 给特定组的用户加分
+ * @route POST /api/users/:groupId/group-add-score
+ * @access Private/Admin
+ */
+
+exports.addScoreToGroup = async (req, res) => {
+  try {
+    const groupId = req.params.groupId;
+    const { points } = req.body;
+    
+    if (!points || typeof points !== 'number') {
+      return res.status(400).json({ message: '请提供有效的分数' });
+    }
+    
+    // 给特定组的用户加分
+    const result = await User.updateMany(
+      { group: groupId+"" }, // 条件：组ID匹配
+      { $inc: { score: points } } // 使用$inc递增分数
+    );
+    
+    // 获取更新后的用户列表
+    const updatedUsers = await User.find({ group: groupId }).select('-password');
+    
+    // 广播更新事件，通知前端刷新
+    const io = req.app.get('io');
+    io.emit('question:update');
+    
+    res.json({
+      message: `成功给组 ${groupId} 的用户增加了${points}分`,
+      updatedCount: result.nModified,
+      users: updatedUsers
+    });
+  } catch (err) {
+    console.error(`给组用户加分失败: ${err.message}`);
     res.status(500).json({ message: '服务器错误' });
   }
 };

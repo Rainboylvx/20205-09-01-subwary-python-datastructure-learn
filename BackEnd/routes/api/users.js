@@ -38,4 +38,11 @@ router.post('/add-score-all', auth, userController.addScoreToAllUsers);
  */
 router.post('/:id/add-score', auth, userController.addScoreToUser);
 
+/** 
+ * @route   POST api/users/:groupId/group-add-score
+ * @desc    给特定组的用户增加分数
+ * @access  Private/Admin
+*/
+router.post('/:groupId/group-add-score', auth, userController.addScoreToGroup);
+
 module.exports = router; 

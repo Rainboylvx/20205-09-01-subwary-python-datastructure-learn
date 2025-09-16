@@ -97,6 +97,16 @@ export const userApi = {
    */
   getUsers() {
     return api.get('/users')
+  },
+
+
+  /**
+   * 给特定组的用户加分
+   * @route POST /api/users/:groupId/group-add-score
+   * @access Private/Admin
+   */ 
+  addScoreToGroup( groupId, points) {
+    return api.post(`/users/${groupId}/group-add-score`, { points })
   }
 }
 

@@ -44,7 +44,7 @@
       <!-- 左侧：学生分组状态 -->
       <div class="left-panel white-panel">
           <div class="panel-header">
-            <h3>学生分组状态(显示每组最高得分的三人)</h3>
+            <h3>学生分组状态(显示每组最高得分的五人)</h3>
             <el-button @click="refreshUsers" :loading="refreshingUsers" size="small">
               <i class="el-icon-refresh"></i>
               刷新
@@ -913,14 +913,14 @@ const showAddScoreModal = (group) => {
       }
       return true
     },
-  }).then(({ value }) => {
+  }).then(async ({ value }) => {
     const score = parseInt(value, 10);
     console.log(`为小组 ${group.name} (ID: ${group.id}) 的每个成员增加 ${score} 分`);
-    ElMessage.info('后端加分功能待实现');
-    // 在这里，你之后可以调用后端API来为小组的每个用户加分
-    // 例如: await groupApi.addGroupScore(group.id, { score });
+    // ElMessage.info('后端加分功能待实现');
+    await userApi.addScoreToGroup(group.id, score);
+    ElMessage.success(`成功为小组 ${group.name} 的每个成员增加了 ${score} 分`);
     // 加分成功后，可以刷新用户数据
-    // fetchUsers();
+    fetchUsers();
   }).catch(() => {
     // 用户取消
   });
