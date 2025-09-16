@@ -210,7 +210,7 @@ const handleLogin = async () => {
         ElMessage.success('登录成功！')
         
         // 根据当前阶段导航到正确的页面
-        const stage = stageStore.currentStage || 0
+        const stage = stageStore.currentStage || 1
         const group = parseInt(form.group) || form.group
         
       

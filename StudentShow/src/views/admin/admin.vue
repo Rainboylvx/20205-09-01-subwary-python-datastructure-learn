@@ -387,11 +387,10 @@ const groups = ref([
 
 // 阶段定义
 const stages = [
-  { value: 0, label: '阶段一' },
-  { value: 1, label: '阶段二' },
-  { value: 2, label: '阶段三' },
-  { value: 3, label: '阶段四' },
-  { value: 4, label: '阶段五' }
+  { value: 1, label: '阶段一' },
+  { value: 2, label: '阶段二' },
+  { value: 3, label: '阶段三' },
+  // { value: 4, label: '阶段五' }
 ]
 
 // 答案管理
@@ -524,16 +523,49 @@ const formatAnswerData = (answerData) => {
   if( stage == 0 ){
     return answer.message
   }
-  else if ( stage == 1){
-   let {name,distance,isTransfer,capacity,id} = answer
-   return `站点名：${name}
-距离下一站的距离（KM）：${distance}
-是否为换乘站：${isTransfer}
-最大客流数：${capacity}
-站点ID编号:${id}
-`
+  else if (stage == 1) {
 
-  }
+    let { answers, results, totalScore, maxScore } = answer
+    return `
+      <div style="font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); background: #fff;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+          <h2 style="margin: 0; font-size: 24px; font-weight: bold;">答题结果</h2>
+          <div style="font-size: 28px; font-weight: bold; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px;">
+            ${totalScore}/${maxScore}分
+          </div>
+        </div>
+        
+        <h3 style="color: #1a73e8; font-size: 20px; margin-bottom: 16px; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px;">答题详情</h3>
+        
+        ${results.map((result, index) => `
+          <div style="margin-bottom: 20px; padding: 16px; border-radius: 8px; background: ${result.isCorrect ? '#e6f4ea' : '#fce8e6'}; border-left: 4px solid ${result.isCorrect ? '#34a853' : '#ea4335'};">
+            <div style="display: flex; align-items: center; margin-bottom: 12px;">
+              <span style="background: #1a73e8; color: white; padding: 4px 8px; border-radius: 50%; font-weight: bold; margin-right: 12px; min-width: 24px; text-align: center;">${index + 1}</span>
+              <span style="font-size: 24px; margin-right: 8px;">${result.isCorrect ? '✓' : '✗'}</span>
+              <span style="font-weight: bold; color: ${result.isCorrect ? '#188038' : '#c5221f'};">${result.isCorrect ? '回答正确' : '回答错误'}</span>
+            </div>
+            
+            <div style="margin-bottom: 12px;">
+              <strong style="color: #202124; font-size: 16px;">问题:</strong>
+              <p style="margin: 8px 0; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 6px; color: #202124;">${result.question}</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <strong style="color: #1a73e8;">您的答案:</strong>
+                <p style="margin: 8px 0; padding: 8px 12px; background: rgba(26,115,232,0.1); border-radius: 6px; color: #1a73e8; font-weight: bold;">${result.selectedAnswer}</p>
+              </div>
+              <div>
+                <strong style="color: #188038;">正确答案:</strong>
+                <p style="margin: 8px 0; padding: 8px 12px; background: rgba(24,128,56,0.1); border-radius: 6px; color: #188038; font-weight: bold;">${result.correctAnswer}</p>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `
+
+  } 
   else if ( stage == 2 || stage == 3){
     let {question,selectedOption,correctAnswer} = answer
     console.log('formatAnswerData', answer)

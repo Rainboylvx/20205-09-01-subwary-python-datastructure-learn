@@ -240,10 +240,10 @@ const cytoscapeContainer = ref(null)
 let cy = null
 
 // 响应式数据
-const submitting = ref(false)
-const isCompleted = ref(false)
+const submitting = ref(true)
+const isCompleted = ref(true)
 const totalScore = ref(0)
-const maxScore = 40 // 每组4道题，每题10分
+const maxScore = 20 // 每组2道题，每题10分
 
 // 动画相关
 const animationPlaying = ref(false)
@@ -312,21 +312,24 @@ const initCytoscape = () => {
         }
       },
       {
-        selector: 'node.animated',
+        selector: 'node',
+        // selector: 'node',
         style: {
           'background-color': '#67c23a',
-          'border-color': '#409eff',
-          'color': '#fff'
+          'border-color': 'red',
+          'color': '#67c23a'
         }
       },
       {
         selector: 'node.current',
+        // selector: 'node',
         style: {
-          'background-color': '#409eff',
-          'border-color': '#67c23a',
-          'color': '#fff',
-          'width': '90px',
-          'height': '45px'
+          'background-color': 'red',
+          'border-color': '#f00',
+          'border-width': '5px',
+          'color': '#67c23a',
+          'width': '50px',
+          'height': '50px'
         }
       },
       {
@@ -346,15 +349,17 @@ const initCytoscape = () => {
       }
     ],
     layout: layoutOptions,
-    userZoomingEnabled: true,
-    userPanningEnabled: true,
+    userZoomingEnabled: false,
+    userPanningEnabled: false,
     boxSelectionEnabled: false,
     autoungrabify:true
   })
 
   // 适配容器大小
   cy.fit()
+  cy.zoom(0.9)
   cy.center()
+
 }
 
 const playRouteAnimation = async () => {
@@ -367,6 +372,7 @@ const playRouteAnimation = async () => {
   // 重置所有样式
   cy.nodes().removeClass('animated current')
   cy.edges().removeClass('animated')
+  cy.pan({x:50,y:0})
   
   const stations = currentGroupData.value.stations
   const totalStations = stations.length
@@ -417,9 +423,11 @@ const playRouteAnimation = async () => {
     
     // 更新进度
     animationProgress.value = Math.round(((i + 1) / totalStations) * 100)
+    
   }
   
   currentAnimationStation.value = '动画完成'
+  cy.center()
   animationPlaying.value = false
   
   ElMessage.success('路线演示完成！')

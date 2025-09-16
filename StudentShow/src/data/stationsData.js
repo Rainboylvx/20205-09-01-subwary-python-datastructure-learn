@@ -21,7 +21,7 @@ export const defaultStationNodesStyle = {
 
 export const defaultStationNodesLineStyle = {
   'width': 3,
-  'line-color': '#67c23a',
+  'line-color': '#c0c0c0',
   'target-arrow-color': '#67c23a',
   // 'target-arrow-shape': 'none',
   'curve-style': 'straight'

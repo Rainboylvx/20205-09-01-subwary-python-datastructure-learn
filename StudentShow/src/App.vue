@@ -51,7 +51,7 @@ onBeforeMount(() => {
  * @param {number} group - 用户所属组 (1-4)
  */
 const navigateBasedOnStageAndGroup = (stage, group) => {
-  if (stage >=0 && stage <= 5) {
+  if (stage >=1 && stage <= 5) {
     // 阶段二、三 - 数据结构学习阶段，所有组共享
     console.log('StudentShow App.vue: 导航到公共阶段页面:', `/all/stage${stage}`)
     router.push({ path: `/all/stage${stage}` })
