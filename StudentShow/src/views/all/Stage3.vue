@@ -928,7 +928,7 @@ const submitNetworkGraph = async () => {
       group: userStore.userGroup,
       stage: 3,
       needTeacherCheck: true,
-      isReviewed: false,
+      isReviewed: true,
       baseScore: 50,
       questionType: 'network_construction',
       answer: JSON.stringify({
