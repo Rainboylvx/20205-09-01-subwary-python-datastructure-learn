@@ -57,12 +57,14 @@
               :class="{ 'active-group': selectedGroup === group.id }" @click="selectGroup(group.id)">
               <div class="group-header">
                 <h4 style="writing-mode: vertical-rl;">{{ group.name }}</h4>
-                <el-tag :type="getGroupTagType(group)" size="small">
-                  {{ group.users.length }}人
-                </el-tag>
-                <el-tag :type="getGroupTagType(group)" size="small" class="total-score-tag">
-                  总分: <span style="font-weight: bold; font-size: 1.1em; color: #409EFF">{{ group.totalScore }}</span> 分
-                </el-tag>
+                <div class="group-details">
+                  <el-tag :type="getGroupTagType(group)" size="small">
+                    {{ group.users.length }}人
+                  </el-tag>
+                  <el-tag :type="getGroupTagType(group)" size="small" class="total-score-tag">
+                    总分: <span style="font-weight: bold; font-size: 1.1em; color: #409EFF">{{ group.totalScore }}</span> 分
+                  </el-tag>
+                </div>
               </div>
 
               <div class="group-users">
@@ -78,6 +80,7 @@
                   </div>
                 </div>
               </div>
+              <el-button @click.stop="showAddScoreModal(group)" type="primary" size="small" plain class="group-add-score-btn">小组加分</el-button>
             </div>
           </div>
         </div>
@@ -281,8 +284,8 @@
               小组排名
             </h2>
             <div class="ranking-list">
-              <div 
-                v-for="(group, index) in groupRankings" 
+              <div
+                v-for="(group, index) in groupRankings"
                 :key="group.name"
                 class="ranking-item group-item"
                 :class="{
@@ -316,7 +319,7 @@
               个人排名(前十名)
             </h2>
             <div class="ranking-list">
-              <div 
+              <div
                 v-for="(user, index) in userRankings.slice(0, 10)"
                 :key="user.id"
                 class="ranking-item"
@@ -410,7 +413,7 @@ const selectedUser = ref(null)
 const reviewScore = ref(0)
 const reviewComment = ref('')
 const reviewingAnswer = ref(false)
-
+const groupScoreToAdd = ref(0)
 
 // ==================== 计算属性 ====================
 const filteredAnswers = computed(() => {
@@ -424,7 +427,7 @@ const filteredAnswers = computed(() => {
 // 小组排名计算
 const groupRankings = computed(() => {
   const groupStats = {}
-  
+
   // 初始化小组数据
   const groupNames = ['组一', '组二', '组三', '组四']
   groupNames.forEach(name => {
@@ -435,21 +438,21 @@ const groupRankings = computed(() => {
       members: []
     }
   })
-  
+
   // 统计每个小组的总分和成员数
   groups.value.forEach(group => {
     group.users.forEach(user => {
       const groupName = user.group || 'text' // 默认分组
-      
+
         groupStats[group.name].totalScore += user.score || 0
         groupStats[group.name].memberCount += 1
         groupStats[group.name].members.push(user)
-      
+
     })
   })
-  
+
   console.log('groupRankings: ', groups.value)
-  
+
   // 转换为数组并按总分排序
   return Object.values(groupStats).sort((a, b) => b.totalScore - a.totalScore)
 })
@@ -457,7 +460,7 @@ const groupRankings = computed(() => {
 // 个人排名计算
 const userRankings = computed(() => {
   const allUsers = []
-  
+
   // 收集所有用户
   groups.value.forEach(group => {
     group.users.forEach(user => {
@@ -467,7 +470,7 @@ const userRankings = computed(() => {
       })
     })
   })
-  
+
   // 按分数排序
   return allUsers.sort((a, b) => b.score - a.score)
 })
@@ -518,7 +521,7 @@ const formatTime = (timestamp) => {
 
 const formatAnswerData = (answerData) => {
   console.log('formatAnswerData', answerData)
-  let {stage,answer} = answerData 
+  let {stage,answer} = answerData
   if( answer[0] == '{') answer = JSON.parse(answer)
   if( stage == 0 ){
     return answer.message
@@ -534,9 +537,9 @@ const formatAnswerData = (answerData) => {
             ${totalScore}/${maxScore}分
           </div>
         </div>
-        
+
         <h3 style="color: #1a73e8; font-size: 20px; margin-bottom: 16px; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px;">答题详情</h3>
-        
+
         ${results.map((result, index) => `
           <div style="margin-bottom: 20px; padding: 16px; border-radius: 8px; background: ${result.isCorrect ? '#e6f4ea' : '#fce8e6'}; border-left: 4px solid ${result.isCorrect ? '#34a853' : '#ea4335'};">
             <div style="display: flex; align-items: center; margin-bottom: 12px;">
@@ -544,12 +547,12 @@ const formatAnswerData = (answerData) => {
               <span style="font-size: 24px; margin-right: 8px;">${result.isCorrect ? '✓' : '✗'}</span>
               <span style="font-weight: bold; color: ${result.isCorrect ? '#188038' : '#c5221f'};">${result.isCorrect ? '回答正确' : '回答错误'}</span>
             </div>
-            
+
             <div style="margin-bottom: 12px;">
               <strong style="color: #202124; font-size: 16px;">问题:</strong>
               <p style="margin: 8px 0; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 6px; color: #202124;">${result.question}</p>
             </div>
-            
+
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div>
                 <strong style="color: #1a73e8;">您的答案:</strong>
@@ -565,7 +568,7 @@ const formatAnswerData = (answerData) => {
       </div>
     `
 
-  } 
+  }
   else if ( stage == 2){
     let { answers, results, totalScore, maxScore } = answer
     console.log('formatAnswerData', answer)
@@ -577,9 +580,9 @@ const formatAnswerData = (answerData) => {
             ${totalScore}/${maxScore}分
           </div>
         </div>
-        
+
         <h3 style="color: #1a73e8; font-size: 20px; margin-bottom: 16px; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px;">答题详情</h3>
-        
+
         ${results.map((result, index) => `
           <div style="margin-bottom: 20px; padding: 16px; border-radius: 8px; background: ${result.isCorrect ? '#e6f4ea' : '#fce8e6'}; border-left: 4px solid ${result.isCorrect ? '#34a853' : '#ea4335'};">
             <div style="display: flex; align-items: center; margin-bottom: 12px;">
@@ -587,12 +590,12 @@ const formatAnswerData = (answerData) => {
               <span style="font-size: 24px; margin-right: 8px;">${result.isCorrect ? '✓' : '✗'}</span>
               <span style="font-weight: bold; color: ${result.isCorrect ? '#188038' : '#c5221f'};">${result.isCorrect ? '回答正确' : '回答错误'}</span>
             </div>
-            
+
             <div style="margin-bottom: 12px;">
               <strong style="color: #202124; font-size: 16px;">问题:</strong>
               <p style="margin: 8px 0; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 6px; color: #202124;">${result.question}</p>
             </div>
-            
+
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div>
                 <strong style="color: #1a73e8;">您的答案:</strong>
@@ -607,7 +610,7 @@ const formatAnswerData = (answerData) => {
         `).join('')}
       </div>
     `
-    
+
 
   }
   else if ( stage == 3) {
@@ -635,7 +638,7 @@ const formatAnswerData = (answerData) => {
         </div>
       `;
     }
-    
+
     let pathHtml = '';
     if (highlightedPath && highlightedPath.length > 0) {
       pathHtml = `
@@ -676,13 +679,11 @@ const formatAnswerData = (answerData) => {
   }
 }
 
-
-
 // ==================== 阶段控制 ====================
 const setStage = async (stage) => {
   try {
     settingStage.value = stage
-    
+
     if (!socket.value) {
       ElMessage.error('Socket连接未建立')
       return
@@ -690,12 +691,12 @@ const setStage = async (stage) => {
 
     // 发送阶段设置事件
     socket.value.emit('stage:set', { stage })
-    
+
     // 设置 答案管理 为当前阶段
     selectedAnswerStage.value = stage
-    
+
     ElMessage.success(`正在切换到${getCurrentStageLabel()}...`)
-    
+
   } catch (error) {
     console.error('设置阶段失败:', error)
     ElMessage.error('设置阶段失败')
@@ -710,15 +711,15 @@ const fetchUsers = async () => {
     refreshingUsers.value = true
     const usersData = await userApi.getUsers()
     console.log('Admin.vue: 获取用户数据:', usersData)
-    
+
     // 重置分组数据
     groups.value.forEach(group => {
       group.users = []
       group.totalScore = 0
     })
-    
+
     let onlineCount = 0
-    
+
     // 按组分配用户
     usersData.forEach(user => {
       const group = groups.value.find(g => g.id === user.group)
@@ -730,9 +731,9 @@ const fetchUsers = async () => {
         onlineCount++
       }
     })
-    
+
     onlineUserCount.value = onlineCount
-    
+
   } catch (error) {
     console.error('获取用户数据失败:', error)
     ElMessage.error('获取用户数据失败')
@@ -749,7 +750,7 @@ const fetchAnswers = async () => {
     answers.value = answersData
 
     console.log('Admin.vue: 获取到答案数据:', answersData.length, '条')
-    
+
   } catch (error) {
     console.error('获取答案数据失败:', error)
     ElMessage.error('获取答案数据失败')
@@ -771,16 +772,16 @@ const showRankingModal = async () => {
     console.log('showRankingModal: 正在获取用户数据')
     await fetchUsers()
     console.log('showRankingModal: 用户数据获取完成:', groups.value)
-    
+
     // 显示模态框
     console.log('showRankingModal: 设置 showRanking = true')
     showRanking.value = true
     console.log('showRankingModal: showRanking 当前值:', showRanking.value)
-    
+
     // 激活庆祝动画
     setTimeout(() => {
       console.log('showRankingModal: 激活庆祝动画')
-      
+
       // 动态导入confetti库并创建自定义canvas
       import('canvas-confetti').then((confetti) => {
         // 创建一个自定义的canvas元素
@@ -797,13 +798,13 @@ const showRankingModal = async () => {
         canvas.width = window.innerWidth
         canvas.height = window.innerHeight
         document.body.appendChild(canvas)
-        
+
         // 创建confetti实例
         const myConfetti = confetti.default.create(canvas, {
           resize: true,
           useWorker: true
         })
-        
+
         // 触发多次彩带效果
         const fireConfetti = () => {
           myConfetti({
@@ -811,7 +812,7 @@ const showRankingModal = async () => {
             spread: 70,
             origin: { y: 0.6 }
           })
-          
+
           // 从左右两侧发射
           myConfetti({
             particleCount: 50,
@@ -819,7 +820,7 @@ const showRankingModal = async () => {
             spread: 55,
             origin: { x: 0 }
           })
-          
+
           myConfetti({
             particleCount: 50,
             angle: 120,
@@ -827,14 +828,14 @@ const showRankingModal = async () => {
             origin: { x: 1 }
           })
         }
-        
+
         // 立即触发
         fireConfetti()
-        
+
         // 延迟再次触发
         setTimeout(fireConfetti, 500)
         setTimeout(fireConfetti, 1000)
-        
+
         // 5秒后清理canvas
         setTimeout(() => {
           if (canvas && canvas.parentNode) {
@@ -843,7 +844,7 @@ const showRankingModal = async () => {
         }, 5000)
       })
     }, 500)
-    
+
   } catch (error) {
     console.error('获取排名数据失败:', error)
     ElMessage.error('获取排名数据失败')
@@ -865,11 +866,11 @@ const exportRanking = () => {
       groupRankings: groupRankings.value,
       userRankings: userRankings.value.slice(0, 20) // 只导出前20名
     }
-    
+
     const dataStr = JSON.stringify(rankingData, null, 2)
     const dataBlob = new Blob([dataStr], { type: 'application/json' })
     const url = URL.createObjectURL(dataBlob)
-    
+
     const link = document.createElement('a')
     link.href = url
     link.download = `地铁站设计课程排名_${new Date().toLocaleDateString()}.json`
@@ -877,7 +878,7 @@ const exportRanking = () => {
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
-    
+
     ElMessage.success('排名数据导出成功！')
   } catch (error) {
     console.error('导出失败:', error)
@@ -899,6 +900,32 @@ const selectGroup = (groupId) => {
   selectedGroup.value = selectedGroup.value === groupId ? '' : groupId
 }
 
+const showAddScoreModal = (group) => {
+  ElMessageBox.prompt(`为 <strong>${group.name}</strong> 的所有成员加分`, '小组加分', {
+    dangerouslyUseHTMLString: true, // 允许使用 HTML 字符串
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    inputType: 'number',
+    inputPlaceholder: '请输入要增加的分数',
+    inputValidator: (value) => {
+      if (!value || value <= 0) {
+        return '请输入一个正数'
+      }
+      return true
+    },
+  }).then(({ value }) => {
+    const score = parseInt(value, 10);
+    console.log(`为小组 ${group.name} (ID: ${group.id}) 的每个成员增加 ${score} 分`);
+    ElMessage.info('后端加分功能待实现');
+    // 在这里，你之后可以调用后端API来为小组的每个用户加分
+    // 例如: await groupApi.addGroupScore(group.id, { score });
+    // 加分成功后，可以刷新用户数据
+    // fetchUsers();
+  }).catch(() => {
+    // 用户取消
+  });
+}
+
 const showUserDetail = (user) => {
   selectedUser.value = user
   showUserModal.value = true
@@ -915,20 +942,18 @@ const showAnswerDetail = (answer) => {
 const confirmReview = async () => {
   try {
     reviewingAnswer.value = true
-    
+
     await questionApi.updateQuestionScore(selectedAnswer.value._id, {
       baseScore: reviewScore.value,
       comment: reviewComment.value,
       isReviewed: true
     })
-    
-    
-    
+
     ElMessage.success('审核完成')
-    
+
     // 刷新用户数据以更新分数
     fetchUsers()
-    
+
   } catch (error) {
     console.error('审核失败:', error)
     ElMessage.error('审核失败')
@@ -948,11 +973,11 @@ const requestRevision = async () => {
         type: 'warning'
       }
     )
-    
+
     // 这里可以发送通知给学生要求修改
     showAnswerModal.value = false
     ElMessage.success('已通知学生修改')
-    
+
   } catch (error) {
     // 用户取消操作
   }
@@ -996,7 +1021,7 @@ const initSocketListeners = () => {
 
 const removeSocketListeners = () => {
   if (!socket.value) return
-  
+
   socket.value.off('stage:changed')
   socket.value.off('stage:error')
   socket.value.off('user:online')
@@ -1007,22 +1032,22 @@ const removeSocketListeners = () => {
 // ==================== 生命周期 ====================
 onMounted(async () => {
   console.log('Admin.vue: 组件挂载')
-  
+
   // 设置管理员认证
   const adminToken = 'admin_token' // admin的token是固定的,就是admin,这个是写死的,为了方便
   setAuthToken(adminToken)
    // 保存令牌到localStorage，用于持久化会话
    // 这样就可以 以admin的方式调用 api 了
    localStorage.setItem('token', adminToken)
-  
+
   // 建立Socket连接
   connectSocket()
-  
+
   // 等待连接建立后初始化事件监听
   setTimeout(() => {
     initSocketListeners()
   }, 1000)
-  
+
   // 获取初始数据
   // fetchUsers() admin 不需要验证
   fetchAnswers()
@@ -1104,8 +1129,6 @@ onUnmounted(() => {
 .current-stage-info {
   text-align: center;
 }
-
-
 
 /* ==================== 主要内容区域 ==================== */
 .admin-content {
@@ -1190,21 +1213,35 @@ onUnmounted(() => {
 
 .group-header {
   display: flex;
-  flex-direction: column;
-  background-color: #ccc;
   justify-content: center;
   align-items: center;
-  padding: 10px 5px;
+  padding: 5px;
   min-width: 110px;
+  height:100%;
+  /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+  background-color: #ccc;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .group-header h4 {
   margin: 0 0 8px 0;
   color: #2c3e50;
-  font-size: 16px;
+  font-size: 30px;
   text-orientation: upright;
   text-align: center;
   writing-mode: vertical-rl;
+     background: linear-gradient(135deg, #1a9232 0%, #e301014b 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 1.2em;
+    font-weight: 900;
 }
 
 .group-users {
@@ -1229,7 +1266,6 @@ onUnmounted(() => {
 .user-item:hover {
   background: rgba(30, 136, 229, 0.08);
 }
-
 
 .user-avatar {
   position: relative;
@@ -1553,23 +1589,23 @@ onUnmounted(() => {
   .admin-content {
     flex-direction: column;
   }
-  
+
   .left-panel {
     min-height: 50vh;
     flex: none;
   }
-  
+
   .right-panel {
     flex-direction: row;
     gap: 20px;
     flex: none;
   }
-  
+
   .top-section, .bottom-section {
     flex: 1;
     min-height: auto;
   }
-  
+
   .groups-grid {
     grid-template-columns: 1fr;
   }
@@ -1579,34 +1615,34 @@ onUnmounted(() => {
   .admin-container {
     padding: 10px;
   }
-  
+
   .admin-header {
     flex-direction: column;
     gap: 20px;
   }
-  
+
   .stage-buttons {
     flex-wrap: wrap;
   }
-  
+
   .stage-btn {
     min-width: 80px;
   }
-  
+
   .admin-content {
     gap: 15px;
   }
-  
+
   .right-panel {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .answer-filters {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .answer-meta {
     flex-direction: column;
     gap: 5px;
@@ -1903,11 +1939,11 @@ onUnmounted(() => {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  
+
   .ranking-title {
     font-size: 36px;
   }
-  
+
   .section-title {
     font-size: 24px;
   }
@@ -1917,39 +1953,68 @@ onUnmounted(() => {
   .ranking-header {
     padding: 30px 15px;
   }
-  
+
   .celebration-icon {
     font-size: 60px;
   }
-  
+
   .ranking-title {
     font-size: 28px;
   }
-  
+
   .ranking-subtitle {
     font-size: 16px;
   }
-  
+
   .ranking-content {
     padding: 20px;
     gap: 20px;
   }
-  
+
   .ranking-item {
     padding: 15px;
   }
-  
+
   .item-name {
     font-size: 18px;
   }
-  
+
   .total-score {
     font-size: 24px;
   }
-  
+
   .ranking-footer {
     padding: 20px;
     flex-direction: column;
   }
+}
+
+.group-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.group-details {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.group-users {
+  flex-grow: 1;
+  display: flex; /* Ensure users are also in a flex row */
+  gap: 16px; /* Space between user items */
+}
+
+.group-add-score-btn {
+  margin-left: auto;
+  flex-shrink: 0; /* Prevent the button from shrinking */
+  position:absolute;
+  right: 10px;
+  bottom: 10px;
 }
 </style>
