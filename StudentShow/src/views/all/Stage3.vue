@@ -14,11 +14,11 @@
         <h3 class="graph-title">交通网络构建工具</h3>
         <div class="graph-instructions">
           <p>💡 <strong>操作说明：</strong></p>
-          <ul>
-            <li>单击两个站点可以创建连接线</li>
-            <li>构建完整的交通网络图</li>
-            <li>选择起点和终点进行路线分析</li>
-          </ul>
+          <p>
+            1.单击两个站点可以创建连接线 
+            2. 构建完整的交通网络图
+            3. 选择起点和终点进行路线分析
+          </p>
         </div>
         <div class="cytoscape-container" ref="cytoscapeContainer"></div>
         <div class="graph-controls">
@@ -154,7 +154,7 @@
             <p>完成网络构建和路线分析后，点击下方按钮提交您的作品</p>
           </div>
           <el-button type="success" size="large" @click="submitNetworkGraph" :loading="submitting"
-            :disabled="edgeCount === 0 || hasSubmitted" class="submit-btn">
+            :disabled="edgeCount === 0 || hasSubmitted || !hasAnalyzed" class="submit-btn">
             <el-icon><Upload /></el-icon>
             提交网络图
           </el-button>
@@ -187,6 +187,7 @@ let cy = null
 // 响应式数据
 const submitting = ref(false)
 const hasSubmitted = ref(false)
+const hasAnalyzed = ref(false)
 const analyzing = ref(false)
 const startStation = ref('')
 const endStation = ref('')
@@ -392,6 +393,7 @@ const resetGraph = () => {
     endStation.value = ''
     analysisResult.value = null
     highlightedPath.value = []
+    hasAnalyzed.value = false
     nextTick(() => {
       initCytoscape()
     })
@@ -493,6 +495,7 @@ const analyzeRoute = async () => {
     }
 
     ElMessage.success('AI分析完成！')
+    hasAnalyzed.value = true
 
   } catch (error) {
     console.error('AI分析失败:', error)
@@ -967,8 +970,8 @@ onMounted(async () => {
   initCytoscape()
 
   // 从本地存储恢复提交状态
-  const flag = localStorage.getItem(`stage3_submitted_group_${userStore.userGroup}`)
-  hasSubmitted.value = flag === 'true'
+  // const flag = localStorage.getItem(`stage3_submitted_group_${userStore.userGroup}`)
+  // hasSubmitted.value = flag === 'true'
 })
 
 onUnmounted(() => {
