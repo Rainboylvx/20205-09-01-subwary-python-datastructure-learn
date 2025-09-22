@@ -3,7 +3,7 @@
 
     <template #header>
       <div class="header-section">
-        <h1 class="header-title">实践任务二：站点和线路管理</h1>
+        <h1 class="header-title">组{{ userStore.userGroup }}:实践任务二：站点和线路管理</h1>
         <p class="header-description">
           一个站点的特征属性可能包含站点名称，是否换乘站，距离下一站的距离，站点ID编号等多条数据，一条线路上有多个站点，经过上一步，我们已经全部用数据进行了描述，但数据管理分散，不方便。Python有没有一种方式，可以把一个事物的多个属性'打包'在一起管理？
         </p>

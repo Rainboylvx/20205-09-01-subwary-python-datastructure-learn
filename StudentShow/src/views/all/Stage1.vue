@@ -2,7 +2,7 @@
   <Layout>
     <template #header>
       <div class="header-section">
-        <h1 class="header-title">实践任务一：站点建立</h1>
+        <h1 class="header-title">组{{ userStore.userGroup }}: 实践任务一：站点建立</h1>
         <p class="header-description">
           以'硅谷大街站'为例，我们需要告诉计算机关于这个站点的哪些信息？（忽略外观、颜色等）哪些是计算机导航时必需的核心信息？用何种数据类型来表示这些属性呢？
         </p>
@@ -183,7 +183,7 @@ import { celebtrate } from '@/api/confetti'
 import Layout from '@/components/Layout.vue'
 import ScoreDisplay from '@/components/ScoreDisplay.vue'
 import cytoscape from 'cytoscape'
-import { getStage1GroupData, getCytoscapeElementsForGroup, getLayoutConfigForGroup,defaultStationNodesStyle,defaultStationNodesLineStyle } from '@/data/stationsData'
+import { getStage1GroupData, getCytoscapeElementsForGroup, getLayoutConfigForGroup,defaultStationNodesStyle,defaultStationNodesLineStyle, stationNameToId } from '@/data/stationsData'
 
 console.log('Stage1.vue: 组件初始化')
 
@@ -337,6 +337,12 @@ const submitAnswers = async () => {
       } else {
         ElMessage.success(`提交成功！得分：${score}/${maxScore}分`)
       }
+
+      // 点亮车站动画：每10分点亮一个，最多4个
+      const lights = Math.min(Math.floor(score / 10), 4)
+      if (lights > 0) {
+        await lightStationsSequential(lights)
+      }
     } else {
       throw new Error('提交失败')
     }
@@ -347,6 +353,47 @@ const submitAnswers = async () => {
   } finally {
     submitting.value = false
   }
+}
+
+// 依次点亮前N个站点
+const lightStationsSequential = async (count) => {
+  if (!cy) return
+  const stations = currentGroupData.value.stations.slice(0, count)
+  for (let i = 0; i < stations.length; i++) {
+    const name = stations[i]
+    const node = cy.nodes().filter(n => n.data('label') === name)
+    if (node && node.length > 0) {
+      await lightNode(node)
+    }
+  }
+}
+
+// 单个节点点亮动画
+const lightNode = (node) => {
+  return new Promise((resolve) => {
+    node.animate({
+      style: {
+        'background-color': '#67c23a',
+        'border-color': '#67c23a',
+        'width': '55px',
+        'height': '55px'
+      }
+    }, {
+      duration: 400,
+      easing: 'ease-in-out',
+      complete: () => {
+        node.animate({
+          style: {
+            'width': '40px',
+            'height': '40px'
+          }
+        }, {
+          duration: 200,
+          complete: resolve
+        })
+      }
+    })
+  })
 }
 
 // 生命周期

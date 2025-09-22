@@ -2,7 +2,7 @@
   <Layout>
     <template #header>
       <div class="header-section">
-        <h1 class="header-title">实践任务三：交通网络形成</h1>
+        <h1 class="header-title">组{{ userStore.userGroup }}:实践任务三：交通网络形成</h1>
         <p class="header-description">
           请根据实际地图的站点之间的联系，形成交通站点的连接网络图，并进行路线分析。通过连接不同的站点，构建完整的交通网络，体验图论数据结构在实际应用中的重要作用。
         </p>

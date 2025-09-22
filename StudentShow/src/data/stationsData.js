@@ -1,7 +1,11 @@
 // 地铁站点和题目数据统一管理文件
 
+export const lightNodeColor = '#409eff'
+export const unlightNodeColor = '#ccc'
+
 export const defaultStationNodesStyle = {
-  'background-color': '#409eff',
+  // 'background-color': '#409eff',
+  'background-color': unlightNodeColor,
   'label': 'data(label)',
   'shape': 'ellipse',
   'text-valign': 'bottom',
@@ -12,7 +16,7 @@ export const defaultStationNodesStyle = {
   'width': '40px',
   'height': '40px',
   'border-width': '1px',
-  'border-color': '#2c3e50',
+  // 'border-color': '#2c3e50',
   'text-wrap': 'wrap',
   'text-max-width': '50px',
   // 6. (可选) 调整标签与节点之间的间距
