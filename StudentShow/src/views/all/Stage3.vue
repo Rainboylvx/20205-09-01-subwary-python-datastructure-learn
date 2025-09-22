@@ -15,7 +15,7 @@
         <div class="graph-instructions">
           <p>💡 <strong>操作说明：</strong></p>
           <p>
-            1.单击两个站点可以创建连接线 
+            1.单击两个站点可以创建连接线
             2. 构建完整的交通网络图
             3. 选择起点和终点进行路线分析
           </p>
@@ -24,15 +24,21 @@
         <div class="graph-controls">
           <div class="control-row">
             <el-button @click="clearAllEdges" type="warning" size="small">
-              <el-icon><Delete /></el-icon>
+              <el-icon>
+                <Delete />
+              </el-icon>
               清除所有连线
             </el-button>
             <el-button @click="resetGraph" type="info" size="small">
-              <el-icon><Refresh /></el-icon>
+              <el-icon>
+                <Refresh />
+              </el-icon>
               重置图形
             </el-button>
             <el-button @click="addStation" type="primary" size="small" round plain class="add-station-btn">
-              <el-icon><Plus /></el-icon>
+              <el-icon>
+                <Plus />
+              </el-icon>
               添加站点
             </el-button>
           </div>
@@ -117,14 +123,18 @@
             </div>
 
             <!-- Python代码展示 -->
-            <div v-if="analysisResult.pythonCode" class="python-code">
+            <!-- <div v-if="analysisResult.pythonCode" class="python-code"> -->
+              <div v-if="analysisResult.pythonCode" class="python-code">
               <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
               <div class="code-container">
                 <pre><code>{{ analysisResult.pythonCode }}</code></pre>
-                <el-button @click="copyCode" type="text" class="copy-btn">
+                <!-- <el-button @click="copyCode" type="text" class="copy-btn">
                   <el-icon><CopyDocument /></el-icon>
                   复制代码
-                </el-button>
+                </el-button> -->
+                <button
+                  style="cursor: pointer; background-color: #409eff; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; position: absolute; right: 10px; top: 5px;"
+                  id="copy-code-btn">复制代码</button>
               </div>
               <div class="code-tip">
                 <p>💡 <strong>提示：</strong>您可以将此代码复制到 Python IDLE 中运行，看看是否和网页上高亮的路线一致！</p>
@@ -140,7 +150,9 @@
             <div class="path-stations">
               <span v-for="(station, index) in highlightedPath" :key="station" class="path-station">
                 {{ station }}
-                <el-icon v-if="index < highlightedPath.length - 1" class="path-arrow"><Right /></el-icon>
+                <el-icon v-if="index < highlightedPath.length - 1" class="path-arrow">
+                  <Right />
+                </el-icon>
               </span>
             </div>
             <p class="path-info">总共 {{ highlightedPath.length }} 个站点，{{ highlightedPath.length - 1 }} 段路程</p>
@@ -155,7 +167,9 @@
           </div>
           <el-button type="success" size="large" @click="submitNetworkGraph" :loading="submitting"
             :disabled="edgeCount === 0 || hasSubmitted || !hasAnalyzed" class="submit-btn">
-            <el-icon><Upload /></el-icon>
+            <el-icon>
+              <Upload />
+            </el-icon>
             提交网络图
           </el-button>
         </div>
@@ -196,6 +210,8 @@ const analysisResult = ref(null)
 const highlightedPath = ref([])
 const userAddedStations = ref([])
 
+const clipboard = ref(null)
+
 // 使用导入的数据
 const allGroupsData = getStage3AllGroupsData()
 
@@ -212,6 +228,7 @@ const canAnalyze = computed(() => {
     startStation.value !== endStation.value &&
     edgeCount.value > 0
 })
+
 
 // 方法
 const initCytoscape = () => {
@@ -969,6 +986,33 @@ onMounted(async () => {
   await nextTick()
   initCytoscape()
 
+  // 我们需要一个触发元素，这里是 #copyButton
+  clipboard.value = new ClipboardJS('#copy-code-btn', {
+    // text 属性是一个函数，返回你想复制的字符串
+    text: function (trigger) {
+      // 在这里你可以返回任何动态生成的字符串
+      const date = new Date().toLocaleString();
+      return analysisResult.value.pythonCode
+    }
+  });
+
+  // 监听成功/失败事件
+  clipboard.value.on('success', function (e) {
+    console.info('Action:', e.action);
+    console.info('Text:', e.text);
+    console.info('Trigger:', e.trigger);
+
+    // alert('文本已成功复制!');
+    ElMessage.success('代码已复制到剪贴板')
+    e.clearSelection();
+  });
+
+  clipboard.value.on('error', function (e) {
+    console.error('Action:', e.action);
+    console.error('Trigger:', e.trigger);
+    // alert('复制失败!');
+    ElMessage.error('复制失败，请手动选择复制')
+  });
   // 从本地存储恢复提交状态
   // const flag = localStorage.getItem(`stage3_submitted_group_${userStore.userGroup}`)
   // hasSubmitted.value = flag === 'true'
