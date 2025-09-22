@@ -246,6 +246,7 @@ const initCytoscape = () => {
   // 使用新的数据结构获取Cytoscape元素
   const elements = getCytoscapeElementsForGroup(group)
   const layoutOptions = getLayoutConfigForGroup(group)
+  console.log('elements',elements)
 
   cy = cytoscape({
     container: cytoscapeContainer.value,

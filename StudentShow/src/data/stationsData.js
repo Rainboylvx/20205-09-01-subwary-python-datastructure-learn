@@ -221,7 +221,7 @@ export const stationIdToName = {
   'station-weixing': '卫星广场',
   'station-shizhengfu': '市政府',
   'station-huaqing': '华庆路',
-  'station-zhiye': '职业学院',
+  'station-zhiye': '职业学校',
   'station-changying': '长影世纪城',
   'station-fuzhi': '福祉大路'
 }
@@ -235,7 +235,7 @@ export const stationNameToId = {
   '卫星广场': 'station-weixing',
   '市政府': 'station-shizhengfu',
   '华庆路': 'station-huaqing',
-  '职业学院': 'station-zhiye',
+  '职业学校': 'station-zhiye',
   '长影世纪城': 'station-changying',
   '福祉大路': 'station-fuzhi'
 }
@@ -371,7 +371,7 @@ export const stage1GroupsData = {
   3: {
     lineName: '3号线',
     lineShape: '-- 水平直线',
-    stations: ['电台街', '卫星广场', '职业学院', '长影世纪城'],
+    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城'],
     questions: [
       {
         id: 'q1',
@@ -404,7 +404,7 @@ export const stage1GroupsData = {
       {
         id: 'q3',
         title: 'ID编号数据类型',
-        question: '为3号线"职业学院"建立数字站点，在计算机内存储时，站点ID编号108可以用（）类型表述。',
+        question: '为3号线"职业学校"建立数字站点，在计算机内存储时，站点ID编号108可以用（）类型表述。',
         options: [
           { value: 'A', label: 'A 整型int' },
           { value: 'B', label: 'B 浮点型float' },
@@ -568,7 +568,7 @@ export const stage2GroupsData = {
   },
   3: {
     lineName: '3号线',
-    stations: ['电台街', '卫星广场', '职业学院', '长影世纪城'],
+    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城'],
     questions: [
       {
         id: 'q1',
@@ -587,8 +587,8 @@ export const stage2GroupsData = {
       {
         id: 'q2',
         title: '线路管理',
-        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如3号线按照"电台街、卫星广场、职业学院、长影世纪城"这样的顺序，可以选择什么数据集管理方式？',
-        example: '["电台街", "卫星广场", "职业学院", "长影世纪城"]',
+        question: '当一条线路上存在多个站点时，我想把这些站点按照首站到末站的既定顺序进行整理，如3号线按照"电台街、卫星广场、职业学校、长影世纪城"这样的顺序，可以选择什么数据集管理方式？',
+        example: '["电台街", "卫星广场", "职业学校", "长影世纪城"]',
         options: [
           { value: 'A', label: 'A 字典' },
           { value: 'B', label: 'B 列表' },
@@ -648,7 +648,7 @@ export const stage3AllGroupsData = [
   },
   {
     lineName: '3号线',
-    stations: ['电台街', '卫星广场', '职业学院', '长影世纪城']
+    stations: ['电台街', '卫星广场', '职业学校', '长影世纪城']
   },
   {
     lineName: '6号线',

@@ -383,7 +383,7 @@ const playRouteAnimation = async () => {
   // 重置所有样式
   cy.nodes().removeClass('animated current')
   cy.edges().removeClass('animated')
-  cy.pan({x:50,y:0})
+  // cy.pan({x:50,y:0})
   
   const stations = currentGroupData.value.stations
   const totalStations = stations.length
