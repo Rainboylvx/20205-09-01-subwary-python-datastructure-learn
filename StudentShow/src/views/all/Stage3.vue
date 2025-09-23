@@ -110,37 +110,9 @@
           </div>
         </div>
 
-        <!-- AI分析结果区域 -->
+        <!-- AI分析结果按钮（结果以Modal显示） -->
         <div v-if="analysisResult" class="analysis-result">
-          <h4>🤖 AI 分析结果</h4>
-          <div class="result-content">
-            <div class="analysis-text">
-              <p><strong>分析路径：</strong>{{ startStation }} → {{ endStation }}</p>
-              <div class="ai-response">
-                <h5>AI 回答：</h5>
-                <div class="response-text" v-html="formatAIResponse(analysisResult.response)"></div>
-              </div>
-            </div>
-
-            <!-- Python代码展示 -->
-            <!-- <div v-if="analysisResult.pythonCode" class="python-code"> -->
-              <div v-if="analysisResult.pythonCode" class="python-code">
-              <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
-              <div class="code-container">
-                <pre><code>{{ analysisResult.pythonCode }}</code></pre>
-                <!-- <el-button @click="copyCode" type="text" class="copy-btn">
-                  <el-icon><CopyDocument /></el-icon>
-                  复制代码
-                </el-button> -->
-                <button
-                  style="cursor: pointer; background-color: #409eff; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; position: absolute; right: 10px; top: 5px;"
-                  id="copy-code-btn">复制代码</button>
-              </div>
-              <div class="code-tip">
-                <p>💡 <strong>提示：</strong>您可以将此代码复制到 Python IDLE 中运行，看看是否和网页上高亮的路线一致！</p>
-              </div>
-            </div>
-          </div>
+          <el-button type="info" size="small" @click="showAnalysisModal = true">显示分析结果</el-button>
         </div>
 
         <!-- 路径高亮显示 -->
@@ -176,6 +148,42 @@
       </div>
     </template>
   </Layout>
+  
+  <!-- 分析结果 Modal -->
+  <el-dialog
+    v-model="showAnalysisModal"
+    title="AI 分析结果"
+    width="60%"
+    :close-on-click-modal="false"
+    :show-close="!analyzing"
+    :close-on-press-escape="!analyzing"
+    :draggable="false"
+  >
+    <div v-if="analysisResult" class="analysis-result-body">
+      <div class="analysis-text">
+        <p><strong>分析路径：</strong>{{ startStation }} → {{ endStation }}</p>
+        <div class="ai-response">
+          <div class="response-text" v-html="formatAIResponse(analysisResult.response)"></div>
+        </div>
+      </div>
+
+      <div v-if="analysisResult.pythonCode" class="python-code">
+        <h5>📝 生成的 Python 代码 (DFS算法)：</h5>
+        <div class="code-container">
+          <pre><code>{{ analysisResult.pythonCode }}</code></pre>
+          <button
+            style="cursor: pointer; background-color: #409eff; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; position: absolute; right: 10px; top: 5px;"
+            id="copy-code-btn">复制代码</button>
+        </div>
+      </div>
+    </div>
+
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button type="primary" @click="showAnalysisModal = false" :disabled="analyzing">关闭</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -186,6 +194,7 @@ import { questionApi, uploadApi } from '@/api'
 import { celebtrate } from '@/api/confetti'
 import { ElIcon } from 'element-plus'
 import { Delete, Refresh, Cpu, CopyDocument, Right, Upload, Plus } from '@element-plus/icons-vue'
+import { marked } from 'marked'
 import Layout from '@/components/Layout.vue'
 import cytoscape from 'cytoscape'
 import { getStage3AllGroupsData, getAllStations, getAllCytoscapeElements, stationNodes, defaultStationNodesStyle, defaultStationNodesLineStyle } from '@/data/stationsData'
@@ -211,6 +220,7 @@ const highlightedPath = ref([])
 const userAddedStations = ref([])
 
 const clipboard = ref(null)
+const showAnalysisModal = ref(false)
 
 // 使用导入的数据
 const allGroupsData = getStage3AllGroupsData()
@@ -495,6 +505,7 @@ const analyzeRoute = async () => {
   }
 
   analyzing.value = true
+  showAnalysisModal.value = true
   analysisResult.value = null // Reset before analysis
   highlightedPath.value = []
 
@@ -903,7 +914,11 @@ const highlightPath = (path) => {
 }
 
 const formatAIResponse = (response) => {
-  return response.replace(/\n/g, '<br>')
+  try {
+    return marked.parse(response || '')
+  } catch (e) {
+    return (response || '').replace(/\n/g, '<br>')
+  }
 }
 
 const copyCode = async () => {
