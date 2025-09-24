@@ -8,6 +8,7 @@
       <component :is="Component" />
     </transition>
   </router-view>
+  <ScorePanel v-if="userStore.isLoggedIn" />
 </template>
 
 <script setup>
@@ -17,6 +18,7 @@ import { useUserStore } from '@/store/useUserStore'
 import { useStageStore } from '@/store/useStageStore'
 import { socket } from '@/plugins/socket'
 import GroupScoreNav from '@/components/GroupScoreNav.vue'
+import ScorePanel from '@/components/ScorePanel.vue'
 
 // 配置fullPage.js，移除水印
 // 如果使用了vue-fullpage.js，需要在入口文件中设置许可信息
