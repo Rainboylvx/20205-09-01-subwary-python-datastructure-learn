@@ -12,20 +12,22 @@
     </div>
     <div class="score-panel__content" v-if="visible">
       <transition-group name="group-rank" tag="ul" class="group-list">
-        <li v-for="g in sortedGroups" :key="g.id">
+        <li v-for="(g, gi) in sortedGroups" :key="g.id">
+          <span class="icon group-rank-icon">{{ getGroupRankIcon(gi) }}</span>
           <span class="group-name">{{ g.name }}</span>
-          <span class="group-score">{{ g.totalScore }}</span>
+          <span class="group-score" style="flex-grow: 1; text-align: right;">{{ g.totalScore }}</span>
         </li>
       </transition-group>
       <div class="divider"></div>
       <div class="sub-title">组内排名(前五)</div>
       <transition-group name="rank" tag="ul" class="user-list">
         <li
-          v-for="u in topFiveUsers"
+          v-for="(u, idx) in topFiveUsers"
           :key="u._id"
           class="user-item"
           :class="{ improved: improvingIdsSet.has(u._id) }"
         >
+          <span class="icon user-rank-icon">{{ getUserRankIcon(idx) }}</span>
           <span alt="avatar" class="avatar">{{ u.avatar }}</span>
           <span class="user-name">{{ u.name || u.username || u._id }}</span>
           <span class="user-score">{{ u.score || 0 }}</span>
@@ -119,6 +121,26 @@ const topFiveUsers = computed(() => {
 const triggerShake = () => {
   isShaking.value = true
   setTimeout(() => (isShaking.value = false), 300)
+}
+
+// 名次图标（可根据需要替换为 emoji 或图标字体）
+const getUserRankIcon = (idx) => {
+  if (idx === 0) return '👑'
+  if (idx === 1) return '🥈'
+  if (idx === 2) return '🥉'
+  if( idx === 3) return '🏅'
+  if( idx === 4) return '🎖️'
+  if(idx === 5) return '⭐'
+
+  return String(idx + 1)
+}
+
+const getGroupRankIcon = (idx) => {
+  if (idx === 0) return '👑'
+  if (idx === 1) return '🥈'
+  if (idx === 2) return '🥉'
+  if( idx === 3) return '🏅'
+  return String(idx + 1)
 }
 
 // ==================== 数据获取 ====================
@@ -239,9 +261,18 @@ onBeforeUnmount(() => {
 .group-list li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* justify-content: space-between; */
   padding: 6px 0;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.group-list .icon,
+.user-list .icon {
+  width: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
 }
 
 /* 小组排名位置变化过渡（FLIP） */
