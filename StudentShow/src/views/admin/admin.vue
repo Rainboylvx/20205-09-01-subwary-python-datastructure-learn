@@ -910,6 +910,7 @@ const showAddScoreModal = (group) => {
     // ElMessage.info('后端加分功能待实现');
     await userApi.addScoreToGroup(group.id, score);
     ElMessage.success(`成功为小组 ${group.name} 的每个成员增加了 ${score} 分`);
+    celebtrate()
     // 加分成功后，可以刷新用户数据
     fetchUsers();
   }).catch(() => {
